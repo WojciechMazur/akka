@@ -273,13 +273,13 @@ private[remote] abstract class ArteryTransport(_system: ExtendedActorSystem, _pr
   type LifeCycle
 
   // these vars are initialized once in the start method
-  @volatile private[this] var _localAddress: UniqueAddress = _
-  @volatile private[this] var _bindAddress: UniqueAddress = _
-  @volatile private[this] var _addresses: Set[Address] = _
-  @volatile protected var materializer: Materializer = _
-  @volatile protected var controlMaterializer: Materializer = _
-  @volatile private[this] var controlSubject: ControlMessageSubject = _
-  @volatile private[this] var messageDispatcher: MessageDispatcher = _
+  @volatile private var _localAddress: UniqueAddress = scala.compiletime.uninitialized
+  @volatile private var _bindAddress: UniqueAddress = scala.compiletime.uninitialized
+  @volatile private var _addresses: Set[Address] = scala.compiletime.uninitialized
+  @volatile protected var materializer: Materializer = scala.compiletime.uninitialized
+  @volatile protected var controlMaterializer: Materializer = scala.compiletime.uninitialized
+  @volatile private var controlSubject: ControlMessageSubject = scala.compiletime.uninitialized
+  @volatile private var messageDispatcher: MessageDispatcher = scala.compiletime.uninitialized
 
   override val log: MarkerLoggingAdapter = Logging.withMarker(system, classOf[ArteryTransport])
 
@@ -295,7 +295,7 @@ private[remote] abstract class ArteryTransport(_system: ExtendedActorSystem, _pr
     } else NoInboundCompressions
   }
 
-  @volatile private[this] var _inboundCompressionAccess: OptionVal[InboundCompressionAccess] = OptionVal.None
+  @volatile private var _inboundCompressionAccess: OptionVal[InboundCompressionAccess] = OptionVal.None
 
   /** Only access compression tables via the CompressionAccess */
   def inboundCompressionAccess: OptionVal[InboundCompressionAccess] = _inboundCompressionAccess
@@ -317,7 +317,7 @@ private[remote] abstract class ArteryTransport(_system: ExtendedActorSystem, _pr
 
   // keyed by the streamId
   protected val streamMatValues = new AtomicReference(Map.empty[Int, InboundStreamMatValues[LifeCycle]])
-  private[this] val hasBeenShutdown = new AtomicBoolean(false)
+  private val hasBeenShutdown = new AtomicBoolean(false)
 
   private val testState = new SharedTestState
 
@@ -450,7 +450,7 @@ private[remote] abstract class ArteryTransport(_system: ExtendedActorSystem, _pr
     system.scheduler.scheduleWithFixedDelay(removeAfter, interval) { () =>
       if (!isShutdown)
         associationRegistry.removeUnusedQuarantined(removeAfter)
-    }(system.dispatchers.internalDispatcher)
+    }(using system.dispatchers.internalDispatcher)
   }
 
   // Select inbound lane based on destination to preserve message order,
@@ -509,7 +509,7 @@ private[remote] abstract class ArteryTransport(_system: ExtendedActorSystem, _pr
                         .foreach { _ =>
                           a.sendControl(ActorRefCompressionAdvertisementAck(localAddress, table.version))
                           system.eventStream.publish(Events.ReceivedActorRefCompressionTable(from, table))
-                        }(system.dispatchers.internalDispatcher)
+                        }(using system.dispatchers.internalDispatcher)
                     }
                   } else
                     log.debug(
@@ -540,7 +540,7 @@ private[remote] abstract class ArteryTransport(_system: ExtendedActorSystem, _pr
                         .foreach { _ =>
                           a.sendControl(ClassManifestCompressionAdvertisementAck(localAddress, table.version))
                           system.eventStream.publish(Events.ReceivedClassManifestCompressionTable(from, table))
-                        }(system.dispatchers.internalDispatcher)
+                        }(using system.dispatchers.internalDispatcher)
                     }
                   } else
                     log.debug(
@@ -871,7 +871,7 @@ private[remote] abstract class ArteryTransport(_system: ExtendedActorSystem, _pr
                 system.scheduler.scheduleOnce(settings.Advanced.ShutdownFlushTimeout) {
                   if (!isShutdown)
                     quarantine(from.address, Some(from.uid), "ActorSystem terminated", harmless = true)
-                }(materializer.executionContext)
+                }(using materializer.executionContext)
             case _ =>
               log.error("Expected sender for ActorSystemTerminating message from [{}]", from)
           }

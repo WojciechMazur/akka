@@ -48,7 +48,7 @@ object EventSourcedBehavior {
    */
   type EventHandler[State, Event] = (State, Event) => State
 
-  private val logPrefixSkipList = classOf[EventSourcedBehavior[_, _, _]].getName :: Nil
+  private val logPrefixSkipList = classOf[EventSourcedBehavior[?, ?, ?]].getName :: Nil
 
   /**
    * Create a `Behavior` for a persistent actor.
@@ -63,7 +63,7 @@ object EventSourcedBehavior {
       emptyState: State,
       commandHandler: (State, Command) => Effect[Event, State],
       eventHandler: (State, Event) => State): EventSourcedBehavior[Command, Event, State] = {
-    val loggerClass = LoggerClass.detectLoggerClassFromStack(classOf[EventSourcedBehavior[_, _, _]], logPrefixSkipList)
+    val loggerClass = LoggerClass.detectLoggerClassFromStack(classOf[EventSourcedBehavior[?, ?, ?]], logPrefixSkipList)
     EventSourcedBehaviorImpl(persistenceId, emptyState, commandHandler, eventHandler, loggerClass)
   }
 
@@ -77,7 +77,7 @@ object EventSourcedBehavior {
       emptyState: State,
       commandHandler: (State, Command) => ReplyEffect[Event, State],
       eventHandler: (State, Event) => State): EventSourcedBehavior[Command, Event, State] = {
-    val loggerClass = LoggerClass.detectLoggerClassFromStack(classOf[EventSourcedBehavior[_, _, _]], logPrefixSkipList)
+    val loggerClass = LoggerClass.detectLoggerClassFromStack(classOf[EventSourcedBehavior[?, ?, ?]], logPrefixSkipList)
     EventSourcedBehaviorImpl(persistenceId, emptyState, commandHandler, eventHandler, loggerClass)
   }
 
@@ -108,9 +108,9 @@ object EventSourcedBehavior {
   /**
    * The last sequence number that was persisted, can only be called from inside the handlers of an `EventSourcedBehavior`
    */
-  def lastSequenceNumber(context: ActorContext[_]): Long = {
+  def lastSequenceNumber(context: ActorContext[?]): Long = {
     @tailrec
-    def extractConcreteBehavior(beh: Behavior[_]): Behavior[_] =
+    def extractConcreteBehavior(beh: Behavior[?]): Behavior[?] =
       beh match {
         case interceptor: InterceptorImpl[_, _] => extractConcreteBehavior(interceptor.nestedBehavior)
         case concrete                           => concrete
@@ -127,9 +127,9 @@ object EventSourcedBehavior {
    * The metadata of the given type that was persisted with an event, if any.
    * Can only be called from inside the event handler or `RecoveryCompleted` of an `EventSourcedBehavior`.
    */
-  def currentMetadata[M: ClassTag](context: ActorContext[_]): Option[M] = {
+  def currentMetadata[M: ClassTag](context: ActorContext[?]): Option[M] = {
     @tailrec
-    def extractConcreteBehavior(beh: Behavior[_]): Behavior[_] =
+    def extractConcreteBehavior(beh: Behavior[?]): Behavior[?] =
       beh match {
         case interceptor: InterceptorImpl[_, _] => extractConcreteBehavior(interceptor.nestedBehavior)
         case concrete                           => concrete
@@ -238,7 +238,7 @@ object EventSourcedBehavior {
    * Transform the event to another type before giving to the journal. Can be used to wrap events
    * in types Journals understand but is of a different type than `Event`.
    */
-  def eventAdapter(adapter: EventAdapter[Event, _]): EventSourcedBehavior[Command, Event, State]
+  def eventAdapter(adapter: EventAdapter[Event, ?]): EventSourcedBehavior[Command, Event, State]
 
   /**
    * Transform the state to another type before giving to the journal. Can be used to transform older

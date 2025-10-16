@@ -96,7 +96,7 @@ object TcpHelper {
   class TestServer(serverAddress: InetSocketAddress, probe: ActorRef) extends Actor {
     import context.system
     IO(Tcp) ! Tcp.Bind(self, serverAddress, pullMode = true)
-    var listener: ActorRef = _
+    var listener: ActorRef = scala.compiletime.uninitialized
 
     def receive = {
       case b @ Tcp.Bound(_) =>

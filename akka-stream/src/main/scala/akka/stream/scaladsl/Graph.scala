@@ -93,7 +93,7 @@ final class Merge[T](val inputPorts: Int, val eagerComplete: Boolean) extends Gr
   val in: immutable.IndexedSeq[Inlet[T]] = Vector.tabulate(inputPorts)(i => Inlet[T]("Merge.in" + i))
   val out: Outlet[T] = Outlet[T]("Merge.out")
   override def initialAttributes = DefaultAttributes.merge
-  override val shape: UniformFanInShape[T, T] = UniformFanInShape(out, in: _*)
+  override val shape: UniformFanInShape[T, T] = UniformFanInShape(out, in*)
 
   override def createLogic(inheritedAttributes: Attributes): GraphStageLogic =
     new GraphStageLogic(shape) with OutHandler {
@@ -335,7 +335,7 @@ final class MergePrioritized[T] private (val priorities: Seq[Int], val eagerComp
   val in: immutable.IndexedSeq[Inlet[T]] = Vector.tabulate(priorities.size)(i => Inlet[T]("MergePrioritized.in" + i))
   val out: Outlet[T] = Outlet[T]("MergePrioritized.out")
   override def initialAttributes: Attributes = DefaultAttributes.mergePrioritized
-  override val shape: UniformFanInShape[T, T] = UniformFanInShape(out, in: _*)
+  override val shape: UniformFanInShape[T, T] = UniformFanInShape(out, in*)
 
   override def createLogic(inheritedAttributes: Attributes): GraphStageLogic =
     new GraphStageLogic(shape) with OutHandler {
@@ -460,7 +460,7 @@ final class Interleave[T](val inputPorts: Int, val segmentSize: Int, val eagerCl
 
   val in: immutable.IndexedSeq[Inlet[T]] = Vector.tabulate(inputPorts)(i => Inlet[T]("Interleave.in" + i))
   val out: Outlet[T] = Outlet[T]("Interleave.out")
-  override val shape: UniformFanInShape[T, T] = UniformFanInShape(out, in: _*)
+  override val shape: UniformFanInShape[T, T] = UniformFanInShape(out, in*)
 
   override def createLogic(inheritedAttributes: Attributes): GraphStageLogic =
     new GraphStageLogic(shape) with OutHandler {
@@ -547,7 +547,7 @@ final class MergeSorted[T: Ordering] extends GraphStage[FanInShape2[T, T, T]] {
     setHandler(right, ignoreTerminateInput)
     setHandler(out, eagerTerminateOutput)
 
-    var other: T = _
+    var other: T = scala.compiletime.uninitialized
     def nullOut(): Unit = other = null.asInstanceOf[T]
 
     def dispatch(l: T, r: T): Unit =
@@ -607,7 +607,7 @@ final class Broadcast[T](val outputPorts: Int, val eagerCancel: Boolean) extends
   val in: Inlet[T] = Inlet[T]("Broadcast.in")
   val out: immutable.IndexedSeq[Outlet[T]] = Vector.tabulate(outputPorts)(i => Outlet[T]("Broadcast.out" + i))
   override def initialAttributes = DefaultAttributes.broadcast
-  override val shape: UniformFanOutShape[T, T] = UniformFanOutShape(in, out: _*)
+  override val shape: UniformFanOutShape[T, T] = UniformFanOutShape(in, out*)
 
   override def createLogic(inheritedAttributes: Attributes): GraphStageLogic =
     new GraphStageLogic(shape) with InHandler {
@@ -793,13 +793,13 @@ final class Partition[T](val outputPorts: Int, val partitioner: T => Int, val ea
 
   val in: Inlet[T] = Inlet[T]("Partition.in")
   val out: Seq[Outlet[T]] = Seq.tabulate(outputPorts)(i => Outlet[T]("Partition.out" + i)) // FIXME BC make this immutable.IndexedSeq as type + Vector as concrete impl
-  override val shape: UniformFanOutShape[T, T] = UniformFanOutShape[T, T](in, out: _*)
+  override val shape: UniformFanOutShape[T, T] = UniformFanOutShape[T, T](in, out*)
 
   override def createLogic(inheritedAttributes: Attributes): GraphStageLogic =
     new GraphStageLogic(shape) with InHandler {
       lazy val decider = inheritedAttributes.mandatoryAttribute[SupervisionStrategy].decider
       private var outPendingElem: Any = null
-      private var outPendingIdx: Int = _
+      private var outPendingIdx: Int = scala.compiletime.uninitialized
       private var downstreamRunning = outputPorts
 
       def onPush() = {
@@ -929,7 +929,7 @@ final class Balance[T](val outputPorts: Int, val waitForAllDownstreams: Boolean,
   val in: Inlet[T] = Inlet[T]("Balance.in")
   val out: immutable.IndexedSeq[Outlet[T]] = Vector.tabulate(outputPorts)(i => Outlet[T]("Balance.out" + i))
   override def initialAttributes = DefaultAttributes.balance
-  override val shape: UniformFanOutShape[T, T] = UniformFanOutShape[T, T](in, out: _*)
+  override val shape: UniformFanOutShape[T, T] = UniformFanOutShape[T, T](in, out*)
 
   override def createLogic(inheritedAttributes: Attributes): GraphStageLogic =
     new GraphStageLogic(shape) with InHandler {
@@ -1208,8 +1208,8 @@ class ZipWithN[A, O](zipper: immutable.Seq[A] => O)(n: Int) extends GraphStage[U
 
       private val contextPropagation = ContextPropagation()
 
-      val grabInlet = grab[A] _
-      val pullInlet = pull[A] _
+      val grabInlet = grab[A]
+      val pullInlet = pull[A]
 
       private def pushAll(): Unit = {
         contextPropagation.resumeContext()
@@ -1302,7 +1302,7 @@ final class Concat[T](val inputPorts: Int) extends GraphStage[UniformFanInShape[
   val in: immutable.IndexedSeq[Inlet[T]] = Vector.tabulate(inputPorts)(i => Inlet[T]("Concat.in" + i))
   val out: Outlet[T] = Outlet[T]("Concat.out")
   override def initialAttributes = DefaultAttributes.concat
-  override val shape: UniformFanInShape[T, T] = UniformFanInShape(out, in: _*)
+  override val shape: UniformFanInShape[T, T] = UniformFanInShape(out, in*)
 
   override def createLogic(inheritedAttributes: Attributes) = new GraphStageLogic(shape) with OutHandler {
     var activeStream: Int = 0
@@ -1382,8 +1382,8 @@ private[stream] final class OrElse[T] extends GraphStage[UniformFanInShape[T, T]
   override def createLogic(inheritedAttributes: Attributes): GraphStageLogic =
     new GraphStageLogic(shape) with OutHandler with InHandler {
 
-      private[this] var currentIn = primary
-      private[this] var primaryPushed = false
+      private var currentIn = primary
+      private var primaryPushed = false
 
       override def onPull(): Unit = {
         pull(currentIn)
@@ -1472,7 +1472,7 @@ final class MergeSequence[T](val inputPorts: Int)(extractSequence: T => Long)
   require(inputPorts > 1, "A MergeSequence must have more than 1 input ports")
   private val in: IndexedSeq[Inlet[T]] = Vector.tabulate(inputPorts)(i => Inlet[T]("MergeSequence.in" + i))
   private val out: Outlet[T] = Outlet("MergeSequence.out")
-  override val shape: UniformFanInShape[T, T] = UniformFanInShape(out, in: _*)
+  override val shape: UniformFanInShape[T, T] = UniformFanInShape(out, in*)
 
   import MergeSequence._
 
@@ -1577,8 +1577,8 @@ object GraphDSL extends GraphApply {
   }
 
   class Builder[+M] private[stream] () {
-    private val unwiredIns = new mutable.HashSet[Inlet[_]]()
-    private val unwiredOuts = new mutable.HashSet[Outlet[_]]()
+    private val unwiredIns = new mutable.HashSet[Inlet[?]]()
+    private val unwiredOuts = new mutable.HashSet[Outlet[?]]()
 
     private var traversalBuilderInProgress: TraversalBuilder = TraversalBuilder.empty()
 
@@ -1604,7 +1604,7 @@ object GraphDSL extends GraphApply {
      * materialized value and returning the copied Ports that are now to be
      * connected.
      */
-    def add[S <: Shape](graph: Graph[S, _]): S = {
+    def add[S <: Shape](graph: Graph[S, ?]): S = {
       val newShape = graph.shape.deepCopy()
       traversalBuilderInProgress = traversalBuilderInProgress.add(graph.traversalBuilder, newShape, Keep.left)
 
@@ -1620,7 +1620,7 @@ object GraphDSL extends GraphApply {
      * This is only used by the materialization-importing apply methods of Source,
      * Flow, Sink and Graph.
      */
-    private[stream] def add[S <: Shape, A](graph: Graph[S, _], transform: (A) => Any): S = {
+    private[stream] def add[S <: Shape, A](graph: Graph[S, ?], transform: (A) => Any): S = {
       val newShape = graph.shape.deepCopy()
       traversalBuilderInProgress =
         traversalBuilderInProgress.add(graph.traversalBuilder.transformMat(transform), newShape, Keep.right)
@@ -1637,7 +1637,7 @@ object GraphDSL extends GraphApply {
      * This is only used by the materialization-importing apply methods of Source,
      * Flow, Sink and Graph.
      */
-    private[stream] def add[S <: Shape, A, B](graph: Graph[S, _], combine: (A, B) => Any): S = {
+    private[stream] def add[S <: Shape, A, B](graph: Graph[S, ?], combine: (A, B) => Any): S = {
       val newShape = graph.shape.deepCopy()
       traversalBuilderInProgress = traversalBuilderInProgress.add(graph.traversalBuilder, newShape, combine)
 
@@ -1697,13 +1697,13 @@ object GraphDSL extends GraphApply {
     }
 
     /** Converts this Scala DSL element to it's Java DSL counterpart. */
-    def asJava: javadsl.GraphDSL.Builder[M] = new javadsl.GraphDSL.Builder()(this)
+    def asJava: javadsl.GraphDSL.Builder[M] = new javadsl.GraphDSL.Builder()(using this)
   }
 
   object Implicits {
 
     @tailrec
-    private[stream] def findOut[I, O](b: Builder[_], junction: UniformFanOutShape[I, O], n: Int): Outlet[O] = {
+    private[stream] def findOut[I, O](b: Builder[?], junction: UniformFanOutShape[I, O], n: Int): Outlet[O] = {
       if (n == junction.outlets.length)
         throw new IllegalArgumentException(s"no more outlets free on $junction")
       else if (!b.traversalBuilder.isUnwired(junction.out(n))) findOut(b, junction, n + 1)
@@ -1711,7 +1711,7 @@ object GraphDSL extends GraphApply {
     }
 
     @tailrec
-    private[stream] def findIn[I, O](b: Builder[_], junction: UniformFanInShape[I, O], n: Int): Inlet[I] = {
+    private[stream] def findIn[I, O](b: Builder[?], junction: UniformFanInShape[I, O], n: Int): Inlet[I] = {
       if (n == junction.inlets.length)
         throw new IllegalArgumentException(s"no more inlets free on $junction")
       else if (!b.traversalBuilder.isUnwired(junction.in(n))) findIn(b, junction, n + 1)
@@ -1719,18 +1719,18 @@ object GraphDSL extends GraphApply {
     }
 
     sealed trait CombinerBase[+T] extends Any {
-      def importAndGetPort(b: Builder[_]): Outlet[T @uncheckedVariance]
+      def importAndGetPort(b: Builder[?]): Outlet[T @uncheckedVariance]
 
-      def ~>[U >: T](to: Inlet[U])(implicit b: Builder[_]): Unit =
+      def ~>[U >: T](to: Inlet[U])(implicit b: Builder[?]): Unit =
         b.addEdge(importAndGetPort(b), to)
 
-      def ~>[Out](via: Graph[FlowShape[T, Out], Any])(implicit b: Builder[_]): PortOps[Out] = {
+      def ~>[Out](via: Graph[FlowShape[T, Out], Any])(implicit b: Builder[?]): PortOps[Out] = {
         val s = b.add(via)
         b.addEdge(importAndGetPort(b), s.in)
         s.out
       }
 
-      def ~>[Out](junction: UniformFanInShape[T, Out])(implicit b: Builder[_]): PortOps[Out] = {
+      def ~>[Out](junction: UniformFanInShape[T, Out])(implicit b: Builder[?]): PortOps[Out] = {
         def bind(n: Int): Unit = {
           if (n == junction.inlets.length)
             throw new IllegalArgumentException(s"no more inlets free on $junction")
@@ -1741,7 +1741,7 @@ object GraphDSL extends GraphApply {
         junction.out
       }
 
-      def ~>[Out](junction: UniformFanOutShape[T, Out])(implicit b: Builder[_]): PortOps[Out] = {
+      def ~>[Out](junction: UniformFanOutShape[T, Out])(implicit b: Builder[?]): PortOps[Out] = {
         b.addEdge(importAndGetPort(b), junction.in)
         try findOut(b, junction, 0)
         catch {
@@ -1749,31 +1749,31 @@ object GraphDSL extends GraphApply {
         }
       }
 
-      def ~>[Out](flow: FlowShape[T, Out])(implicit b: Builder[_]): PortOps[Out] = {
+      def ~>[Out](flow: FlowShape[T, Out])(implicit b: Builder[?]): PortOps[Out] = {
         b.addEdge(importAndGetPort(b), flow.in)
         flow.out
       }
 
-      def ~>(to: Graph[SinkShape[T], _])(implicit b: Builder[_]): Unit =
+      def ~>(to: Graph[SinkShape[T], ?])(implicit b: Builder[?]): Unit =
         b.addEdge(importAndGetPort(b), b.add(to).in)
 
-      def ~>(to: SinkShape[T])(implicit b: Builder[_]): Unit =
+      def ~>(to: SinkShape[T])(implicit b: Builder[?]): Unit =
         b.addEdge(importAndGetPort(b), to.in)
     }
 
     sealed trait ReverseCombinerBase[T] extends Any {
-      def importAndGetPortReverse(b: Builder[_]): Inlet[T]
+      def importAndGetPortReverse(b: Builder[?]): Inlet[T]
 
-      def <~[U <: T](from: Outlet[U])(implicit b: Builder[_]): Unit =
+      def <~[U <: T](from: Outlet[U])(implicit b: Builder[?]): Unit =
         b.addEdge(from, importAndGetPortReverse(b))
 
-      def <~[In](via: Graph[FlowShape[In, T], _])(implicit b: Builder[_]): ReversePortOps[In] = {
+      def <~[In](via: Graph[FlowShape[In, T], ?])(implicit b: Builder[?]): ReversePortOps[In] = {
         val s = b.add(via)
         b.addEdge(s.out, importAndGetPortReverse(b))
         s.in
       }
 
-      def <~[In](junction: UniformFanOutShape[In, T])(implicit b: Builder[_]): ReversePortOps[In] = {
+      def <~[In](junction: UniformFanOutShape[In, T])(implicit b: Builder[?]): ReversePortOps[In] = {
         def bind(n: Int): Unit = {
           if (n == junction.outlets.length)
             throw new IllegalArgumentException(s"no more outlets free on $junction")
@@ -1784,7 +1784,7 @@ object GraphDSL extends GraphApply {
         junction.in
       }
 
-      def <~[In](junction: UniformFanInShape[In, T])(implicit b: Builder[_]): ReversePortOps[In] = {
+      def <~[In](junction: UniformFanInShape[In, T])(implicit b: Builder[?]): ReversePortOps[In] = {
         b.addEdge(junction.out, importAndGetPortReverse(b))
         try findIn(b, junction, 0)
         catch {
@@ -1792,15 +1792,15 @@ object GraphDSL extends GraphApply {
         }
       }
 
-      def <~[In](flow: FlowShape[In, T])(implicit b: Builder[_]): ReversePortOps[In] = {
+      def <~[In](flow: FlowShape[In, T])(implicit b: Builder[?]): ReversePortOps[In] = {
         b.addEdge(flow.out, importAndGetPortReverse(b))
         flow.in
       }
 
-      def <~(from: Graph[SourceShape[T], _])(implicit b: Builder[_]): Unit =
+      def <~(from: Graph[SourceShape[T], ?])(implicit b: Builder[?]): Unit =
         b.addEdge(b.add(from).out, importAndGetPortReverse(b))
 
-      def <~(from: SourceShape[T])(implicit b: Builder[_]): Unit =
+      def <~(from: SourceShape[T])(implicit b: Builder[?]): Unit =
         b.addEdge(from.out, importAndGetPortReverse(b))
     }
 
@@ -1812,7 +1812,7 @@ object GraphDSL extends GraphApply {
       def outlet: Outlet[Out @uncheckedVariance]
     }
 
-    private class PortOpsImpl[+Out](override val outlet: Outlet[Out @uncheckedVariance], b: Builder[_])
+    private class PortOpsImpl[+Out](override val outlet: Outlet[Out @uncheckedVariance], b: Builder[?])
         extends PortOps[Out] {
 
       override def withAttributes(attr: Attributes): Repr[Out] = throw settingAttrNotSupported
@@ -1823,71 +1823,71 @@ object GraphDSL extends GraphApply {
       private def settingAttrNotSupported =
         new UnsupportedOperationException("Cannot set attributes on chained ops from a junction output port")
 
-      override def importAndGetPort(b: Builder[_]): Outlet[Out @uncheckedVariance] = outlet
+      override def importAndGetPort(b: Builder[?]): Outlet[Out @uncheckedVariance] = outlet
 
       override def via[T, Mat2](flow: Graph[FlowShape[Out, T], Mat2]): Repr[T] =
-        super.~>(flow)(b)
+        super.~>(flow)(using b)
 
       def to[Mat2](sink: Graph[SinkShape[Out], Mat2]): Closed = {
-        super.~>(sink)(b)
+        super.~>(sink)(using b)
       }
     }
 
     private class DisabledPortOps[Out](msg: String) extends PortOpsImpl[Out](null, null) {
-      override def importAndGetPort(b: Builder[_]): Outlet[Out] = throw new IllegalArgumentException(msg)
+      override def importAndGetPort(b: Builder[?]): Outlet[Out] = throw new IllegalArgumentException(msg)
 
       override def via[T, Mat2](flow: Graph[FlowShape[Out, T], Mat2]): Repr[T] =
         throw new IllegalArgumentException(msg)
     }
 
     implicit class ReversePortOps[In](val inlet: Inlet[In]) extends ReverseCombinerBase[In] {
-      override def importAndGetPortReverse(b: Builder[_]): Inlet[In] = inlet
+      override def importAndGetPortReverse(b: Builder[?]): Inlet[In] = inlet
     }
 
     final class DisabledReversePortOps[In](msg: String) extends ReversePortOps[In](null) {
-      override def importAndGetPortReverse(b: Builder[_]): Inlet[In] = throw new IllegalArgumentException(msg)
+      override def importAndGetPortReverse(b: Builder[?]): Inlet[In] = throw new IllegalArgumentException(msg)
     }
 
     implicit final class FanInOps[In, Out](val j: UniformFanInShape[In, Out])
         extends AnyVal
         with CombinerBase[Out]
         with ReverseCombinerBase[In] {
-      override def importAndGetPort(b: Builder[_]): Outlet[Out] = j.out
-      override def importAndGetPortReverse(b: Builder[_]): Inlet[In] = findIn(b, j, 0)
+      override def importAndGetPort(b: Builder[?]): Outlet[Out] = j.out
+      override def importAndGetPortReverse(b: Builder[?]): Inlet[In] = findIn(b, j, 0)
     }
 
     implicit final class FanOutOps[In, Out](val j: UniformFanOutShape[In, Out])
         extends AnyVal
         with ReverseCombinerBase[In] {
-      override def importAndGetPortReverse(b: Builder[_]): Inlet[In] = j.in
+      override def importAndGetPortReverse(b: Builder[?]): Inlet[In] = j.in
     }
 
-    implicit final class SinkArrow[T](val s: Graph[SinkShape[T], _]) extends AnyVal with ReverseCombinerBase[T] {
-      override def importAndGetPortReverse(b: Builder[_]): Inlet[T] = b.add(s).in
+    implicit final class SinkArrow[T](val s: Graph[SinkShape[T], ?]) extends AnyVal with ReverseCombinerBase[T] {
+      override def importAndGetPortReverse(b: Builder[?]): Inlet[T] = b.add(s).in
     }
 
     implicit final class SinkShapeArrow[T](val s: SinkShape[T]) extends AnyVal with ReverseCombinerBase[T] {
-      override def importAndGetPortReverse(b: Builder[_]): Inlet[T] = s.in
+      override def importAndGetPortReverse(b: Builder[?]): Inlet[T] = s.in
     }
 
     implicit final class FlowShapeArrow[I, O](val f: FlowShape[I, O]) extends AnyVal with ReverseCombinerBase[I] {
-      override def importAndGetPortReverse(b: Builder[_]): Inlet[I] = f.in
+      override def importAndGetPortReverse(b: Builder[?]): Inlet[I] = f.in
 
       def <~>[I2, O2, Mat](bidi: Graph[BidiShape[O, O2, I2, I], Mat])(
-          implicit b: Builder[_]): BidiShape[O, O2, I2, I] = {
+          implicit b: Builder[?]): BidiShape[O, O2, I2, I] = {
         val shape = b.add(bidi)
         b.addEdge(f.out, shape.in1)
         b.addEdge(shape.out2, f.in)
         shape
       }
 
-      def <~>[I2, O2](bidi: BidiShape[O, O2, I2, I])(implicit b: Builder[_]): BidiShape[O, O2, I2, I] = {
+      def <~>[I2, O2](bidi: BidiShape[O, O2, I2, I])(implicit b: Builder[?]): BidiShape[O, O2, I2, I] = {
         b.addEdge(f.out, bidi.in1)
         b.addEdge(bidi.out2, f.in)
         bidi
       }
 
-      def <~>[M](flow: Graph[FlowShape[O, I], M])(implicit b: Builder[_]): Unit = {
+      def <~>[M](flow: Graph[FlowShape[O, I], M])(implicit b: Builder[?]): Unit = {
         val shape = b.add(flow)
         b.addEdge(shape.out, f.in)
         b.addEdge(f.out, shape.in)
@@ -1896,7 +1896,7 @@ object GraphDSL extends GraphApply {
 
     implicit final class FlowArrow[I, O, M](val f: Graph[FlowShape[I, O], M]) extends AnyVal {
       def <~>[I2, O2, Mat](bidi: Graph[BidiShape[O, O2, I2, I], Mat])(
-          implicit b: Builder[_]): BidiShape[O, O2, I2, I] = {
+          implicit b: Builder[?]): BidiShape[O, O2, I2, I] = {
         val shape = b.add(bidi)
         val flow = b.add(f)
         b.addEdge(flow.out, shape.in1)
@@ -1904,14 +1904,14 @@ object GraphDSL extends GraphApply {
         shape
       }
 
-      def <~>[I2, O2](bidi: BidiShape[O, O2, I2, I])(implicit b: Builder[_]): BidiShape[O, O2, I2, I] = {
+      def <~>[I2, O2](bidi: BidiShape[O, O2, I2, I])(implicit b: Builder[?]): BidiShape[O, O2, I2, I] = {
         val flow = b.add(f)
         b.addEdge(flow.out, bidi.in1)
         b.addEdge(bidi.out2, flow.in)
         bidi
       }
 
-      def <~>[M2](flow: Graph[FlowShape[O, I], M2])(implicit b: Builder[_]): Unit = {
+      def <~>[M2](flow: Graph[FlowShape[O, I], M2])(implicit b: Builder[?]): Unit = {
         val shape = b.add(flow)
         val ff = b.add(f)
         b.addEdge(shape.out, ff.in)
@@ -1920,26 +1920,26 @@ object GraphDSL extends GraphApply {
     }
 
     implicit final class BidiFlowShapeArrow[I1, O1, I2, O2](val bidi: BidiShape[I1, O1, I2, O2]) extends AnyVal {
-      def <~>[I3, O3](other: BidiShape[O1, O3, I3, I2])(implicit b: Builder[_]): BidiShape[O1, O3, I3, I2] = {
+      def <~>[I3, O3](other: BidiShape[O1, O3, I3, I2])(implicit b: Builder[?]): BidiShape[O1, O3, I3, I2] = {
         b.addEdge(bidi.out1, other.in1)
         b.addEdge(other.out2, bidi.in2)
         other
       }
 
       def <~>[I3, O3, M](otherFlow: Graph[BidiShape[O1, O3, I3, I2], M])(
-          implicit b: Builder[_]): BidiShape[O1, O3, I3, I2] = {
+          implicit b: Builder[?]): BidiShape[O1, O3, I3, I2] = {
         val other = b.add(otherFlow)
         b.addEdge(bidi.out1, other.in1)
         b.addEdge(other.out2, bidi.in2)
         other
       }
 
-      def <~>(flow: FlowShape[O1, I2])(implicit b: Builder[_]): Unit = {
+      def <~>(flow: FlowShape[O1, I2])(implicit b: Builder[?]): Unit = {
         b.addEdge(bidi.out1, flow.in)
         b.addEdge(flow.out, bidi.in2)
       }
 
-      def <~>[M](f: Graph[FlowShape[O1, I2], M])(implicit b: Builder[_]): Unit = {
+      def <~>[M](f: Graph[FlowShape[O1, I2], M])(implicit b: Builder[?]): Unit = {
         val flow = b.add(f)
         b.addEdge(bidi.out1, flow.in)
         b.addEdge(flow.out, bidi.in2)
@@ -1948,21 +1948,21 @@ object GraphDSL extends GraphApply {
 
     import scala.language.implicitConversions
 
-    implicit def port2flow[T](from: Outlet[T])(implicit b: Builder[_]): PortOps[T] =
+    implicit def port2flow[T](from: Outlet[T])(implicit b: Builder[?]): PortOps[T] =
       new PortOpsImpl(from, b)
 
-    implicit def fanOut2flow[I, O](j: UniformFanOutShape[I, O])(implicit b: Builder[_]): PortOps[O] =
+    implicit def fanOut2flow[I, O](j: UniformFanOutShape[I, O])(implicit b: Builder[?]): PortOps[O] =
       new PortOpsImpl(findOut(b, j, 0), b)
 
-    implicit def flow2flow[I, O](f: FlowShape[I, O])(implicit b: Builder[_]): PortOps[O] =
+    implicit def flow2flow[I, O](f: FlowShape[I, O])(implicit b: Builder[?]): PortOps[O] =
       new PortOpsImpl(f.out, b)
 
-    implicit final class SourceArrow[T](val s: Graph[SourceShape[T], _]) extends AnyVal with CombinerBase[T] {
-      override def importAndGetPort(b: Builder[_]): Outlet[T] = b.add(s).out
+    implicit final class SourceArrow[T](val s: Graph[SourceShape[T], ?]) extends AnyVal with CombinerBase[T] {
+      override def importAndGetPort(b: Builder[?]): Outlet[T] = b.add(s).out
     }
 
     implicit final class SourceShapeArrow[T](val s: SourceShape[T]) extends AnyVal with CombinerBase[T] {
-      override def importAndGetPort(b: Builder[_]): Outlet[T] = s.out
+      override def importAndGetPort(b: Builder[?]): Outlet[T] = s.out
     }
   }
 }

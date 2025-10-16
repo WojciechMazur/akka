@@ -83,7 +83,7 @@ class ClassicWatchingTypedSpec extends AnyWordSpec with LogCapturing {
       //#create-classic
       val classicActor = system.actorOf(Classic.props())
       //#create-classic
-      val probe = TestProbe()(system)
+      val probe = TestProbe()(using system)
       probe.watch(classicActor)
       probe.expectTerminated(classicActor, 200.millis)
       TestKit.shutdownActorSystem(system)

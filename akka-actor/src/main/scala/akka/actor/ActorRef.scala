@@ -108,7 +108,7 @@ object ActorRef {
  */
 @DoNotInherit
 abstract class ActorRef extends java.lang.Comparable[ActorRef] with Serializable {
-  scalaRef: InternalActorRef with ActorRefScope =>
+  scalaRef: InternalActorRef & ActorRefScope =>
 
   /**
    * Returns the path for this actor (from this actor up to the root actor).
@@ -130,7 +130,7 @@ abstract class ActorRef extends java.lang.Comparable[ActorRef] with Serializable
    *
    * Pass [[akka.actor.ActorRef]] `noSender` or `null` as sender if there is nobody to reply to
    */
-  final def tell(msg: Any, sender: ActorRef): Unit = this.!(msg)(sender)
+  final def tell(msg: Any, sender: ActorRef): Unit = this.!(msg)(using sender)
 
   /**
    * Scala API: Sends a one-way asynchronous message. E.g. fire-and-forget semantics.
@@ -188,7 +188,7 @@ abstract class ActorRef extends java.lang.Comparable[ActorRef] with Serializable
  * from ActorRef -&gt; ScalaActorRef and back
  */
 @deprecated("tell method is now provided by ActorRef trait", "2.6.13")
-trait ScalaActorRef { ref: ActorRef with InternalActorRef with ActorRefScope =>
+trait ScalaActorRef { ref: ActorRef & InternalActorRef & ActorRefScope =>
 
   /**
    * Sends a one-way asynchronous message. E.g. fire-and-forget semantics.
@@ -916,7 +916,7 @@ private[akka] class VirtualPathContainer(
       case w: Watch   => addWatcher(w.watchee, w.watcher)
       case u: Unwatch => remWatcher(u.watchee, u.watcher)
       case DeathWatchNotification(actorRef, _, _) =>
-        this.!(Terminated(actorRef)(existenceConfirmed = true, addressTerminated = false))(actorRef)
+        this.!(Terminated(actorRef)(existenceConfirmed = true, addressTerminated = false))(using actorRef)
       case _ => //ignore all other messages
     }
   }
@@ -925,8 +925,8 @@ private[akka] class VirtualPathContainer(
   // AddressTerminatedTopic must be updated together with the variables here.
   // Important: don't include calls to sendSystemMessage inside the synchronized since that can
   // result in deadlock, see issue #26326
-  private[this] var watching = ActorCell.emptyActorRefSet
-  private[this] var _watchedBy: OptionVal[Set[ActorRef]] = OptionVal.Some(ActorCell.emptyActorRefSet)
+  private var watching = ActorCell.emptyActorRefSet
+  private var _watchedBy: OptionVal[Set[ActorRef]] = OptionVal.Some(ActorCell.emptyActorRefSet)
 
   /**
    * INTERNAL API

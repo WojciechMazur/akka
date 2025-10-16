@@ -158,8 +158,8 @@ import akka.stream.stage._
   override def createLogicAndMaterializedValue(inheritedAttributes: Attributes) = {
     val p: Promise[immutable.Seq[T]] = Promise()
     (new GraphStageLogic(shape) with InHandler {
-      private[this] val buffer = mutable.Queue.empty[T]
-      private[this] var count = 0
+      private val buffer = mutable.Queue.empty[T]
+      private var count = 0
 
       override def preStart(): Unit = pull(in)
 
@@ -235,7 +235,7 @@ import akka.stream.stage._
 /**
  * INTERNAL API
  */
-@InternalApi private[akka] final class SeqStage[T, That](implicit cbf: Factory[T, That with immutable.Iterable[_]])
+@InternalApi private[akka] final class SeqStage[T, That](implicit cbf: Factory[T, That & immutable.Iterable[?]])
     extends GraphStageWithMaterializedValue[SinkShape[T], Future[That]] {
   val in = Inlet[T]("seq.in")
 
@@ -375,7 +375,7 @@ import akka.stream.stage._
           .foreach {
             case NonFatal(e) => p.tryFailure(e)
             case _           => ()
-          }(ExecutionContext.parasitic)
+          }(using ExecutionContext.parasitic)
         p.future
       }
       override def cancel(): Unit = {
@@ -515,7 +515,7 @@ import akka.stream.stage._
 @InternalApi final private[stream] class LazySink[T, M](sinkFactory: T => Future[Sink[T, M]])
     extends GraphStageWithMaterializedValue[SinkShape[T], Future[M]] {
   val in = Inlet[T]("lazySink.in")
-  override def initialAttributes = DefaultAttributes.lazySink and SourceLocation.forLambda(sinkFactory)
+  override def initialAttributes = DefaultAttributes.lazySink `and` SourceLocation.forLambda(sinkFactory)
   override val shape: SinkShape[T] = SinkShape.of(in)
 
   override def toString: String = "LazySink"
@@ -551,7 +551,7 @@ import akka.stream.stage._
               failStage(e)
           }
         try {
-          sinkFactory(element).onComplete(cb.invoke)(ExecutionContext.parasitic)
+          sinkFactory(element).onComplete(cb.invoke)(using ExecutionContext.parasitic)
         } catch {
           case NonFatal(e) =>
             promise.failure(e)

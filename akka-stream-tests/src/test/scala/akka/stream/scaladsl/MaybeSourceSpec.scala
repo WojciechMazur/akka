@@ -98,7 +98,7 @@ class MaybeSourceSpec extends StreamSpec with DefaultTimeout {
       val neverSource = Source.maybe[Int]
       val pubSink = Sink.asPublisher[Int](false)
 
-      val (f, neverPub) = neverSource.toMat(pubSink)(Keep.both).run()(mat)
+      val (f, neverPub) = neverSource.toMat(pubSink)(Keep.both).run()(using mat)
 
       val c = TestSubscriber.manualProbe[Int]()
       neverPub.subscribe(c)

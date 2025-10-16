@@ -78,7 +78,7 @@ import akka.util.ConstantFun.scalaIdentityFunction
 
   private case object Retry extends InternalCommand
 
-  private final case class ConsumerTerminated(consumer: ActorRef[_]) extends InternalCommand
+  private final case class ConsumerTerminated(consumer: ActorRef[?]) extends InternalCommand
 
   private final case class State[A](
       producerController: ActorRef[ProducerControllerImpl.InternalCommand],
@@ -213,7 +213,7 @@ import akka.util.ConstantFun.scalaIdentityFunction
       stopping)
   }
 
-  def enforceLocalConsumer(ref: ActorRef[_]): Unit = {
+  def enforceLocalConsumer(ref: ActorRef[?]): Unit = {
     if (ref.path.address.hasGlobalScope)
       throw new IllegalArgumentException(s"Consumer [$ref] should be local.")
   }
@@ -694,7 +694,7 @@ private class ConsumerControllerImpl[A] private (
     }
   }
 
-  private def receiveConsumerTerminated(c: ActorRef[_]): Behavior[InternalCommand] = {
+  private def receiveConsumerTerminated(c: ActorRef[?]): Behavior[InternalCommand] = {
     context.log.debug("Consumer [{}] terminated.", c)
     Behaviors.stopped
   }

@@ -177,9 +177,9 @@ class BoundedBlockingQueue[E <: AnyRef](val maxCapacity: Int, private val backin
     finally lock.unlock()
   }
 
-  def drainTo(c: Collection[_ >: E]): Int = drainTo(c, Int.MaxValue)
+  def drainTo(c: Collection[? >: E]): Int = drainTo(c, Int.MaxValue)
 
-  def drainTo(c: Collection[_ >: E], maxElements: Int): Int = {
+  def drainTo(c: Collection[? >: E], maxElements: Int): Int = {
     if (c eq null) throw new NullPointerException
     if (c eq this) throw new IllegalArgumentException
     if (c eq backing) throw new IllegalArgumentException
@@ -202,13 +202,13 @@ class BoundedBlockingQueue[E <: AnyRef](val maxCapacity: Int, private val backin
     }
   }
 
-  override def containsAll(c: Collection[_]): Boolean = {
+  override def containsAll(c: Collection[?]): Boolean = {
     lock.lock()
     try backing.containsAll(c)
     finally lock.unlock()
   }
 
-  override def removeAll(c: Collection[_]): Boolean = {
+  override def removeAll(c: Collection[?]): Boolean = {
     lock.lock()
     try {
       if (backing.removeAll(c)) {
@@ -220,7 +220,7 @@ class BoundedBlockingQueue[E <: AnyRef](val maxCapacity: Int, private val backin
     } finally lock.unlock()
   }
 
-  override def retainAll(c: Collection[_]): Boolean = {
+  override def retainAll(c: Collection[?]): Boolean = {
     lock.lock()
     try {
       if (backing.retainAll(c)) {
@@ -282,7 +282,7 @@ class BoundedBlockingQueue[E <: AnyRef](val maxCapacity: Int, private val backin
     finally lock.unlock()
   }
 
-  override def toArray[X](a: Array[X with AnyRef]) = {
+  override def toArray[X](a: Array[X & AnyRef]) = {
     lock.lock()
     try backing.toArray[X](a)
     finally lock.unlock()

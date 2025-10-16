@@ -113,7 +113,7 @@ class TestAppenderSpec
             Thread.sleep(20)
             log.warn("a warning")
             log.warn("a warning")
-          }(system.executionContext)
+          }(using system.executionContext)
         }
       }
     }

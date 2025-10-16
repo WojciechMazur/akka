@@ -85,7 +85,7 @@ class ClusterSingletonRestart2Spec
 
       within(5.seconds) {
         awaitAssert {
-          val probe = TestProbe()(sys3)
+          val probe = TestProbe()(using sys3)
           proxy3.tell("hello", probe.ref)
           probe.expectMsgType[UniqueAddress](1.second) should be(Cluster(sys1).selfUniqueAddress)
         }
@@ -115,7 +115,7 @@ class ClusterSingletonRestart2Spec
 
       within(10.seconds) {
         awaitAssert {
-          val probe = TestProbe()(sys3)
+          val probe = TestProbe()(using sys3)
           proxy3.tell("hello2", probe.ref)
           // note that sys3 doesn't have the required singleton role, so singleton instance should be
           // on the restarted node

@@ -89,7 +89,7 @@ object Futures {
    * @param executor the execution context on which the future is run
    * @return         the `Future` holding the result of the computation
    */
-  def future[T](body: Callable[T], executor: ExecutionContext): Future[T] = Future(body.call)(executor)
+  def future[T](body: Callable[T], executor: ExecutionContext): Future[T] = Future(body.call)(using executor)
 
   /**
    * Creates a promise object which can be completed with a value.
@@ -125,14 +125,14 @@ object Futures {
       predicate: JFunc[T, java.lang.Boolean],
       executor: ExecutionContext): Future[JOption[T]] = {
     implicit val ec = executor
-    Future.find[T](ImmutableIterable(futures.asScala).flatten)(predicate.apply)(executor).map(JOption.fromScalaOption)
+    Future.find[T](ImmutableIterable(futures.asScala).flatten)(predicate.apply)(using executor).map(JOption.fromScalaOption)
   }
 
   /**
    * Returns a Future to the result of the first future in the list that is completed
    */
   def firstCompletedOf[T <: AnyRef](futures: JIterable[Future[T]], executor: ExecutionContext): Future[T] =
-    Future.firstCompletedOf(futures.asScala)(executor)
+    Future.firstCompletedOf(futures.asScala)(using executor)
 
   /**
    * A non-blocking fold over the specified futures, with the start value of the given zero.
@@ -145,7 +145,7 @@ object Futures {
       futures: JIterable[Future[T]],
       fun: akka.japi.Function2[R, T, R],
       executor: ExecutionContext): Future[R] =
-    Future.foldLeft(ImmutableIterable(futures.asScala).flatten)(zero)(fun.apply)(executor)
+    Future.foldLeft(ImmutableIterable(futures.asScala).flatten)(zero)(fun.apply)(using executor)
 
   /**
    * Reduces the results of the supplied futures and binary function.
@@ -154,7 +154,7 @@ object Futures {
       futures: JIterable[Future[T]],
       fun: akka.japi.Function2[R, T, R],
       executor: ExecutionContext): Future[R] =
-    Future.reduceLeft[T, R](ImmutableIterable(futures.asScala).flatten)(fun.apply)(executor)
+    Future.reduceLeft[T, R](ImmutableIterable(futures.asScala).flatten)(fun.apply)(using executor)
 
   /**
    * Simple version of [[#traverse]]. Transforms a JIterable[Future[A]] into a Future[JIterable[A]].

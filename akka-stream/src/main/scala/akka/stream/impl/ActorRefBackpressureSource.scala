@@ -37,11 +37,11 @@ private object ActorRefBackpressureSource {
   private[akka] override def createLogicAndMaterializedValue(
       inheritedAttributes: Attributes,
       eagerMaterializer: Materializer): (GraphStageLogic, ActorRef) = {
-    val stage: GraphStageLogic with OutHandler with StageLogging with ActorRefStage = new GraphStageLogic(shape)
+    val stage: GraphStageLogic & OutHandler & StageLogging & ActorRefStage = new GraphStageLogic(shape)
       with OutHandler
       with StageLogging
       with ActorRefStage {
-      override protected def logSource: Class[_] = classOf[ActorRefSource[_]]
+      override protected def logSource: Class[?] = classOf[ActorRefSource[?]]
 
       private var isCompleting: Boolean = false
       private var element: OptionVal[(ActorRef, T)] = OptionVal.none

@@ -258,7 +258,7 @@ private[remote] class ArteryTcpTransport(
         val binding = connectionSource
           .to(Sink.foreach { connection =>
             RemotingFlightRecorder.tcpInboundConnected(connection.remoteAddress)
-            inboundConnectionFlow.map(connection.handleWith(_))(sys.dispatcher)
+            inboundConnectionFlow.map(connection.handleWith(_))(using sys.dispatcher)
           })
           .run()
           .recoverWith {
@@ -268,7 +268,7 @@ private[remote] class ArteryTcpTransport(
                   s"Failed to bind TCP to [$bindHost:$bindPort] due to: " +
                   e.getMessage,
                   e))
-          }(ExecutionContext.parasitic)
+          }(using ExecutionContext.parasitic)
 
         // only on initial startup, when ActorSystem is starting
         val b = Await.result(binding, settings.Bind.BindTimeout)
@@ -388,7 +388,7 @@ private[remote] class ArteryTcpTransport(
         .via(inboundKillSwitch.flow)
         .via(inboundFlow(settings, NoInboundCompressions))
         .toMat(inboundControlSink)({ case (a, (c, d)) => (a, c, d) })
-        .run()(controlMaterializer)
+        .run()(using controlMaterializer)
     attachControlMessageObserver(ctrl)
     updateStreamMatValues(completed)
 
@@ -406,7 +406,7 @@ private[remote] class ArteryTcpTransport(
           .via(inboundKillSwitch.flow)
           .viaMat(inboundFlow(settings, _inboundCompressions))(Keep.both)
           .toMat(inboundSink(envelopeBufferPool))({ case ((a, b), c) => (a, b, c) })
-          .run()(materializer)
+          .run()(using materializer)
 
       } else {
         // TODO perhaps a few more things can be extracted and DRY with AeronUpdTransport.runInboundOrdinaryMessagesStream
@@ -431,13 +431,13 @@ private[remote] class ArteryTcpTransport(
                   settings.Advanced.InboundHubBufferSize)))({
               case ((a, b), c) => (a, b, c)
             })
-            .run()(materializer)
+            .run()(using materializer)
 
         val lane = inboundSink(envelopeBufferPool)
         val completedValues: Vector[Future[Done]] =
           (0 until inboundLanes).iterator
             .map { _ =>
-              laneHub.toMat(lane)(Keep.right).run()(materializer)
+              laneHub.toMat(lane)(Keep.right).run()(using materializer)
             }
             .to(immutable.Vector)
 
@@ -470,7 +470,7 @@ private[remote] class ArteryTcpTransport(
         .via(inboundKillSwitch.flow)
         .via(inboundLargeFlow(settings))
         .toMat(inboundSink(largeEnvelopeBufferPool))(Keep.both)
-        .run()(materializer)
+        .run()(using materializer)
 
     updateStreamMatValues(completed)
 

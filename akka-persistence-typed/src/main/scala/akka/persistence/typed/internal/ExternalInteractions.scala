@@ -75,7 +75,7 @@ private[akka] trait JournalInteractions[C, E, S] {
 
   // FIXME remove instrumentation hook method in 2.10.0
   @InternalStableApi
-  private[akka] def onWriteInitiated(ctx: ActorContext[_], cmd: Any, repr: PersistentRepr): Unit = ()
+  private[akka] def onWriteInitiated(ctx: ActorContext[?], cmd: Any, repr: PersistentRepr): Unit = ()
 
   protected def internalPersistAll(
       cmd: OptionVal[Any],
@@ -116,7 +116,7 @@ private[akka] trait JournalInteractions[C, E, S] {
 
   // FIXME remove instrumentation hook method in 2.10.0
   @InternalStableApi
-  private[akka] def onWritesInitiated(ctx: ActorContext[_], cmd: Any, repr: immutable.Seq[PersistentRepr]): Unit = ()
+  private[akka] def onWritesInitiated(ctx: ActorContext[?], cmd: Any, repr: immutable.Seq[PersistentRepr]): Unit = ()
 
   protected def replayEvents(fromSeqNr: Long, toSeqNr: Long): Unit = {
     val from =

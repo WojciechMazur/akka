@@ -77,7 +77,7 @@ import akka.coordination.lease.scaladsl.Lease
   protected def ordering: Ordering[Member] = Member.ordering
 
   // all members in self DC, both joining and up.
-  private var _allMembers: immutable.SortedSet[Member] = immutable.SortedSet.empty(ordering)
+  private var _allMembers: immutable.SortedSet[Member] = immutable.SortedSet.empty(using ordering)
 
   def role: Option[String]
 

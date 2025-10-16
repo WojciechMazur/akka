@@ -204,8 +204,8 @@ class RemoveInternalClusterShardingData(
   import RemoveInternalClusterShardingData._
   import RemoveOnePersistenceId.Result
 
-  var currentPid: String = _
-  var currentRef: ActorRef = _
+  var currentPid: String = scala.compiletime.uninitialized
+  var currentRef: ActorRef = scala.compiletime.uninitialized
   var remainingPids = typeNames.map(persistenceId) ++
     (if (remove2dot3Data) typeNames.map(persistenceId2dot3) else Set.empty)
 

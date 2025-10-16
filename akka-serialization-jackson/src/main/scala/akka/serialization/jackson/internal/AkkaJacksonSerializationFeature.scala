@@ -58,14 +58,14 @@ final class AkkaJacksonSerializationFeature extends Feature {
       }, cborSerializable)
 
       // FIXME some overlap here with manually defined entries in NativeImageMetadataSpec, one place is probably enough?
-      val jsonStdSerializer = access.findClassByName(classOf[StdSerializer[_]].getName)
+      val jsonStdSerializer = access.findClassByName(classOf[StdSerializer[?]].getName)
       access.registerSubtypeReachabilityHandler({ (_, subtype) =>
         if (subtype != null) {
           registerCustomJacksonSerializers(subtype)
         }
       }, jsonStdSerializer)
 
-      val jsonStdDeserializer = access.findClassByName(classOf[StdDeserializer[_]].getName)
+      val jsonStdDeserializer = access.findClassByName(classOf[StdDeserializer[?]].getName)
       access.registerSubtypeReachabilityHandler({ (_, subtype) =>
         if (subtype != null) {
           registerCustomJacksonSerializers(subtype)
@@ -79,7 +79,7 @@ final class AkkaJacksonSerializationFeature extends Feature {
     }
   }
 
-  private def registerTypeForJacksonSerialization(access: Feature.DuringAnalysisAccess, clazz: Class[_]): Unit = {
+  private def registerTypeForJacksonSerialization(access: Feature.DuringAnalysisAccess, clazz: Class[?]): Unit = {
 
     if (!alreadyRegisteredType.contains(clazz.getName) && clazz.getPackage != null && !clazz.getPackage.getName
           .startsWith("java") && !clazz.getPackage.getName.startsWith("scala")) {
@@ -127,7 +127,7 @@ final class AkkaJacksonSerializationFeature extends Feature {
             .collect(Collectors.joining(", ")) + ")")
         RuntimeReflection.register(constructor)
         RuntimeReflection.registerAsQueried(constructor)
-        RuntimeReflection.registerConstructorLookup(clazz, constructor.getParameterTypes: _*)
+        RuntimeReflection.registerConstructorLookup(clazz, constructor.getParameterTypes*)
         // also register each constructor parameter type
         util.Arrays.stream(constructor.getParameterTypes).forEach { parameterType =>
           if (parameterType.getPackage != null) {
@@ -170,7 +170,7 @@ final class AkkaJacksonSerializationFeature extends Feature {
         }
       }
 
-      def registerEnclosing(clazz: Class[_]): Unit = {
+      def registerEnclosing(clazz: Class[?]): Unit = {
         if (clazz.getEnclosingClass != null) {
           // Jackson Scala module looks at enclosing if it exists (scala.reflect.ScalaSignature may go there)
           val enclosing = clazz.getEnclosingClass
@@ -184,7 +184,7 @@ final class AkkaJacksonSerializationFeature extends Feature {
     }
   }
 
-  private def registerClassResourceForAccess(access: Feature.DuringAnalysisAccess, clazz: Class[_]): Unit = {
+  private def registerClassResourceForAccess(access: Feature.DuringAnalysisAccess, clazz: Class[?]): Unit = {
     if (!alreadyRegisteredClassResources.contains(clazz.getName)) {
       // Scala Jackson support needs the class files as resources as well
       alreadyRegisteredClassResources.add(clazz.getName)
@@ -197,7 +197,7 @@ final class AkkaJacksonSerializationFeature extends Feature {
 
   }
 
-  private def registerCustomJacksonSerializers(subtype: Class[_]): Unit = {
+  private def registerCustomJacksonSerializers(subtype: Class[?]): Unit = {
     if (subtype != null && !subtype.isInterface && !Modifier.isAbstract(subtype.getModifiers) && subtype.getPackage != null && !subtype.getPackage.getName
           .startsWith("com.fasterxml.jackson") && !subtype.getPackage.getName.startsWith("akka")) {
       log("Registering custom Jackson JsonSerializer: " + subtype.getName)

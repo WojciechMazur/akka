@@ -113,7 +113,7 @@ object Effects {
       mode: TimerScheduled.TimerMode,
       overriding: Boolean,
       send: akka.japi.function.Effect): TimerScheduled[U] =
-    TimerScheduled(key, msg, delay.toScala, mode, overriding)(send.apply _)
+    TimerScheduled(key, msg, delay.toScala, mode, overriding)((() => send.apply()))
 
   /**
    * Used to represent an empty list of effects - in other words, the behavior didn't do anything observable

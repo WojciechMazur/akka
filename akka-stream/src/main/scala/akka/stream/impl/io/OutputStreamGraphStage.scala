@@ -31,10 +31,10 @@ private[akka] final class OutputStreamGraphStage(factory: () => OutputStream, au
   override def createLogicAndMaterializedValue(inheritedAttributes: Attributes): (GraphStageLogic, Future[IOResult]) = {
     val mat = Promise[IOResult]()
     val logic = new GraphStageLogicWithLogging(shape) with InHandler {
-      var outputStream: OutputStream = _
+      var outputStream: OutputStream = scala.compiletime.uninitialized
       var bytesWritten: Long = 0L
 
-      override protected def logSource: Class[_] = classOf[OutputStreamGraphStage]
+      override protected def logSource: Class[?] = classOf[OutputStreamGraphStage]
 
       override def preStart(): Unit = {
         try {

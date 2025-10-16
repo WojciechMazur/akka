@@ -25,7 +25,7 @@ class FlowGroupedSpec extends StreamSpec("""
       def script =
         Script(TestConfig.RandomTestRange.map { _ =>
           randomTest(testLen)
-        }: _*)
+        }*)
       TestConfig.RandomTestRange.foreach(_ => runScript(script)(_.grouped(testLen)))
     }
 
@@ -34,7 +34,7 @@ class FlowGroupedSpec extends StreamSpec("""
       def script =
         Script(TestConfig.RandomTestRange.map { _ =>
           randomTest(testLen)
-        } :+ randomTest(1): _*)
+        } :+ randomTest(1)*)
       TestConfig.RandomTestRange.foreach(_ => runScript(script)(_.grouped(testLen)))
     }
 

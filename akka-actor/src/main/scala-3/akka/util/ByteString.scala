@@ -28,7 +28,7 @@ object ByteString {
   /**
    * Creates a new ByteString by copying bytes.
    */
-  def apply(bytes: Byte*): ByteString = CompactByteString(bytes: _*)
+  def apply(bytes: Byte*): ByteString = CompactByteString(bytes*)
 
   /**
    * Creates a new ByteString by iterating over bytes.
@@ -39,7 +39,7 @@ object ByteString {
    * Creates a new ByteString by converting from integral numbers to bytes.
    */
   def apply[T](bytes: T*)(implicit num: Integral[T]): ByteString =
-    CompactByteString(bytes: _*)(num)
+    CompactByteString(bytes*)(using num)
 
   /**
    * Creates a new ByteString by copying bytes from a ByteBuffer.
@@ -115,7 +115,7 @@ object ByteString {
    */
   @varargs
   def fromInts(array: Int*): ByteString =
-    apply(array: _*)(scala.math.Numeric.IntIsIntegral)
+    apply(array*)(using scala.math.Numeric.IntIsIntegral)
 
   /**
    * Creates a new ByteString which will contain the UTF-8 representation of the given String
@@ -1078,7 +1078,7 @@ final class ByteStringBuilder extends Builder[Byte, ByteString] {
   import ByteString.{ ByteString1, ByteString1C, ByteStrings }
   private var _length: Int = 0
   private val _builder: VectorBuilder[ByteString1] = new VectorBuilder[ByteString1]()
-  private var _temp: Array[Byte] = _
+  private var _temp: Array[Byte] = scala.compiletime.uninitialized
   private var _tempLength: Int = 0
   private var _tempCapacity: Int = 0
 
@@ -1288,13 +1288,13 @@ final class ByteStringBuilder extends Builder[Byte, ByteString] {
    * Add a single Float to this builder.
    */
   def putFloat(x: Float)(implicit byteOrder: ByteOrder): this.type =
-    putInt(java.lang.Float.floatToRawIntBits(x))(byteOrder)
+    putInt(java.lang.Float.floatToRawIntBits(x))(using byteOrder)
 
   /**
    * Add a single Double to this builder.
    */
   def putDouble(x: Double)(implicit byteOrder: ByteOrder): this.type =
-    putLong(java.lang.Double.doubleToRawLongBits(x))(byteOrder)
+    putLong(java.lang.Double.doubleToRawLongBits(x))(using byteOrder)
 
   /**
    * Add a number of Bytes from an array to this builder.
@@ -1312,7 +1312,7 @@ final class ByteStringBuilder extends Builder[Byte, ByteString] {
    * Add a number of Shorts from an array to this builder.
    */
   def putShorts(array: Array[Short])(implicit byteOrder: ByteOrder): this.type =
-    putShorts(array, 0, array.length)(byteOrder)
+    putShorts(array, 0, array.length)(using byteOrder)
 
   /**
    * Add a number of Shorts from an array to this builder.
@@ -1324,7 +1324,7 @@ final class ByteStringBuilder extends Builder[Byte, ByteString] {
    * Add a number of Ints from an array to this builder.
    */
   def putInts(array: Array[Int])(implicit byteOrder: ByteOrder): this.type =
-    putInts(array, 0, array.length)(byteOrder)
+    putInts(array, 0, array.length)(using byteOrder)
 
   /**
    * Add a number of Ints from an array to this builder.
@@ -1336,7 +1336,7 @@ final class ByteStringBuilder extends Builder[Byte, ByteString] {
    * Add a number of Longs from an array to this builder.
    */
   def putLongs(array: Array[Long])(implicit byteOrder: ByteOrder): this.type =
-    putLongs(array, 0, array.length)(byteOrder)
+    putLongs(array, 0, array.length)(using byteOrder)
 
   /**
    * Add a number of Longs from an array to this builder.
@@ -1348,7 +1348,7 @@ final class ByteStringBuilder extends Builder[Byte, ByteString] {
    * Add a number of Floats from an array to this builder.
    */
   def putFloats(array: Array[Float])(implicit byteOrder: ByteOrder): this.type =
-    putFloats(array, 0, array.length)(byteOrder)
+    putFloats(array, 0, array.length)(using byteOrder)
 
   /**
    * Add a number of Floats from an array to this builder.
@@ -1360,7 +1360,7 @@ final class ByteStringBuilder extends Builder[Byte, ByteString] {
    * Add a number of Doubles from an array to this builder.
    */
   def putDoubles(array: Array[Double])(implicit byteOrder: ByteOrder): this.type =
-    putDoubles(array, 0, array.length)(byteOrder)
+    putDoubles(array, 0, array.length)(using byteOrder)
 
   /**
    * Add a number of Doubles from an array to this builder.

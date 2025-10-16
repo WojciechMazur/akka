@@ -21,7 +21,7 @@ import akka.persistence.Persistence
 @InternalApi private[akka] object DurableStateSettings {
 
   def apply(
-      system: ActorSystem[_],
+      system: ActorSystem[?],
       durableStateStorePluginId: String,
       customStashCapacity: Option[Int]): DurableStateSettings =
     apply(system.settings.config, durableStateStorePluginId, customStashCapacity)

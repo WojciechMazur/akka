@@ -38,7 +38,7 @@ import akka.util.Timeout
   // single context for logging as there are a few things that are initialized
   // together that we can cache as long as the actor is alive
   object LoggingContext {
-    def apply(logger: Logger, tags: Set[String], ctx: ActorContextImpl[_]): LoggingContext = {
+    def apply(logger: Logger, tags: Set[String], ctx: ActorContextImpl[?]): LoggingContext = {
       val tagsString =
         // "" means no tags
         if (tags.isEmpty) ""
@@ -95,7 +95,7 @@ import akka.util.Timeout
   private var _logging: OptionVal[LoggingContext] = OptionVal.None
 
   private var messageAdapterRef: OptionVal[ActorRef[Any]] = OptionVal.None
-  private var _messageAdapters: List[(Class[_], Any => T)] = Nil
+  private var _messageAdapters: List[(Class[?], Any => T)] = Nil
   private var _timer: OptionVal[TimerSchedulerCrossDslSupport[T]] = OptionVal.None
 
   // _currentActorThread is on purpose not volatile. Used from `checkCurrentActorThread`.
@@ -113,7 +113,7 @@ import akka.util.Timeout
       timer
   }
 
-  protected[this] def mkTimer(): TimerSchedulerCrossDslSupport[T] = new TimerSchedulerImpl[T](this)
+  protected def mkTimer(): TimerSchedulerCrossDslSupport[T] = new TimerSchedulerImpl[T](this)
 
   override private[akka] def hasTimer: Boolean = _timer.isDefined
 
@@ -154,7 +154,7 @@ import akka.util.Timeout
     _logging match {
       case OptionVal.Some(l) => l
       case _ =>
-        val logClass = LoggerClass.detectLoggerClassFromStack(classOf[Behavior[_]])
+        val logClass = LoggerClass.detectLoggerClassFromStack(classOf[Behavior[?]])
         val logger = LoggerFactory.getLogger(logClass.getName)
         val l = LoggingContext(logger, classicActorContext.props.deploy.tags, this)
         _logging = OptionVal.Some(l)
@@ -176,7 +176,7 @@ import akka.util.Timeout
     _logging = OptionVal.Some(loggingContext().withLogger(LoggerFactory.getLogger(name)))
   }
 
-  override def setLoggerName(clazz: Class[_]): Unit =
+  override def setLoggerName(clazz: Class[?]): Unit =
     setLoggerName(clazz.getName)
 
   def hasCustomLoggerName: Boolean = loggingContext().hasCustomName
@@ -220,7 +220,7 @@ import akka.util.Timeout
   override def ask[Req, Res](target: RecipientRef[Req], createRequest: ActorRef[Res] => Req)(
       mapResponse: Try[Res] => T)(implicit responseTimeout: Timeout, classTag: ClassTag[Res]): Unit = {
     import akka.actor.typed.scaladsl.AskPattern._
-    pipeToSelf((target.ask(createRequest))(responseTimeout, system.scheduler))(mapResponse)
+    pipeToSelf((target.ask(createRequest))(using responseTimeout, system.scheduler))(mapResponse)
   }
 
   override def askWithStatus[Req, Res](target: RecipientRef[Req], createRequest: ActorRef[StatusReply[Res]] => Req)(
@@ -268,7 +268,7 @@ import akka.util.Timeout
 
   // Scala API impl
   def pipeToSelf[Value](future: Future[Value])(mapResult: Try[Value] => T): Unit = {
-    future.onComplete(value => self.unsafeUpcast[Any] ! AdaptMessage(value, mapResult))(ExecutionContext.parasitic)
+    future.onComplete(value => self.unsafeUpcast[Any] ! AdaptMessage(value, mapResult))(using ExecutionContext.parasitic)
   }
 
   // Java API impl
@@ -324,7 +324,7 @@ import akka.util.Timeout
   /**
    * INTERNAL API
    */
-  @InternalApi private[akka] def messageAdapters: List[(Class[_], Any => T)] = _messageAdapters
+  @InternalApi private[akka] def messageAdapters: List[(Class[?], Any => T)] = _messageAdapters
 
   /**
    * INTERNAL API

@@ -27,7 +27,7 @@ object RestartSourceWithContext {
    */
   def withBackoff[T, C](
       settings: RestartSettings,
-      sourceFactory: Creator[SourceWithContext[T, C, _]]): SourceWithContext[T, C, NotUsed] = {
+      sourceFactory: Creator[SourceWithContext[T, C, ?]]): SourceWithContext[T, C, NotUsed] = {
     val underlyingFactory = () => sourceFactory.create().asScala
     new SourceWithContext(scaladsl.RestartSourceWithContext.withBackoff(settings)(underlyingFactory))
   }
@@ -42,7 +42,7 @@ object RestartSourceWithContext {
    */
   def onFailuresWithBackoff[T, C](
       settings: RestartSettings,
-      sourceFactory: Creator[SourceWithContext[T, C, _]]): SourceWithContext[T, C, NotUsed] = {
+      sourceFactory: Creator[SourceWithContext[T, C, ?]]): SourceWithContext[T, C, NotUsed] = {
     val underlyingFactory = () => sourceFactory.create().asScala
     new SourceWithContext(scaladsl.RestartSourceWithContext.onFailuresWithBackoff(settings)(underlyingFactory))
   }

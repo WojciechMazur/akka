@@ -93,7 +93,7 @@ object EventSourcedBehaviorTestKit {
    * Factory method to create a new EventSourcedBehaviorTestKit.
    */
   def create[Command, Event, State](
-      system: ActorSystem[_],
+      system: ActorSystem[?],
       behavior: Behavior[Command]): EventSourcedBehaviorTestKit[Command, Event, State] =
     create(system, behavior, enabledSerializationSettings)
 
@@ -103,7 +103,7 @@ object EventSourcedBehaviorTestKit {
    * Note that `equals` must be implemented in the commands, events and state if `verifyEquality` is enabled.
    */
   def create[Command, Event, State](
-      system: ActorSystem[_],
+      system: ActorSystem[?],
       behavior: Behavior[Command],
       serializationSettings: SerializationSettings): EventSourcedBehaviorTestKit[Command, Event, State] = {
     val scaladslSettings = new scaladsl.EventSourcedBehaviorTestKit.SerializationSettings(
@@ -152,7 +152,7 @@ object EventSourcedBehaviorTestKit {
      * if the event is of a different type.
      */
     def eventOfType[E <: Event](eventClass: Class[E]): E =
-      delegate.eventOfType(ClassTag[E](eventClass))
+      delegate.eventOfType(using ClassTag[E](eventClass))
 
     /**
      * The state after applying the events.
@@ -164,7 +164,7 @@ object EventSourcedBehaviorTestKit {
      * The state as a given expected type. It will throw `AssertionError` if the state is of a different type.
      */
     def stateOfType[S <: State](stateClass: Class[S]): S =
-      delegate.stateOfType(ClassTag[S](stateClass))
+      delegate.stateOfType(using ClassTag[S](stateClass))
   }
 
   /**
@@ -186,7 +186,7 @@ object EventSourcedBehaviorTestKit {
      * if the reply is of a different type.
      */
     def replyOfType[R <: Reply](replyClass: Class[R]): R =
-      delegate.replyOfType(ClassTag[R](replyClass))
+      delegate.replyOfType(using ClassTag[R](replyClass))
 
     /**
      * `true` if there is no reply.
@@ -258,9 +258,9 @@ final class EventSourcedBehaviorTestKit[Command, Event, State](
    * Initializes behavior from provided state and/or events.
    */
   @varargs
-  def initialize(state: State, events: Event*): Unit = delegate.initialize(state, events: _*)
+  def initialize(state: State, events: Event*): Unit = delegate.initialize(state, events*)
   @varargs
-  def initialize(events: Event*): Unit = delegate.initialize(events: _*)
+  def initialize(events: Event*): Unit = delegate.initialize(events*)
 
   /**
    * The underlying `PersistenceTestKit` for the in-memory journal.

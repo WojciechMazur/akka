@@ -42,7 +42,7 @@ class FlatMapConcatBenchmark {
 
   private implicit val system: ActorSystem = ActorSystem("FlatMapConcatBenchmark", config)
 
-  var testSource: Source[java.lang.Integer, NotUsed] = _
+  var testSource: Source[java.lang.Integer, NotUsed] = scala.compiletime.uninitialized
 
   @Setup
   def setup(): Unit = {

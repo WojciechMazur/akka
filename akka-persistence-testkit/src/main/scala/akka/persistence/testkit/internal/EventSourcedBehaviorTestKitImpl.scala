@@ -88,7 +88,7 @@ import akka.stream.scaladsl.Sink
 
   import EventSourcedBehaviorTestKitImpl._
 
-  private def system: ActorSystem[_] = actorTestKit.system
+  private def system: ActorSystem[?] = actorTestKit.system
   if (system.settings.config.getBoolean("akka.persistence.testkit.events.serialize") ||
       system.settings.config.getBoolean("akka.persistence.testkit.snapshots.serialize")) {
     system.log.warn(
@@ -102,7 +102,7 @@ import akka.stream.scaladsl.Sink
 
   override val snapshotTestKit: Option[SnapshotTestKit] =
     if (system.settings.config.getString("akka.persistence.snapshot-store.plugin") != "")
-      Some(SnapshotTestKit(system))
+      Some(SnapshotTestKit(using system))
     else None
   snapshotTestKit.foreach(_.clearAll())
 
@@ -166,7 +166,7 @@ import akka.stream.scaladsl.Sink
   }
 
   private def getHighestSeqNr(): Long = {
-    implicit val sys: ActorSystem[_] = system
+    implicit val sys: ActorSystem[?] = system
     val result =
       queries.currentEventsByPersistenceId(persistenceId.id, 0L, toSequenceNr = Long.MaxValue).runWith(Sink.lastOption)
 
@@ -177,7 +177,7 @@ import akka.stream.scaladsl.Sink
   }
 
   private def getEvents(fromSeqNr: Long): immutable.Seq[Event] = {
-    implicit val sys: ActorSystem[_] = system
+    implicit val sys: ActorSystem[?] = system
     val result =
       queries.currentEventsByPersistenceId(persistenceId.id, fromSeqNr, toSequenceNr = Long.MaxValue).runWith(Sink.seq)
 
@@ -245,9 +245,9 @@ import akka.stream.scaladsl.Sink
     }
   }
 
-  override def initialize(state: State, events: Event*): Unit = internalInitialize(Some(state), events: _*)
+  override def initialize(state: State, events: Event*): Unit = internalInitialize(Some(state), events*)
 
-  override def initialize(events: Event*): Unit = internalInitialize(None, events: _*)
+  override def initialize(events: Event*): Unit = internalInitialize(None, events*)
 
   private def internalInitialize(stateOption: Option[State], events: Event*) = {
     clear()

@@ -73,7 +73,7 @@ class ShardedDaemonProcessRescaleSpec
 
   import ShardedDaemonProcessRescaleSpec._
 
-  private var sdp: ActorRef[ShardedDaemonProcessCommand] = _
+  private var sdp: ActorRef[ShardedDaemonProcessCommand] = scala.compiletime.uninitialized
   private val workerLifecycleProbe: TestProbe[Any] = createTestProbe[Any]()
 
   "The ShardedDaemonProcess" must {

@@ -92,7 +92,7 @@ object InmemJournal {
       if (delayWrites == Duration.Zero)
         Future.successful(Nil) // all good
       else
-        after(delayWrites)(Future.successful(Nil))(context.system)
+        after(delayWrites)(Future.successful(Nil))(using context.system)
     } catch {
       case NonFatal(e) =>
         // serialization problem

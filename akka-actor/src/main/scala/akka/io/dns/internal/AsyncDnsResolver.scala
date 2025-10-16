@@ -229,7 +229,7 @@ private[akka] object AsyncDnsResolver {
                   case _ => DidntDrop(question.id)
                 }
                 .pipeTo(self)
-          }(ExecutionContext.parasitic)
+          }(using ExecutionContext.parasitic)
         } catch {
           case NonFatal(ex) =>
             log.warning(ex, "Not forwarding DNS question to resolver [{}]", resolver)
@@ -405,13 +405,13 @@ private[akka] object AsyncDnsResolver {
           ipv4Recs.flatMap { v4 =>
             ipv6Recs.map { v6 =>
               DnsProtocol.Resolved(searchName, v4.rrs ++ v6.rrs, v4.additionalRecs ++ v6.additionalRecs)
-            }(ExecutionContext.parasitic)
-          }(ExecutionContext.parasitic)
+            }(using ExecutionContext.parasitic)
+          }(using ExecutionContext.parasitic)
 
         case Srv =>
           sendQuestion(resolver, requestId => SrvQuestion(requestId, searchName)).map { answer =>
             DnsProtocol.Resolved(searchName, answer.rrs, answer.additionalRecs)
-          }(ExecutionContext.parasitic)
+          }(using ExecutionContext.parasitic)
       }
   }
 }

@@ -118,7 +118,7 @@ class FlowJoinSpec extends StreamSpec("""
     }
 
     "allow for concat cycle" in {
-      val flow = Flow.fromGraph(GraphDSL.createGraph(TestSource[String]()(system), Sink.head[String])(Keep.both) {
+      val flow = Flow.fromGraph(GraphDSL.createGraph(TestSource[String]()(using system), Sink.head[String])(Keep.both) {
         implicit b => (source, sink) =>
           import GraphDSL.Implicits._
           val concat = b.add(Concat[String](2))

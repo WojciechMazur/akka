@@ -46,7 +46,7 @@ object ActorMaterializer {
     val system = actorSystemOf(context)
 
     val settings = materializerSettings.getOrElse(SystemMaterializer(system).materializerSettings)
-    apply(settings, namePrefix.getOrElse("flow"))(context)
+    apply(settings, namePrefix.getOrElse("flow"))(using context)
   }
 
   /**
@@ -116,7 +116,7 @@ object ActorMaterializer {
     "Use the system wide materializer or Materializer.create(actorContext) with stream attributes or configuration settings to change defaults",
     "2.6.0")
   def create(context: ActorRefFactory): ActorMaterializer =
-    apply()(context)
+    apply()(using context)
 
   /**
    * Java API: Creates an ActorMaterializer that can materialize stream blueprints as running streams.
@@ -136,7 +136,7 @@ object ActorMaterializer {
   def create(context: ActorRefFactory, namePrefix: String): ActorMaterializer = {
     val system = actorSystemOf(context)
     val settings = ActorMaterializerSettings(system)
-    apply(settings, namePrefix)(context)
+    apply(settings, namePrefix)(using context)
   }
 
   /**
@@ -150,7 +150,7 @@ object ActorMaterializer {
     "Use the system wide materializer or Materializer.create(actorContext) with stream attributes or configuration settings to change defaults",
     "2.6.0")
   def create(settings: ActorMaterializerSettings, context: ActorRefFactory): ActorMaterializer =
-    apply(Option(settings), None)(context)
+    apply(Option(settings), None)(using context)
 
   /**
    * Java API: Creates an ActorMaterializer that can materialize stream blueprints as running streams.
@@ -168,7 +168,7 @@ object ActorMaterializer {
     "Use the system wide materializer or Materializer.create(actorContext) with stream attributes or configuration settings to change defaults",
     "2.6.0")
   def create(settings: ActorMaterializerSettings, context: ActorRefFactory, namePrefix: String): ActorMaterializer =
-    apply(Option(settings), Option(namePrefix))(context)
+    apply(Option(settings), Option(namePrefix))(using context)
 
   private def actorSystemOf(context: ActorRefFactory): ActorSystem = {
     val system = context match {
@@ -577,7 +577,7 @@ final class ActorMaterializerSettings @InternalApi private (
       case `resumingDecider`   => resumingDecider
       case `restartingDecider` => restartingDecider
       case `stoppingDecider`   => stoppingDecider
-      case other               => other.apply _
+      case other               => other.apply
     })
   }
 

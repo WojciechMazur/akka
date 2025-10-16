@@ -25,13 +25,13 @@ import akka.stream.stage._
   val out = Outlet[T]("UnfoldResourceSource.out")
   override val shape = SourceShape(out)
   override def initialAttributes: Attributes =
-    DefaultAttributes.unfoldResourceSource and SourceLocation.forLambda(create)
+    DefaultAttributes.unfoldResourceSource `and` SourceLocation.forLambda(create)
 
-  def createLogic(inheritedAttributes: Attributes): GraphStageLogic with OutHandler =
+  def createLogic(inheritedAttributes: Attributes): GraphStageLogic & OutHandler =
     new GraphStageLogic(shape) with OutHandler {
       lazy val decider = inheritedAttributes.mandatoryAttribute[SupervisionStrategy].decider
       var open = false
-      var resource: R = _
+      var resource: R = scala.compiletime.uninitialized
       setHandler(out, this)
 
       override def preStart(): Unit = {

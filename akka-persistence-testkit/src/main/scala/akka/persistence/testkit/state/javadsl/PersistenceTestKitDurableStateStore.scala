@@ -37,7 +37,7 @@ class PersistenceTestKitDurableStateStore[A](stateStore: SStore[A])
     with EventsBySliceQuery {
 
   def getObject(persistenceId: String): CompletionStage[GetObjectResult[A]] =
-    stateStore.getObject(persistenceId).map(_.toJava)(stateStore.system.dispatcher).asJava
+    stateStore.getObject(persistenceId).map(_.toJava)(using stateStore.system.dispatcher).asJava
 
   def upsertObject(persistenceId: String, seqNr: Long, value: A, tag: String): CompletionStage[Done] =
     stateStore.upsertObject(persistenceId, seqNr, value, tag).asJava

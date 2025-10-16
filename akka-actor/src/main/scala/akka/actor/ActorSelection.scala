@@ -85,7 +85,7 @@ abstract class ActorSelection extends Serializable {
    * Under the hood it talks to the actor to verify its existence and acquire its
    * [[ActorRef]].
    */
-  def resolveOne(timeout: FiniteDuration): Future[ActorRef] = resolveOne()(timeout)
+  def resolveOne(timeout: FiniteDuration): Future[ActorRef] = resolveOne()(using timeout)
 
   /**
    * Java API for [[#resolveOne]]

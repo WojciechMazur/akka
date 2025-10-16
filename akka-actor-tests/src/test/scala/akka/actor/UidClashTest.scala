@@ -17,7 +17,7 @@ object UidClashTest {
       extends Exception("Received Terminated for actor that was not actually watched")
       with NoStackTrace
 
-  @volatile var oldActor: ActorRef = _
+  @volatile var oldActor: ActorRef = scala.compiletime.uninitialized
 
   private[akka] class EvilCollidingActorRef(
       override val provider: ActorRefProvider,

@@ -327,7 +327,7 @@ private[cluster] final case class CrossDcHeartbeatingState(
 private[cluster] object CrossDcHeartbeatingState {
 
   /** Sorted by age */
-  private def emptyMembersSortedSet: immutable.SortedSet[Member] = immutable.SortedSet.empty[Member](Member.ageOrdering)
+  private def emptyMembersSortedSet: immutable.SortedSet[Member] = immutable.SortedSet.empty[Member](using Member.ageOrdering)
 
   // Since we need ordering of oldests guaranteed, we must only look at Up (or Leaving, Exiting...) nodes
   def atLeastInUpState(m: Member): Boolean =
@@ -349,7 +349,7 @@ private[cluster] object CrossDcHeartbeatingState {
         // we need to enforce the ageOrdering for the SortedSet in each DC
         groupedByDc.map {
           case (dc, ms) =>
-            dc -> immutable.SortedSet.empty[Member](Member.ageOrdering).union(ms)
+            dc -> immutable.SortedSet.empty[Member](using Member.ageOrdering).union(ms)
         }
       }
     })

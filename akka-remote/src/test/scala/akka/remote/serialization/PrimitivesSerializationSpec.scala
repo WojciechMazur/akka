@@ -39,7 +39,7 @@ class PrimitivesSerializationSpec extends AkkaSpec(PrimitivesSerializationSpec.t
   val extSystem = system.asInstanceOf[ExtendedActorSystem]
 
   def verifySerialization(msg: AnyRef): Unit = {
-    val deprecatedSerializer: BaseSerializer with ByteBufferSerializer = serializerFor(msg)
+    val deprecatedSerializer: BaseSerializer & ByteBufferSerializer = serializerFor(msg)
     deprecatedSerializer.fromBinary(deprecatedSerializer.toBinary(msg), None) should ===(msg)
   }
 
@@ -56,7 +56,7 @@ class PrimitivesSerializationSpec extends AkkaSpec(PrimitivesSerializationSpec.t
   }
 
   def verifySerializationByteBuffer(msg: AnyRef): Unit = {
-    val serializer = serializerFor(msg).asInstanceOf[Serializer with ByteBufferSerializer]
+    val serializer = serializerFor(msg).asInstanceOf[Serializer & ByteBufferSerializer]
     buffer.clear()
     serializer.toBinary(msg, buffer)
     buffer.flip()

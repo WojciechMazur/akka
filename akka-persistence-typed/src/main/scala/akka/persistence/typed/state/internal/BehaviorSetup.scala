@@ -55,7 +55,7 @@ private[akka] final class BehaviorSetup[C, S](
       .durableStateStoreFor[DurableStateUpdateStore[Any]](settings.durableStateStorePluginId)
 
   // fail early if state store doesn't implement change events
-  if (changeEventHandler.isDefined && !durableStateStore.isInstanceOf[DurableStateUpdateWithChangeEventStore[_]])
+  if (changeEventHandler.isDefined && !durableStateStore.isInstanceOf[DurableStateUpdateWithChangeEventStore[?]])
     new IllegalArgumentException(
       "Change event handler was defined but the DurableStateStore " +
       s"[${durableStateStore.getClass.getName}] doesn't implement [DurableStateUpdateWithChangeEventStore]")

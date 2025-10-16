@@ -80,7 +80,7 @@ private[remote] class MessageDispatcher(system: ExtendedActorSystem, provider: R
                 recipient,
                 senderOption.getOrElse(originAddress.getOrElse("")))
           case msg: SystemMessage => l.sendSystemMessage(msg)
-          case msg                => l.!(msg)(sender)
+          case msg                => l.!(msg)(using sender)
         }
 
       case r @ (_: RemoteRef | _: RepointableRef) if !r.isLocal && !UntrustedMode =>
@@ -91,7 +91,7 @@ private[remote] class MessageDispatcher(system: ExtendedActorSystem, provider: R
             recipient,
             senderOption.getOrElse(originAddress.getOrElse("")))
         // if it was originally addressed to us but is in fact remote from our point of view (i.e. remote-deployed)
-        r.!(message)(sender)
+        r.!(message)(using sender)
 
       case r =>
         log.error(

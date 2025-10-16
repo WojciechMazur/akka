@@ -15,7 +15,7 @@ import akka.annotation.InternalApi
  * INTERNAL API
  */
 @InternalApi private[akka] final class SinkholeSubscriber[T](whenComplete: Promise[Done]) extends Subscriber[T] {
-  private[this] var running: Boolean = false
+  private var running: Boolean = false
 
   override def onSubscribe(sub: Subscription): Unit = {
     ReactiveStreamsCompliance.requireNonNullSubscription(sub)

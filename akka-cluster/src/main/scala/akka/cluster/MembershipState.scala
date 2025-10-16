@@ -134,7 +134,7 @@ import akka.cluster.MemberStatus._
             }
           }
         case None =>
-          acc + (member.dataCenter -> (immutable.SortedSet.empty(Member.ageOrdering) + member))
+          acc + (member.dataCenter -> (immutable.SortedSet.empty(using Member.ageOrdering) + member))
       }
     }
   }
@@ -183,7 +183,7 @@ import akka.cluster.MemberStatus._
     else
       reachableMembersInDc
         .find(m => leaderMemberStatus(m.status))
-        .orElse(Some(reachableMembersInDc.min(Member.leaderStatusOrdering)))
+        .orElse(Some(reachableMembersInDc.min(using Member.leaderStatusOrdering)))
         .map(_.uniqueAddress)
   }
 
@@ -209,8 +209,8 @@ import akka.cluster.MemberStatus._
    */
   def gossipTargetsForLeavingAndExitingMembers(changedMembers: Set[Member]): Set[Member] = {
     if (changedMembers.nonEmpty) {
-      val roles = changedMembers.flatten(_.roles).filterNot(_.startsWith(ClusterSettings.DcRolePrefix))
-      val membersSortedByAge = latestGossip.members.toList.filter(_.dataCenter == selfDc).sorted(Member.ageOrdering)
+      val roles = changedMembers.flatten(using _.roles).filterNot(_.startsWith(ClusterSettings.DcRolePrefix))
+      val membersSortedByAge = latestGossip.members.toList.filter(_.dataCenter == selfDc).sorted(using Member.ageOrdering)
       var targets = Set.empty[Member]
       if (membersSortedByAge.nonEmpty) {
         targets += membersSortedByAge.head // oldest of all nodes (in DC)

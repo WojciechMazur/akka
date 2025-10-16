@@ -183,16 +183,16 @@ class JacksonSerializationBench {
     java.util.Arrays.asList(jMediumMsg1, jMediumMsg2, jMediumMsg3),
     jMap)
 
-  var system: ActorSystem = _
-  var serialization: Serialization = _
+  var system: ActorSystem = scala.compiletime.uninitialized
+  var serialization: Serialization = scala.compiletime.uninitialized
 
   @nowarn("msg=immutable val") // JMH updates this via reflection
   @Param(Array("jackson-json", "jackson-cbor")) // "java"
-  private var serializerName: String = _
+  private var serializerName: String = scala.compiletime.uninitialized
 
   @nowarn("msg=immutable val")
   @Param(Array("off", "gzip", "lz4"))
-  private var compression: String = _
+  private var compression: String = scala.compiletime.uninitialized
 
   @Setup(Level.Trial)
   def setupTrial(): Unit = {

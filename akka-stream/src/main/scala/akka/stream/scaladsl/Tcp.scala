@@ -135,7 +135,7 @@ final class Tcp(system: ExtendedActorSystem) extends akka.actor.Extension {
       idleTimeout: Duration = Duration.Inf): Source[IncomingConnection, Future[ServerBinding]] =
     Source.fromGraph(
       new ConnectionSourceStage(
-        IO(IoTcp)(system),
+        IO(IoTcp)(using system),
         new InetSocketAddress(interface, port),
         backlog,
         options.toList,
@@ -167,7 +167,7 @@ final class Tcp(system: ExtendedActorSystem) extends akka.actor.Extension {
    *                  for servers, and therefore it is the default setting.
    */
   def bindAndHandle(
-      handler: Flow[ByteString, ByteString, _],
+      handler: Flow[ByteString, ByteString, ?],
       interface: String,
       port: Int,
       backlog: Int = defaultBacklog,
@@ -214,7 +214,7 @@ final class Tcp(system: ExtendedActorSystem) extends akka.actor.Extension {
     val tcpFlow = Flow
       .fromGraph(
         new OutgoingConnectionStage(
-          IO(IoTcp)(system),
+          IO(IoTcp)(using system),
           remoteAddress,
           localAddress,
           options.toList,
@@ -349,7 +349,7 @@ final class Tcp(system: ExtendedActorSystem) extends akka.actor.Extension {
    * @see [[Tcp.bindAndHandle]]
    */
   def bindAndHandleWithTls(
-      handler: Flow[ByteString, ByteString, _],
+      handler: Flow[ByteString, ByteString, ?],
       interface: String,
       port: Int,
       createSSLEngine: () => SSLEngine)(implicit m: Materializer): Future[ServerBinding] =
@@ -375,7 +375,7 @@ final class Tcp(system: ExtendedActorSystem) extends akka.actor.Extension {
    * @see [[Tcp.bindAndHandle]]
    */
   def bindAndHandleWithTls(
-      handler: Flow[ByteString, ByteString, _],
+      handler: Flow[ByteString, ByteString, ?],
       interface: String,
       port: Int,
       createSSLEngine: () => SSLEngine,

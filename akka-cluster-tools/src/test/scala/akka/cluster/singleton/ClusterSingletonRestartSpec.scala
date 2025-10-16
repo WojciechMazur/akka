@@ -60,7 +60,7 @@ class ClusterSingletonRestartSpec
 
       within(5.seconds) {
         awaitAssert {
-          val probe = TestProbe()(sys2)
+          val probe = TestProbe()(using sys2)
           proxy2.tell("hello", probe.ref)
           probe.expectMsg(1.second, "hello")
         }
@@ -83,7 +83,7 @@ class ClusterSingletonRestartSpec
 
       within(5.seconds) {
         awaitAssert {
-          val probe = TestProbe()(sys2)
+          val probe = TestProbe()(using sys2)
           proxy2.tell("hello2", probe.ref)
           probe.expectMsg(1.second, "hello2")
         }
@@ -101,7 +101,7 @@ class ClusterSingletonRestartSpec
 
       within(5.seconds) {
         awaitAssert {
-          val probe = TestProbe()(sys3)
+          val probe = TestProbe()(using sys3)
           proxy3.tell("hello3", probe.ref)
           probe.expectMsg(1.second, "hello3")
         }

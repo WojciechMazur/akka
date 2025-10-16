@@ -718,7 +718,7 @@ abstract class ActorSystem extends ActorRefFactory with ClassicActorSystemProvid
    * Returns whether the specified extension is already registered, this method can potentially block, waiting for the initialization
    * of the payload, if is in the process of registration from another Thread of execution
    */
-  def hasExtension(ext: ExtensionId[_ <: Extension]): Boolean
+  def hasExtension(ext: ExtensionId[? <: Extension]): Boolean
 
   /**
    * Scala API: When the license key will expire. `None` for perpetual keys.
@@ -1001,7 +1001,7 @@ private[akka] class ActorSystemImpl(
     dynamicAccess.createInstanceFor[LoggingFilter](LoggingFilter, arguments).get
   }
 
-  private[this] val markerLogging =
+  private val markerLogging =
     new MarkerLoggingAdapter(eventStream, getClass.getName + "(" + name + ")", this.getClass, logFilter)
   val log: LoggingAdapter = markerLogging
 
@@ -1039,7 +1039,7 @@ private[akka] class ActorSystemImpl(
 
   val dispatcher: ExecutionContextExecutor = dispatchers.defaultGlobalDispatcher
 
-  private[this] final val terminationCallbacks = new TerminationCallbacks(provider.terminationFuture)(dispatcher)
+  private final val terminationCallbacks = new TerminationCallbacks(provider.terminationFuture)(using dispatcher)
 
   override def whenTerminated: Future[Terminated] = terminationCallbacks.terminationFuture
   override def getWhenTerminated: CompletionStage[Terminated] = whenTerminated.asJava
@@ -1203,7 +1203,7 @@ private[akka] class ActorSystemImpl(
   // 1) a CountDownLatch (if it's still in the process of being registered),
   // 2) a Throwable (if it failed initializing), or
   // 3) the registered extension.
-  private val extensions = new ConcurrentHashMap[ExtensionId[_], AnyRef]
+  private val extensions = new ConcurrentHashMap[ExtensionId[?], AnyRef]
 
   /**
    * Returns any extension registered to the specified Extension or returns null if not registered
@@ -1260,7 +1260,7 @@ private[akka] class ActorSystemImpl(
     case some => some.asInstanceOf[T]
   }
 
-  def hasExtension(ext: ExtensionId[_ <: Extension]): Boolean = findExtension(ext) != null
+  def hasExtension(ext: ExtensionId[? <: Extension]): Boolean = findExtension(ext) != null
 
   private def loadExtensions(): Unit = {
 
@@ -1336,8 +1336,8 @@ private[akka] class ActorSystemImpl(
   }
 
   final class TerminationCallbacks[T](upStreamTerminated: Future[T])(implicit ec: ExecutionContext) {
-    private[this] final val done = Promise[T]()
-    private[this] final val ref = new AtomicReference(done)
+    private final val done = Promise[T]()
+    private final val ref = new AtomicReference(done)
 
     // onComplete never fires twice so safe to avoid null check
     upStreamTerminated.onComplete { t =>
@@ -1392,7 +1392,7 @@ private[akka] class ActorSystemImpl(
       scheduler.scheduleOnce(15.minutes) {
         log.error("Akka terminated. Obtain free keys at https://akka.io/key")
         terminate()
-      }(dispatcher)
+      }(using dispatcher)
     } else {
       val publicKeyEncoded =
         "49M9dBWX5VO6FXdkO6KvIgBWn97ANHFad5fJdkVkhy0DG0jzE5l4SZY6I5am2DmnaHJ4cIx54umRoCy1q3SzjLHbBMcczLIaO2p2CQKUNgwK8y4KITrUTYn6U0EqUb"
@@ -1528,7 +1528,7 @@ private[akka] class ActorSystemImpl(
       scheduler.scheduleOnce(terminateAfter) {
         log.error("Akka terminated due to expired key. Obtain refresh key at https://akka.io/key")
         terminate()
-      }(dispatcher)
+      }(using dispatcher)
     }
   }
 }

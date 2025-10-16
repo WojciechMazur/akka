@@ -54,7 +54,7 @@ object Supervision {
   /**
    * Scala API: [[Decider]] that returns [[Stop]] for all exceptions.
    */
-  val stoppingDecider: Decider with japi.Function[Throwable, Directive] =
+  val stoppingDecider: Decider & japi.Function[Throwable, Directive] =
     new Decider with japi.Function[Throwable, Directive] {
       override def apply(e: Throwable) = Stop
     }
@@ -67,7 +67,7 @@ object Supervision {
   /**
    * Scala API: [[Decider]] that returns [[Resume]] for all exceptions.
    */
-  val resumingDecider: Decider with japi.Function[Throwable, Directive] =
+  val resumingDecider: Decider & japi.Function[Throwable, Directive] =
     new Decider with japi.Function[Throwable, Directive] {
       override def apply(e: Throwable) = Resume
     }
@@ -80,7 +80,7 @@ object Supervision {
   /**
    * Scala API: [[Decider]] that returns [[Restart]] for all exceptions.
    */
-  val restartingDecider: Decider with japi.Function[Throwable, Directive] =
+  val restartingDecider: Decider & japi.Function[Throwable, Directive] =
     new Decider with japi.Function[Throwable, Directive] {
       override def apply(e: Throwable) = Restart
     }

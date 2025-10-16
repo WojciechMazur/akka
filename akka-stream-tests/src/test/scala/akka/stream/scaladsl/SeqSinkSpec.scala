@@ -36,7 +36,7 @@ class SeqSinkSpec extends StreamSpec("""
       val mat = Materializer(system)
       val probe = TestPublisher.probe()
       val future: Future[immutable.Seq[Int]] =
-        Source.fromPublisher(probe).runWith(Sink.seq)(mat)
+        Source.fromPublisher(probe).runWith(Sink.seq)(using mat)
       mat.shutdown()
       future.failed.futureValue shouldBe an[AbruptTerminationException]
     }

@@ -20,16 +20,16 @@ private[akka] final class StreamRefSerializer(val system: ExtendedActorSystem)
     extends SerializerWithStringManifest
     with BaseSerializer {
 
-  private[this] lazy val serialization = SerializationExtension(system)
+  private lazy val serialization = SerializationExtension(system)
 
-  private[this] val SequencedOnNextManifest = "A"
-  private[this] val CumulativeDemandManifest = "B"
-  private[this] val RemoteSinkFailureManifest = "C"
-  private[this] val RemoteSinkCompletedManifest = "D"
-  private[this] val SourceRefManifest = "E"
-  private[this] val SinkRefManifest = "F"
-  private[this] val OnSubscribeHandshakeManifest = "G"
-  private[this] val AckManifest = "H"
+  private val SequencedOnNextManifest = "A"
+  private val CumulativeDemandManifest = "B"
+  private val RemoteSinkFailureManifest = "C"
+  private val RemoteSinkCompletedManifest = "D"
+  private val SourceRefManifest = "E"
+  private val SinkRefManifest = "F"
+  private val OnSubscribeHandshakeManifest = "G"
+  private val AckManifest = "H"
 
   override def manifest(o: AnyRef): String = o match {
     // protocol
@@ -111,7 +111,7 @@ private[akka] final class StreamRefSerializer(val system: ExtendedActorSystem)
       .build()
   }
 
-  private def serializeSequencedOnNext(o: StreamRefsProtocol.SequencedOnNext[_]) = {
+  private def serializeSequencedOnNext(o: StreamRefsProtocol.SequencedOnNext[?]) = {
     val p = o.payload.asInstanceOf[AnyRef]
     val msgSerializer = serialization.findSerializerFor(p)
 
@@ -126,7 +126,7 @@ private[akka] final class StreamRefSerializer(val system: ExtendedActorSystem)
     StreamRefMessages.SequencedOnNext.newBuilder().setSeqNr(o.seqNr).setPayload(payloadBuilder.build()).build()
   }
 
-  private def serializeSinkRef(sink: SinkRefImpl[_]): StreamRefMessages.SinkRef = {
+  private def serializeSinkRef(sink: SinkRefImpl[?]): StreamRefMessages.SinkRef = {
     StreamRefMessages.SinkRef
       .newBuilder()
       .setTargetRef(
@@ -134,7 +134,7 @@ private[akka] final class StreamRefSerializer(val system: ExtendedActorSystem)
       .build()
   }
 
-  private def serializeSourceRef(source: SourceRefImpl[_]): StreamRefMessages.SourceRef = {
+  private def serializeSourceRef(source: SourceRefImpl[?]): StreamRefMessages.SourceRef = {
     StreamRefMessages.SourceRef
       .newBuilder()
       .setOriginRef(

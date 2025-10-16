@@ -380,7 +380,7 @@ class GraphDSLCompileSpec extends StreamSpec {
         .run()
       RunnableGraph
         .fromGraph(GraphDSL.create() { implicit b =>
-          in1 ~> (f1 to out1)
+          in1 ~> (f1 `to` out1)
           ClosedShape
         })
         .run()
@@ -392,7 +392,7 @@ class GraphDSLCompileSpec extends StreamSpec {
         .run()
       RunnableGraph
         .fromGraph(GraphDSL.create() { implicit b =>
-          (in1.via(f1)) ~> (f2 to out1)
+          (in1.via(f1)) ~> (f2 `to` out1)
           ClosedShape
         })
         .run()

@@ -36,7 +36,7 @@ class CollectionSinkSpec extends StreamSpec("""
       "fail the future on abrupt termination" in {
         val mat = Materializer(system)
         val probe = TestPublisher.probe()
-        val future = Source.fromPublisher(probe).runWith(Sink.collection[Unit, Seq[Unit]])(mat)
+        val future = Source.fromPublisher(probe).runWith(Sink.collection[Unit, Seq[Unit]])(using mat)
         mat.shutdown()
         future.failed.futureValue shouldBe an[AbruptTerminationException]
       }

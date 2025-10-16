@@ -39,7 +39,7 @@ import akka.util.OptionVal
             handleCompletion(value)
           case None =>
             // callback on future completion
-            promise.future.onComplete(getAsyncCallback(handleCompletion).invoke)(ExecutionContext.parasitic)
+            promise.future.onComplete(getAsyncCallback(handleCompletion).invoke)(using ExecutionContext.parasitic)
         }
       }
 

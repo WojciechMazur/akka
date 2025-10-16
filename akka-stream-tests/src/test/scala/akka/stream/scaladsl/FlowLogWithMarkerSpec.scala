@@ -78,11 +78,11 @@ class FlowLogWithMarkerSpec extends StreamSpec("""
         var finishCounter = 0
         import scala.concurrent.duration._
         logProbe.fishForMessage(3.seconds) {
-          case Logging.Debug(_, _, msg: String) if msg contains "Element: 1" =>
+          case Logging.Debug(_, _, msg: String) if msg `contains` "Element: 1" =>
             counter += 1
             counter == 4 && finishCounter == 4
 
-          case Logging.Debug(_, _, msg: String) if msg contains "Upstream finished" =>
+          case Logging.Debug(_, _, msg: String) if msg `contains` "Upstream finished" =>
             finishCounter += 1
             counter == 4 && finishCounter == 4
         }
@@ -116,7 +116,7 @@ class FlowLogWithMarkerSpec extends StreamSpec("""
         val log = Logging.withMarker(system, "com.example.ImportantLogger")
         val marker = LogMarker("marker-5")
 
-        Source.single(42).logWithMarker("flow-5", _ => marker)(log).runWith(Sink.ignore)
+        Source.single(42).logWithMarker("flow-5", _ => marker)(using log).runWith(Sink.ignore)
 
         val src = "com.example.ImportantLogger(akka://FlowLogWithMarkerSpec)"
         val clazz = classOf[DummyClassForStringSources]
@@ -180,11 +180,11 @@ class FlowLogWithMarkerSpec extends StreamSpec("""
         var counter = 1
         import scala.concurrent.duration._
         logProbe.fishForMessage(3.seconds) {
-          case Logging.Debug(_, _, msg: String) if msg contains "Element: 1" =>
+          case Logging.Debug(_, _, msg: String) if msg `contains` "Element: 1" =>
             counter += 1
             counter == 4
 
-          case Logging.Debug(_, _, msg: String) if msg contains "Upstream finished" =>
+          case Logging.Debug(_, _, msg: String) if msg `contains` "Upstream finished" =>
             false
         }
       }

@@ -43,10 +43,10 @@ class CodecBenchmark {
 
   @nowarn("msg=immutable val") // JMH updates this via reflection
   @Param(Array(Standard, RemoteInstrument))
-  private var configType: String = _
+  private var configType: String = scala.compiletime.uninitialized
 
-  implicit var system: ActorSystem = _
-  var systemB: ActorSystem = _
+  implicit var system: ActorSystem = scala.compiletime.uninitialized
+  var systemB: ActorSystem = scala.compiletime.uninitialized
 
   private val envelopePool = new EnvelopeBufferPool(1024 * 1024, 128)
   private val inboundEnvelopePool = ReusableInboundEnvelope.createObjectPool(capacity = 16)
@@ -55,7 +55,7 @@ class CodecBenchmark {
   val headerIn = HeaderBuilder.in(NoInboundCompressions)
   val envelopeTemplateBuffer = ByteBuffer.allocate(1024 * 1024).order(ByteOrder.LITTLE_ENDIAN)
 
-  var uniqueLocalAddress: UniqueAddress = _
+  var uniqueLocalAddress: UniqueAddress = scala.compiletime.uninitialized
   val payload = DummyMessageInstance
 
   private val inboundContext: InboundContext = new InboundContext {
@@ -70,14 +70,14 @@ class CodecBenchmark {
     override def publishDropped(inbound: InboundEnvelope, reason: String): Unit = ()
   }
 
-  private var remoteRefB: RemoteActorRef = _
-  @nowarn("msg=never used") private var resolvedRef: InternalActorRef = _
-  @nowarn("msg=never used") private var senderStringA: String = _
-  @nowarn("msg=never used") private var recipientStringB: String = _
+  private var remoteRefB: RemoteActorRef = scala.compiletime.uninitialized
+  @nowarn("msg=never used") private var resolvedRef: InternalActorRef = scala.compiletime.uninitialized
+  @nowarn("msg=never used") private var senderStringA: String = scala.compiletime.uninitialized
+  @nowarn("msg=never used") private var recipientStringB: String = scala.compiletime.uninitialized
 
-  private var encodeGraph: Flow[String, Unit, NotUsed] = _
-  private var decodeGraph: Flow[String, Unit, NotUsed] = _
-  private var encodeDecodeGraph: Flow[String, Unit, NotUsed] = _
+  private var encodeGraph: Flow[String, Unit, NotUsed] = scala.compiletime.uninitialized
+  private var decodeGraph: Flow[String, Unit, NotUsed] = scala.compiletime.uninitialized
+  private var encodeDecodeGraph: Flow[String, Unit, NotUsed] = scala.compiletime.uninitialized
 
   @Setup(Level.Trial)
   def setupTrial(): Unit = {
@@ -283,7 +283,7 @@ object CodecBenchmark {
 
     override def toBinary(o: AnyRef): Array[Byte] = Preserialized
 
-    override def fromBinary(bytes: Array[Byte], manifest: Option[Class[_]]): AnyRef =
+    override def fromBinary(bytes: Array[Byte], manifest: Option[Class[?]]): AnyRef =
       fromBinary(ByteBuffer.wrap(bytes), "NoManifestForYou")
   }
 

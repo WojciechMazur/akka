@@ -69,7 +69,7 @@ class ActorThreadSpec extends ScalaTestWithActorTestKit with AnyWordSpecLike wit
               case e: UnsupportedOperationException =>
                 probe.ref ! e
             }
-          }(context.executionContext)
+          }(using context.executionContext)
           latch.await(5, TimeUnit.SECONDS)
           Behaviors.same
       })
@@ -96,7 +96,7 @@ class ActorThreadSpec extends ScalaTestWithActorTestKit with AnyWordSpecLike wit
               case e: UnsupportedOperationException =>
                 probe.ref ! e
             }
-          }(context.executionContext)
+          }(using context.executionContext)
 
           Behaviors.stopped
       })

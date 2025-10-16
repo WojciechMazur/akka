@@ -46,9 +46,9 @@ class AskBenchmark {
   implicit val system: ActorSystem = ActorSystem("MapAsyncBenchmark", config)
   import system.dispatcher
 
-  var testSource: Source[java.lang.Integer, NotUsed] = _
+  var testSource: Source[java.lang.Integer, NotUsed] = scala.compiletime.uninitialized
 
-  var actor: ActorRef = _
+  var actor: ActorRef = scala.compiletime.uninitialized
 
   implicit val timeout: Timeout = Timeout(10.seconds)
 

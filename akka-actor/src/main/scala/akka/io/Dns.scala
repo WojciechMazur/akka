@@ -46,7 +46,7 @@ abstract class Dns {
     // doesn't delegate to new method as sender is expecting old protocol back
     val ret = cached(name)
     if (ret.isEmpty)
-      IO(Dns)(system).tell(Dns.Resolve(name), sender)
+      IO(Dns)(using system).tell(Dns.Resolve(name), sender)
     ret
   }
 
@@ -55,7 +55,7 @@ abstract class Dns {
   def resolve(request: DnsProtocol.Resolve, system: ActorSystem, sender: ActorRef): Option[DnsProtocol.Resolved] = {
     val ret = cached(request)
     if (ret.isEmpty)
-      IO(Dns)(system).tell(request, sender)
+      IO(Dns)(using system).tell(request, sender)
     ret
   }
 }

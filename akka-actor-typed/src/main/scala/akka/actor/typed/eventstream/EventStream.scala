@@ -51,12 +51,12 @@ object EventStream {
     /**
      * Java API.
      */
-    def this(clazz: Class[E], subscriber: ActorRef[E]) = this(subscriber)(ClassTag(clazz))
+    def this(clazz: Class[E], subscriber: ActorRef[E]) = this(subscriber)(using ClassTag(clazz))
 
     /**
      * INTERNAL API
      */
-    @InternalApi private[akka] def topic: Class[_] = classTag.runtimeClass
+    @InternalApi private[akka] def topic: Class[?] = classTag.runtimeClass
   }
 
   /**

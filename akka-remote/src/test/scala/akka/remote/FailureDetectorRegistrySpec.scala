@@ -33,7 +33,7 @@ class FailureDetectorRegistrySpec extends AkkaSpec("akka.loglevel = INFO") {
       maxSampleSize,
       minStdDeviation,
       acceptableLostDuration,
-      firstHeartbeatEstimate = firstHeartbeatEstimate)(clock = clock)
+      firstHeartbeatEstimate = firstHeartbeatEstimate)(using clock = clock)
 
   def createFailureDetectorRegistry(
       threshold: Double = 8.0,

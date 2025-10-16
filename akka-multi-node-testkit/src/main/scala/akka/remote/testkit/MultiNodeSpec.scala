@@ -328,7 +328,7 @@ abstract class MultiNodeSpec(
         }
     })
 
-  val log: LoggingAdapter = Logging(system, this)(_.getClass.getName)
+  val log: LoggingAdapter = Logging(system, this)(using _.getClass.getName)
 
   /**
    * Enrich `.await()` onto all Awaitables, using remaining duration from the innermost
@@ -412,7 +412,7 @@ abstract class MultiNodeSpec(
    * to the `roleMap`).
    */
   def runOn(nodes: RoleName*)(thunk: => Unit): Unit = {
-    if (isNode(nodes: _*)) {
+    if (isNode(nodes*)) {
       thunk
     }
   }
@@ -451,9 +451,9 @@ abstract class MultiNodeSpec(
    */
   def node(role: RoleName): ActorPath = RootActorPath(testConductor.getAddressFor(role).await)
 
-  def muteDeadLetters(messageClasses: Class[_]*)(sys: ActorSystem = system): Unit =
+  def muteDeadLetters(messageClasses: Class[?]*)(sys: ActorSystem = system): Unit =
     if (!sys.log.isDebugEnabled) {
-      def mute(clazz: Class[_]): Unit =
+      def mute(clazz: Class[?]): Unit =
         sys.eventStream.publish(Mute(DeadLettersFilter(clazz)(occurrences = Int.MaxValue)))
       if (messageClasses.isEmpty) mute(classOf[AnyRef])
       else messageClasses.foreach(mute)

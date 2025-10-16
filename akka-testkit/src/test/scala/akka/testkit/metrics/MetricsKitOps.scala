@@ -17,7 +17,7 @@ import org.scalatest.Notifying
  * Extracted to give easy overview of user-API detached from MetricsKit internals.
  */
 private[akka] trait MetricsKitOps extends MetricKeyDSL {
-  this: MetricsKit with Notifying =>
+  this: MetricsKit & Notifying =>
 
   type MetricKeyType = MetricKeyDSL#MetricKey
 
@@ -78,7 +78,7 @@ private[akka] trait MetricsKitOps extends MetricKeyDSL {
    *
    * Also allows to `MemoryUsageSnapshotting.getHeapSnapshot` to obtain memory usage numbers at given point in time.
    */
-  def measureMemory(key: MetricKeyType): MemoryUsageGaugeSet with MemoryUsageSnapshotting = {
+  def measureMemory(key: MetricKeyType): MemoryUsageGaugeSet & MemoryUsageSnapshotting = {
     val gaugeSet = new jvm.MemoryUsageGaugeSet() with MemoryUsageSnapshotting {
       val prefix = key / "mem"
     }

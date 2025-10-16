@@ -36,7 +36,7 @@ class ClusterDomainEventPublisherSpec
 
   val protocol = "akka"
 
-  var publisher: ActorRef = _
+  var publisher: ActorRef = scala.compiletime.uninitialized
 
   final val OtherDataCenter = "dc2"
 
@@ -93,7 +93,7 @@ class ClusterDomainEventPublisherSpec
   val state10 = state(g10, aUp.uniqueAddress)
 
   // created in beforeEach
-  var memberSubscriber: TestProbe = _
+  var memberSubscriber: TestProbe = scala.compiletime.uninitialized
 
   override def beforeEach(): Unit = {
     memberSubscriber = TestProbe()

@@ -220,7 +220,7 @@ final class FlowWithContext[In, CtxIn, Out, CtxOut, +Mat](
    * @see [[akka.stream.javadsl.Flow.mapConcat]]
    */
   def mapConcat[Out2](
-      f: function.Function[Out, _ <: java.lang.Iterable[Out2]]): FlowWithContext[In, CtxIn, Out2, CtxOut, Mat] =
+      f: function.Function[Out, ? <: java.lang.Iterable[Out2]]): FlowWithContext[In, CtxIn, Out2, CtxOut, Mat] =
     viaScala(_.mapConcat(elem => f.apply(elem).asScala))
 
   /**
@@ -255,7 +255,7 @@ final class FlowWithContext[In, CtxIn, Out, CtxOut, +Mat](
       name: String,
       extract: function.Function[Out, Any],
       log: LoggingAdapter): FlowWithContext[In, CtxIn, Out, CtxOut, Mat] =
-    viaScala(_.log(name, e => extract.apply(e))(log))
+    viaScala(_.log(name, e => extract.apply(e))(using log))
 
   /**
    * Context-preserving variant of [[akka.stream.javadsl.Flow.log]].
@@ -291,7 +291,7 @@ final class FlowWithContext[In, CtxIn, Out, CtxOut, +Mat](
       marker: function.Function2[Out, CtxOut, LogMarker],
       extract: function.Function[Out, Any],
       log: MarkerLoggingAdapter): FlowWithContext[In, CtxIn, Out, CtxOut, Mat] =
-    viaScala(_.logWithMarker(name, (e, c) => marker.apply(e, c), e => extract.apply(e))(log))
+    viaScala(_.logWithMarker(name, (e, c) => marker.apply(e, c), e => extract.apply(e))(using log))
 
   /**
    * Context-preserving variant of [[akka.stream.javadsl.Flow.logWithMarker]].
@@ -394,7 +394,7 @@ final class FlowWithContext[In, CtxIn, Out, CtxOut, +Mat](
         .map { case (i, c) => Pair(i, c) }
         .viaMat(delegate.asScala.map(_.toScala))(scaladsl.Keep.right))
 
-  private[this] def viaScala[In2, CtxIn2, Out2, CtxOut2, Mat2](
+  private def viaScala[In2, CtxIn2, Out2, CtxOut2, Mat2](
       f: scaladsl.FlowWithContext[In, CtxIn, Out, CtxOut, Mat] => scaladsl.FlowWithContext[
         In2,
         CtxIn2,

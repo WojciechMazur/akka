@@ -30,7 +30,7 @@ import akka.stream.Attributes._
     val mapError = name("mapError")
     val mapAsync = name("mapAsync")
     val mapAsyncUnordered = name("mapAsyncUnordered")
-    val mapWithResource = name("mapWithResource") and IODispatcher
+    val mapWithResource = name("mapWithResource") `and` IODispatcher
     val ask = name("ask")
     val grouped = name("grouped")
     val groupedWithin = name("groupedWithin")
@@ -118,19 +118,19 @@ import akka.stream.Attributes._
     val actorRefSource = name("actorRefSource")
     val actorRefWithBackpressureSource = name("actorRefWithBackpressureSource")
     val queueSource = name("queueSource")
-    val inputStreamSource = name("inputStreamSource") and IODispatcher
+    val inputStreamSource = name("inputStreamSource") `and` IODispatcher
     val outputStreamSource = name("outputStreamSource")
-    val fileSource = name("fileSource") and IODispatcher
-    val unfoldResourceSource = name("unfoldResourceSource") and IODispatcher
-    val unfoldResourceSourceAsync = name("unfoldResourceSourceAsync") and IODispatcher
-    val asJavaStream = name("asJavaStream") and IODispatcher
+    val fileSource = name("fileSource") `and` IODispatcher
+    val unfoldResourceSource = name("unfoldResourceSource") `and` IODispatcher
+    val unfoldResourceSourceAsync = name("unfoldResourceSourceAsync") `and` IODispatcher
+    val asJavaStream = name("asJavaStream") `and` IODispatcher
     val javaCollectorParallelUnordered = name("javaCollectorParallelUnordered")
     val javaCollector = name("javaCollector")
 
     val subscriberSink = name("subscriberSink")
     val cancelledSink = name("cancelledSink")
-    val headSink = name("headSink") and inputBufferOne
-    val headOptionSink = name("headOptionSink") and inputBufferOne
+    val headSink = name("headSink") `and` inputBufferOne
+    val headOptionSink = name("headOptionSink") `and` inputBufferOne
     val lastSink = name("lastSink")
     val lastOptionSink = name("lastOptionSink")
     val takeLastSink = name("takeLastSink")
@@ -149,9 +149,9 @@ import akka.stream.Attributes._
     val lazySource = name("lazySource")
     val lazyFuture = name("lazyFuture")
     val lazySingle = name("lazySingle")
-    val outputStreamSink = name("outputStreamSink") and IODispatcher
+    val outputStreamSink = name("outputStreamSink") `and` IODispatcher
     val inputStreamSink = name("inputStreamSink")
-    val fileSink = name("fileSink") and IODispatcher
+    val fileSink = name("fileSink") `and` IODispatcher
     val fromJavaStream = name("fromJavaStream")
 
     val inputBoundary = name("input-boundary")

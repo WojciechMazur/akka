@@ -34,7 +34,7 @@ class AffinityPoolRequestResponseBenchmark {
   final val totalNumberOfMessages = numQueriesPerActor * numActors
   final val numUsersInDB = 300000
 
-  implicit var system: ActorSystem = _
+  implicit var system: ActorSystem = scala.compiletime.uninitialized
 
   var actors: Vector[(ActorRef, ActorRef)] = null
   var latch: CountDownLatch = null

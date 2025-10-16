@@ -56,7 +56,7 @@ akka {
      """).withFallback(configSystem1)
 
   def illustrateJoinSeedNodes(): Unit = {
-    val system: ActorSystem[_] = ???
+    val system: ActorSystem[?] = ???
 
     //#join-seed-nodes
     import akka.actor.Address
@@ -70,15 +70,15 @@ akka {
   }
 
   object Backend {
-    def apply(): Behavior[_] = Behaviors.empty
+    def apply(): Behavior[?] = Behaviors.empty
   }
 
   object Frontend {
-    def apply(): Behavior[_] = Behaviors.empty
+    def apply(): Behavior[?] = Behaviors.empty
   }
 
   def illustrateRoles(): Unit = {
-    val context: ActorContext[_] = ???
+    val context: ActorContext[?] = ???
 
     //#hasRole
     val selfMember = Cluster(context.system).selfMember
@@ -92,7 +92,7 @@ akka {
 
   @nowarn("msg=never used")
   def illustrateDcAccess(): Unit = {
-    val system: ActorSystem[_] = ???
+    val system: ActorSystem[?] = ???
 
     //#dcAccess
     val cluster = Cluster(system)
@@ -219,7 +219,7 @@ class BasicClusterManualSpec extends AnyWordSpec with ScalaFutures with Eventual
         val cluster3 = Cluster(system3)
         def cluster = cluster1
 
-        val probe1 = TestProbe[MemberEvent]()(system1)
+        val probe1 = TestProbe[MemberEvent]()(using system1)
         val subscriber = probe1.ref
         //#cluster-subscribe
         cluster.subscriptions ! Subscribe(subscriber, classOf[MemberEvent])

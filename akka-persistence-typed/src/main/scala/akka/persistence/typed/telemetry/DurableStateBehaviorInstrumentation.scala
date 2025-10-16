@@ -34,7 +34,7 @@ trait DurableStateBehaviorInstrumentation {
   /**
    * Initialize state for an EventSourcedBehavior actor.
    */
-  def actorInitialized(actorRef: ActorRef[_]): Unit
+  def actorInitialized(actorRef: ActorRef[?]): Unit
 
   /**
    * Record before a recovery permit is requested.
@@ -42,7 +42,7 @@ trait DurableStateBehaviorInstrumentation {
    * @param actorRef the `ActorRef` for which the recovery permit is about to be requested
    * @return context that will be passed to `afterRequestRecoveryPermit`
    */
-  def beforeRequestRecoveryPermit(actorRef: ActorRef[_]): Context
+  def beforeRequestRecoveryPermit(actorRef: ActorRef[?]): Context
 
   /**
    * Record after a recovery permit is requested.
@@ -50,21 +50,21 @@ trait DurableStateBehaviorInstrumentation {
    * @param actorRef the `ActorRef` for which the recovery permit is requested
    * @param context  returned by `beforeRequestRecoveryPermit`
    */
-  def afterRequestRecoveryPermit(actorRef: ActorRef[_], context: Context): Unit
+  def afterRequestRecoveryPermit(actorRef: ActorRef[?], context: Context): Unit
 
   /**
    * Record persistence recovery started.
    *
    * @param actorRef the `ActorRef` for which the recovery is started.
    */
-  def recoveryStarted(actorRef: ActorRef[_]): Unit
+  def recoveryStarted(actorRef: ActorRef[?]): Unit
 
   /**
    * Record persistence recovery done.
    *
    * @param actorRef the `ActorRef` for which the recovery is finished.
    */
-  def recoveryDone(actorRef: ActorRef[_]): Unit
+  def recoveryDone(actorRef: ActorRef[?]): Unit
 
   /**
    * Record persistence recovery failure.
@@ -72,7 +72,7 @@ trait DurableStateBehaviorInstrumentation {
    * @param actorRef  the `ActorRef` for which the recovery has failed.
    * @param throwable the cause of the failure.
    */
-  def recoveryFailed(actorRef: ActorRef[_], throwable: Throwable): Unit
+  def recoveryFailed(actorRef: ActorRef[?], throwable: Throwable): Unit
 
   /**
    * Record persist state.
@@ -82,7 +82,7 @@ trait DurableStateBehaviorInstrumentation {
    * @param command         actor message (command) for which the state update was emitted.
    * @return context that will be passed to `persistStateWritten`
    */
-  def persistStateCalled(actorRef: ActorRef[_], state: Any, command: Any): Context
+  def persistStateCalled(actorRef: ActorRef[?], state: Any, command: Any): Context
 
   /**
    * Record delete state.
@@ -91,7 +91,7 @@ trait DurableStateBehaviorInstrumentation {
    * @param command         actor message (command) for which the state update was emitted.
    * @return context that will be passed to `persistStateWritten`
    */
-  def deleteStateCalled(actorRef: ActorRef[_], command: Any): Context
+  def deleteStateCalled(actorRef: ActorRef[?], command: Any): Context
 
   /**
    * Record state is written but the registered callback has not been called yet
@@ -101,7 +101,7 @@ trait DurableStateBehaviorInstrumentation {
    * @param context context returned by `persistStateCalled`
    * @return context that will be passed to `persistStateDone`
    */
-  def persistStateWritten(actorRef: ActorRef[_], state: Any, context: Context): Context
+  def persistStateWritten(actorRef: ActorRef[?], state: Any, context: Context): Context
 
   /**
    * Record state is written and the registered callback is called.
@@ -109,7 +109,7 @@ trait DurableStateBehaviorInstrumentation {
    * @param actorRef     the `ActorRef` for which the state has been successfully persisted.
    * @param context context returned by `persistStateWritten`
    */
-  def persistStateDone(actorRef: ActorRef[_], context: Context): Unit
+  def persistStateDone(actorRef: ActorRef[?], context: Context): Unit
 
   /**
    * Record persistence persist failure.
@@ -120,7 +120,7 @@ trait DurableStateBehaviorInstrumentation {
    * @param revision        the sequence number associated with the failure
    * @param context context returned by `persistStateCalled`
    */
-  def persistFailed(actorRef: ActorRef[_], throwable: Throwable, state: Any, revision: Long, context: Context): Unit
+  def persistFailed(actorRef: ActorRef[?], throwable: Throwable, state: Any, revision: Long, context: Context): Unit
 
   /**
    * Optional dependencies for this instrumentation.
@@ -146,30 +146,30 @@ object EmptyDurableStateBehaviorInstrumentation extends EmptyDurableStateBehavio
 class EmptyDurableStateBehaviorInstrumentation extends DurableStateBehaviorInstrumentation {
   import DurableStateBehaviorInstrumentation.{ Context, EmptyContext }
 
-  def this(system: ActorSystem[_]) = this()
+  def this(system: ActorSystem[?]) = this()
 
-  override def actorInitialized(actorRef: ActorRef[_]): Unit = ()
+  override def actorInitialized(actorRef: ActorRef[?]): Unit = ()
 
-  override def beforeRequestRecoveryPermit(actorRef: ActorRef[_]): Context = EmptyContext
+  override def beforeRequestRecoveryPermit(actorRef: ActorRef[?]): Context = EmptyContext
 
-  override def afterRequestRecoveryPermit(actorRef: ActorRef[_], context: Context): Unit = ()
+  override def afterRequestRecoveryPermit(actorRef: ActorRef[?], context: Context): Unit = ()
 
-  override def recoveryStarted(actorRef: ActorRef[_]): Unit = ()
+  override def recoveryStarted(actorRef: ActorRef[?]): Unit = ()
 
-  override def recoveryDone(actorRef: ActorRef[_]): Unit = ()
+  override def recoveryDone(actorRef: ActorRef[?]): Unit = ()
 
-  override def recoveryFailed(actorRef: ActorRef[_], throwable: Throwable): Unit = ()
+  override def recoveryFailed(actorRef: ActorRef[?], throwable: Throwable): Unit = ()
 
-  override def persistStateCalled(actorRef: ActorRef[_], state: Any, command: Any): Context = EmptyContext
+  override def persistStateCalled(actorRef: ActorRef[?], state: Any, command: Any): Context = EmptyContext
 
-  override def deleteStateCalled(actorRef: ActorRef[_], command: Any): Context = EmptyContext
+  override def deleteStateCalled(actorRef: ActorRef[?], command: Any): Context = EmptyContext
 
-  override def persistStateWritten(actorRef: ActorRef[_], state: Any, context: Context): Context = EmptyContext
+  override def persistStateWritten(actorRef: ActorRef[?], state: Any, context: Context): Context = EmptyContext
 
-  override def persistStateDone(actorRef: ActorRef[_], context: Context): Unit = ()
+  override def persistStateDone(actorRef: ActorRef[?], context: Context): Unit = ()
 
   override def persistFailed(
-      actorRef: ActorRef[_],
+      actorRef: ActorRef[?],
       throwable: Throwable,
       state: Any,
       revision: Long,
@@ -187,42 +187,42 @@ class DurableStateBehaviorEnsemble(val instrumentations: Seq[DurableStateBehavio
     extends DurableStateBehaviorInstrumentation {
   import DurableStateBehaviorInstrumentation.Context
 
-  override def actorInitialized(actorRef: ActorRef[_]): Unit =
+  override def actorInitialized(actorRef: ActorRef[?]): Unit =
     instrumentations.foreach(_.actorInitialized(actorRef))
 
-  override def beforeRequestRecoveryPermit(actorRef: ActorRef[_]): Context =
+  override def beforeRequestRecoveryPermit(actorRef: ActorRef[?]): Context =
     instrumentations.map(_.beforeRequestRecoveryPermit(actorRef))
 
-  override def afterRequestRecoveryPermit(actorRef: ActorRef[_], context: Context): Unit = {
+  override def afterRequestRecoveryPermit(actorRef: ActorRef[?], context: Context): Unit = {
     val contexts = context.asInstanceOf[Seq[Context]]
     contexts.zip(instrumentations).foreach {
       case (ctx, instrumentation) => instrumentation.afterRequestRecoveryPermit(actorRef, ctx)
     }
   }
 
-  override def recoveryStarted(actorRef: ActorRef[_]): Unit =
+  override def recoveryStarted(actorRef: ActorRef[?]): Unit =
     instrumentations.foreach(_.recoveryStarted(actorRef))
 
-  override def recoveryDone(actorRef: ActorRef[_]): Unit =
+  override def recoveryDone(actorRef: ActorRef[?]): Unit =
     instrumentations.foreach(_.recoveryDone(actorRef))
 
-  override def recoveryFailed(actorRef: ActorRef[_], throwable: Throwable): Unit =
+  override def recoveryFailed(actorRef: ActorRef[?], throwable: Throwable): Unit =
     instrumentations.foreach(_.recoveryFailed(actorRef, throwable))
 
-  override def persistStateCalled(actorRef: ActorRef[_], state: Any, command: Any): Context =
+  override def persistStateCalled(actorRef: ActorRef[?], state: Any, command: Any): Context =
     instrumentations.map(_.persistStateCalled(actorRef, state, command))
 
-  override def deleteStateCalled(actorRef: ActorRef[_], command: Any): Context =
+  override def deleteStateCalled(actorRef: ActorRef[?], command: Any): Context =
     instrumentations.map(_.deleteStateCalled(actorRef, command))
 
-  override def persistStateWritten(actorRef: ActorRef[_], state: Any, context: Context): Context = {
+  override def persistStateWritten(actorRef: ActorRef[?], state: Any, context: Context): Context = {
     val contexts = context.asInstanceOf[Seq[Context]]
     contexts.zip(instrumentations).map {
       case (ctx, instrumentation) => instrumentation.persistStateWritten(actorRef, state, ctx)
     }
   }
 
-  override def persistStateDone(actorRef: ActorRef[_], context: Context): Unit = {
+  override def persistStateDone(actorRef: ActorRef[?], context: Context): Unit = {
     val contexts = context.asInstanceOf[Seq[Context]]
     contexts.zip(instrumentations).foreach {
       case (ctx, instrumentation) => instrumentation.persistStateDone(actorRef, ctx)
@@ -230,7 +230,7 @@ class DurableStateBehaviorEnsemble(val instrumentations: Seq[DurableStateBehavio
   }
 
   override def persistFailed(
-      actorRef: ActorRef[_],
+      actorRef: ActorRef[?],
       throwable: Throwable,
       state: Any,
       revision: Long,
@@ -252,16 +252,16 @@ class DurableStateBehaviorEnsemble(val instrumentations: Seq[DurableStateBehavio
  */
 @InternalStableApi
 object DurableStateBehaviorInstrumentationProvider extends ExtensionId[DurableStateBehaviorInstrumentationProvider] {
-  def createExtension(system: ActorSystem[_]): DurableStateBehaviorInstrumentationProvider =
+  def createExtension(system: ActorSystem[?]): DurableStateBehaviorInstrumentationProvider =
     new DurableStateBehaviorInstrumentationProvider(system)
-  def get(system: ActorSystem[_]): DurableStateBehaviorInstrumentationProvider = apply(system)
+  def get(system: ActorSystem[?]): DurableStateBehaviorInstrumentationProvider = apply(system)
 }
 
 /**
  * INTERNAL API
  */
 @InternalStableApi
-class DurableStateBehaviorInstrumentationProvider(system: ActorSystem[_]) extends Extension {
+class DurableStateBehaviorInstrumentationProvider(system: ActorSystem[?]) extends Extension {
   private val fqcnConfigPath = "akka.persistence.typed.telemetry.durable-state-behavior.instrumentations"
 
   val instrumentation: DurableStateBehaviorInstrumentation = {
@@ -284,7 +284,7 @@ class DurableStateBehaviorInstrumentationProvider(system: ActorSystem[_]) extend
   private def create(fqcn: String): DurableStateBehaviorInstrumentation = {
     try {
       system.dynamicAccess
-        .createInstanceFor[DurableStateBehaviorInstrumentation](fqcn, immutable.Seq((classOf[ActorSystem[_]], system)))
+        .createInstanceFor[DurableStateBehaviorInstrumentation](fqcn, immutable.Seq((classOf[ActorSystem[?]], system)))
         .get
     } catch {
       case t: Throwable => // Throwable, because instrumentation failure should not cause fatal shutdown

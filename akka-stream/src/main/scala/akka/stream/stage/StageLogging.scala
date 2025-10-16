@@ -20,10 +20,10 @@ import akka.stream.MaterializerLoggingProvider
  * these decisions have to be handled by the operator itself.
  */
 trait StageLogging { self: GraphStageLogic =>
-  private[this] var _log: LoggingAdapter = _
+  private var _log: LoggingAdapter = scala.compiletime.uninitialized
 
   /** Override to customise reported log source */
-  protected def logSource: Class[_] = this.getClass
+  protected def logSource: Class[?] = this.getClass
 
   def log: LoggingAdapter = {
     // only used in StageLogic, i.e. thread safe

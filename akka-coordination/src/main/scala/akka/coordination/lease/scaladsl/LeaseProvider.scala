@@ -70,7 +70,7 @@ final class LeaseProvider(system: ExtendedActorSystem) extends Extension {
               case _: ClassCastException =>
                 // Try and load a java implementation
                 loadLease[akka.coordination.lease.javadsl.Lease](settings).map(javaLease =>
-                  new LeaseAdapterToScala(javaLease)(system.dispatchers.internalDispatcher))
+                  new LeaseAdapterToScala(javaLease)(using system.dispatchers.internalDispatcher))
             }
 
           lease match {

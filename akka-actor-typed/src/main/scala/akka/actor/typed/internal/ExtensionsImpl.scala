@@ -20,9 +20,9 @@ import scala.jdk.CollectionConverters._
  * Actor system extensions registry
  */
 @InternalApi
-private[akka] trait ExtensionsImpl extends Extensions { self: ActorSystem[_] with InternalRecipientRef[_] =>
+private[akka] trait ExtensionsImpl extends Extensions { self: ActorSystem[?] & InternalRecipientRef[?] =>
 
-  private val extensions = new ConcurrentHashMap[ExtensionId[_], AnyRef]
+  private val extensions = new ConcurrentHashMap[ExtensionId[?], AnyRef]
 
   /**
    * Hook for ActorSystem to load extensions on startup
@@ -55,7 +55,7 @@ private[akka] trait ExtensionsImpl extends Extensions { self: ActorSystem[_] wit
 
     def idFromJavaSingletonAccessor(extensionIdFQCN: String): Try[ExtensionId[Extension]] =
       dynamicAccess.getClassFor[ExtensionId[Extension]](extensionIdFQCN).flatMap[ExtensionId[Extension]] {
-        (clazz: Class[_]) =>
+        (clazz: Class[?]) =>
           Try {
             val singletonAccessor = clazz.getDeclaredMethod("getInstance")
             singletonAccessor.invoke(null).asInstanceOf[ExtensionId[Extension]]
@@ -66,7 +66,7 @@ private[akka] trait ExtensionsImpl extends Extensions { self: ActorSystem[_] wit
     loadExtensions("akka.actor.typed.extensions", throwOnLoadFail = false)
   }
 
-  final override def hasExtension(ext: ExtensionId[_ <: Extension]): Boolean = findExtension(ext) != null
+  final override def hasExtension(ext: ExtensionId[? <: Extension]): Boolean = findExtension(ext) != null
 
   final override def extension[T <: Extension](ext: ExtensionId[T]): T = findExtension(ext) match {
     case null => throw new IllegalArgumentException(s"Trying to get non-registered extension [$ext]")

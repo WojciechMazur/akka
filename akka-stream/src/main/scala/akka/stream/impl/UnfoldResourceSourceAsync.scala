@@ -29,7 +29,7 @@ import akka.util.OptionVal
   val out = Outlet[T]("UnfoldResourceSourceAsync.out")
   override val shape = SourceShape(out)
   override def initialAttributes: Attributes =
-    DefaultAttributes.unfoldResourceSourceAsync and SourceLocation.forLambda(create)
+    DefaultAttributes.unfoldResourceSourceAsync `and` SourceLocation.forLambda(create)
 
   def createLogic(inheritedAttributes: Attributes) =
     new GraphStageLogic(shape) with OutHandler {
@@ -43,7 +43,7 @@ import akka.util.OptionVal
           maybeResource = OptionVal(resource)
           if (isAvailable(out)) onPull()
         case Failure(t) => failStage(t)
-      }.invokeWithFeedback _
+      }.invokeWithFeedback
 
       private val errorHandler: PartialFunction[Throwable, Unit] = {
         case NonFatal(ex) =>
@@ -60,7 +60,7 @@ import akka.util.OptionVal
           }
       }
 
-      private val readCallback = getAsyncCallback[Try[Option[T]]](handle).invoke _
+      private val readCallback = getAsyncCallback[Try[Option[T]]](handle).invoke
 
       private def handle(result: Try[Option[T]]): Unit = result match {
         case Success(data) =>
@@ -73,7 +73,7 @@ import akka.util.OptionVal
                   close(resource).onComplete(getAsyncCallback[Try[Done]] {
                     case Success(Done) => completeStage()
                     case Failure(ex)   => failStage(ex)
-                  }.invoke)(parasitic)
+                  }.invoke)(using parasitic)
                   maybeResource = OptionVal.none
 
                 case _ =>
@@ -93,7 +93,7 @@ import akka.util.OptionVal
               val future = readData(resource)
               future.value match {
                 case Some(value) => handle(value)
-                case None        => future.onComplete(readCallback)(parasitic)
+                case None        => future.onComplete(readCallback)(using parasitic)
               }
             } catch errorHandler
           case _ =>
@@ -115,7 +115,7 @@ import akka.util.OptionVal
               case Success(Done) =>
                 createResource()
               case Failure(ex) => failStage(ex)
-            }.invoke)(parasitic)
+            }.invoke)(using parasitic)
             maybeResource = OptionVal.none
           case _ =>
             createResource()
@@ -136,7 +136,7 @@ import akka.util.OptionVal
               }
             case _ => // we don't care here
           }
-        }(parasitic)
+        }(using parasitic)
       }
 
       setHandler(out, this)

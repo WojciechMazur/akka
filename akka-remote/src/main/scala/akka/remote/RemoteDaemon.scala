@@ -135,14 +135,14 @@ private[akka] class RemoteSystemDaemon(
   }
 
   override def sendSystemMessage(message: SystemMessage): Unit = message match {
-    case DeathWatchNotification(child: ActorRefWithCell with ActorRefScope, _, _) if child.isLocal =>
+    case DeathWatchNotification(child: (ActorRefWithCell & ActorRefScope), _, _) if child.isLocal =>
       terminating.locked {
         removeChild(child.path.elements.drop(1).mkString("/"), child)
         val parent = child.getParent
         if (removeChildParentNeedsUnwatch(parent, child)) parent.sendSystemMessage(Unwatch(parent, this))
         terminationHookDoneWhenNoChildren()
       }
-    case DeathWatchNotification(parent: ActorRef with ActorRefScope, _, _) if !parent.isLocal =>
+    case DeathWatchNotification(parent: (ActorRef & ActorRefScope), _, _) if !parent.isLocal =>
       terminating.locked {
         parent2children.remove(parent) match {
           case null =>
@@ -274,7 +274,7 @@ private[akka] class RemoteSystemDaemon(
 }
 
 /** INTERNAL API */
-final class NotAllowedClassRemoteDeploymentAttemptException(illegal: Class[_], allowedClassNames: immutable.Set[String])
+final class NotAllowedClassRemoteDeploymentAttemptException(illegal: Class[?], allowedClassNames: immutable.Set[String])
     extends RuntimeException(
       s"Attempted to deploy Actor class: " +
       s"[$illegal], " +

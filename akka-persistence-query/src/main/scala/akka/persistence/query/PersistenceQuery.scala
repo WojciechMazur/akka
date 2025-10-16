@@ -37,7 +37,7 @@ object PersistenceQuery extends ExtensionId[PersistenceQuery] with ExtensionIdPr
 
 class PersistenceQuery(system: ExtendedActorSystem)
     extends PersistencePlugin[scaladsl.ReadJournal, javadsl.ReadJournal, ReadJournalProvider](system)(
-      ClassTag(classOf[ReadJournalProvider]),
+      using ClassTag(classOf[ReadJournalProvider]),
       PersistenceQuery.pluginProvider)
     with Extension {
 

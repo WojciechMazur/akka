@@ -78,7 +78,7 @@ final class EventsBySliceFirehoseQuery(delegate: scaladsl.EventsBySliceFirehoseQ
   }
 
   override def timestampOf(persistenceId: String, sequenceNr: Long): CompletionStage[Optional[Instant]] =
-    delegate.timestampOf(persistenceId, sequenceNr).map(_.toJava)(ExecutionContext.parasitic).asJava
+    delegate.timestampOf(persistenceId, sequenceNr).map(_.toJava)(using ExecutionContext.parasitic).asJava
 
   override def loadEnvelope[Event](persistenceId: String, sequenceNr: Long): CompletionStage[EventEnvelope[Event]] =
     delegate.loadEnvelope[Event](persistenceId, sequenceNr).asJava
@@ -87,6 +87,6 @@ final class EventsBySliceFirehoseQuery(delegate: scaladsl.EventsBySliceFirehoseQ
       entityType: String,
       minSlice: Int,
       maxSlice: Int): CompletionStage[Optional[Instant]] =
-    delegate.latestEventTimestamp(entityType, minSlice, maxSlice).map(_.toJava)(ExecutionContext.parasitic).asJava
+    delegate.latestEventTimestamp(entityType, minSlice, maxSlice).map(_.toJava)(using ExecutionContext.parasitic).asJava
 
 }

@@ -42,13 +42,13 @@ class ORSetMergeBenchmark {
   val nodesIndex = Iterator.from(0)
   def nextNode(): UniqueAddress = nodes(nodesIndex.next() % nodes.size)
 
-  var set1: ORSet[String] = _
-  var addFromSameNode: ORSet[String] = _
-  var addFromOtherNode: ORSet[String] = _
-  var complex1: ORSet[String] = _
-  var complex2: ORSet[String] = _
-  var elem1: String = _
-  var elem2: String = _
+  var set1: ORSet[String] = scala.compiletime.uninitialized
+  var addFromSameNode: ORSet[String] = scala.compiletime.uninitialized
+  var addFromOtherNode: ORSet[String] = scala.compiletime.uninitialized
+  var complex1: ORSet[String] = scala.compiletime.uninitialized
+  var complex2: ORSet[String] = scala.compiletime.uninitialized
+  var elem1: String = scala.compiletime.uninitialized
+  var elem2: String = scala.compiletime.uninitialized
 
   @Setup(Level.Trial)
   def setup(): Unit = {

@@ -474,7 +474,7 @@ class LightArrayRevolverSchedulerSpec extends AkkaSpec(SchedulerSpec.testConfRev
             var rounds = 0
             while (Try(sched.scheduleOnce(Duration.Zero, new Scheduler.TaskRunOnClose {
                      override def run(): Unit = ()
-                   })(localEC)).isSuccess) {
+                   })(using localEC)).isSuccess) {
               Thread.sleep(1)
               driver.wakeUp(step)
               rounds += 1
@@ -684,7 +684,7 @@ class LightArrayRevolverSchedulerSpec extends AkkaSpec(SchedulerSpec.testConfRev
   }
 
   def withScheduler(start: Long = 0L, _startTick: Int = 0, config: Config = ConfigFactory.empty)(
-      thunk: (Scheduler with Closeable, Driver) => Unit): Unit = {
+      thunk: (Scheduler & Closeable, Driver) => Unit): Unit = {
     val lbq = new AtomicReference[LinkedBlockingQueue[Long]](new LinkedBlockingQueue[Long])
     val prb = TestProbe()
     val tf = system.asInstanceOf[ActorSystemImpl].threadFactory

@@ -342,7 +342,7 @@ import akka.util.OptionVal
    * Try to find `SingleSource` or wrapped such. This is used as a
    * performance optimization in FlattenMerge and possibly other places.
    */
-  def getSingleSource[A >: Null](graph: Graph[SourceShape[A], _]): OptionVal[SingleSource[A]] = {
+  def getSingleSource[A >: Null](graph: Graph[SourceShape[A], ?]): OptionVal[SingleSource[A]] = {
     graph match {
       case single: SingleSource[A] @unchecked => OptionVal.Some(single)
       case _ =>
@@ -372,7 +372,7 @@ import akka.util.OptionVal
   /**
    * Test if a Graph is an empty Source.
    * */
-  def isEmptySource(graph: Graph[SourceShape[_], _]): Boolean = graph match {
+  def isEmptySource(graph: Graph[SourceShape[?], ?]): Boolean = graph match {
     case source: scaladsl.Source[_, _] if source eq scaladsl.Source.empty => true
     case source: javadsl.Source[_, _] if source eq javadsl.Source.empty() => true
     case _                                                                => false
@@ -628,8 +628,8 @@ import akka.util.OptionVal
   private val cachedEmptyLinear =
     LinearTraversalBuilder(OptionVal.None, OptionVal.None, 0, 0, PushNotUsed, OptionVal.None, Attributes.none)
 
-  private[this] final val wireBackward: Array[Int] = Array(-1)
-  private[this] final val noWire: Array[Int] = Array()
+  private final val wireBackward: Array[Int] = Array(-1)
+  private final val noWire: Array[Int] = Array()
 
   def empty(attributes: Attributes = Attributes.none): LinearTraversalBuilder =
     if (attributes eq Attributes.none) cachedEmptyLinear

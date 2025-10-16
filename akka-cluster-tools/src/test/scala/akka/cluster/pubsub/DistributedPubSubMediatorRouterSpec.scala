@@ -26,7 +26,7 @@ object DistributedPubSubMediatorRouterSpec {
   """
 }
 
-trait DistributedPubSubMediatorRouterSpec { this: AnyWordSpecLike with TestKit with ImplicitSender =>
+trait DistributedPubSubMediatorRouterSpec { this: AnyWordSpecLike & TestKit & ImplicitSender =>
   def nonUnwrappingPubSub(mediator: ActorRef, testActor: ActorRef, msg: Any): Unit = {
 
     val path = testActor.path.toStringWithoutAddress

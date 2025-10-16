@@ -416,7 +416,7 @@ private[akka] class LocalActorRefProvider private[akka] (
 
   override val ignoreRef: ActorRef = new IgnoreActorRef(this)
 
-  private[this] final val terminationPromise: Promise[Terminated] = Promise[Terminated]()
+  private final val terminationPromise: Promise[Terminated] = Promise[Terminated]()
 
   def terminationFuture: Future[Terminated] = terminationPromise.future
 
@@ -492,7 +492,7 @@ private[akka] class LocalActorRefProvider private[akka] (
    * but it also requires these references to be @volatile and lazy.
    */
   @volatile
-  private var system: ActorSystemImpl = _
+  private var system: ActorSystemImpl = scala.compiletime.uninitialized
 
   @volatile
   private var extraNames: Map[String, InternalActorRef] = Map()

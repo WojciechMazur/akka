@@ -120,7 +120,7 @@ abstract class AbstractRemoteSendConsistencySpec(config: Config)
       expectMsg(71)
       echo ! PoisonPill
       echo ! 72
-      val probe = TestProbe()(systemB)
+      val probe = TestProbe()(using systemB)
       probe.watch(echo)
       probe.expectTerminated(echo)
       expectNoMessage(1.second)

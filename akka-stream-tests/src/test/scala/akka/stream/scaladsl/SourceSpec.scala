@@ -273,7 +273,7 @@ class SourceSpec extends StreamSpec with DefaultTimeout {
       Source
         .unfoldAsync((0, 1)) {
           case (a, _) if a > 10000000 => Future.successful(None)
-          case (a, b)                 => Future(Some((b, a + b) -> a))(system.dispatcher)
+          case (a, b)                 => Future(Some((b, a + b) -> a))(using system.dispatcher)
         }
         .runFold(List.empty[Int]) { case (xs, x) => x :: xs }
         .futureValue should ===(expected)

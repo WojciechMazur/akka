@@ -49,7 +49,7 @@ class PartitionHubBenchmark {
   @Param(Array("256"))
   var BufferSize = 0
 
-  var testSource: Source[java.lang.Integer, NotUsed] = _
+  var testSource: Source[java.lang.Integer, NotUsed] = scala.compiletime.uninitialized
 
   @Setup
   def setup(): Unit = {

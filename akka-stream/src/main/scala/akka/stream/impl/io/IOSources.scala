@@ -54,9 +54,9 @@ private[akka] final class FileSource(path: Path, chunkSize: Int, startPosition: 
       handler =>
       val buffer = ByteBuffer.allocate(chunkSize)
       val maxReadAhead = inheritedAttributes.get[InputBuffer](InputBuffer(16, 16)).max
-      var channel: FileChannel = _
+      var channel: FileChannel = scala.compiletime.uninitialized
       var position = startPosition
-      var chunkCallback: Try[Int] => Unit = _
+      var chunkCallback: Try[Int] => Unit = scala.compiletime.uninitialized
       var eofEncountered = false
       var availableChunks: Vector[ByteString] = Vector.empty[ByteString]
 

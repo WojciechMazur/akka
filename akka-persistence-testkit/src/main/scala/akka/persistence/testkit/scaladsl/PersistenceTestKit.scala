@@ -342,7 +342,7 @@ class SnapshotTestKit(system: ActorSystem)
 
   private val settings = Settings(system)
 
-  override private[testkit] val probe = TestProbe()(system)
+  override private[testkit] val probe = TestProbe()(using system)
 
   override private[testkit] val pollInterval: FiniteDuration = settings.pollInterval
 
@@ -402,7 +402,7 @@ object SnapshotTestKit {
 
   def apply(implicit system: ActorSystem): SnapshotTestKit = new SnapshotTestKit(system)
 
-  def apply(implicit system: TypedActorSystem[_]): SnapshotTestKit = apply(system.classicSystem)
+  def apply(implicit system: TypedActorSystem[?]): SnapshotTestKit = apply(using system.classicSystem)
 
   object Settings extends ExtensionId[Settings] {
 
@@ -449,7 +449,7 @@ class PersistenceTestKit(system: ActorSystem)
 
   private final lazy val settings = Settings(system)
 
-  override private[testkit] val probe = TestProbe()(system)
+  override private[testkit] val probe = TestProbe()(using system)
 
   override private[testkit] val Policies = EventStorage.JournalPolicies
 

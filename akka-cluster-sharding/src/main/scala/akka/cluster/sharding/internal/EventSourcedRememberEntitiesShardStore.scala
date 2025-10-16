@@ -111,8 +111,8 @@ private[akka] final class EventSourcedRememberEntitiesShardStore(
         log.debug("ES remember entities store asked to store started [{}] and stopped [{}]", started, stopped)
 
       val events =
-        (if (started.nonEmpty) createEntityEvents(started, EntitiesStarted.apply _, maxUpdatesPerWrite) else Nil) :::
-        (if (stopped.nonEmpty) createEntityEvents(stopped, EntitiesStopped.apply _, maxUpdatesPerWrite) else Nil)
+        (if (started.nonEmpty) createEntityEvents(started, EntitiesStarted.apply, maxUpdatesPerWrite) else Nil) :::
+        (if (stopped.nonEmpty) createEntityEvents(stopped, EntitiesStopped.apply, maxUpdatesPerWrite) else Nil)
       var left = events.size
       var saveSnap = false
       persistAll(events) { _ =>

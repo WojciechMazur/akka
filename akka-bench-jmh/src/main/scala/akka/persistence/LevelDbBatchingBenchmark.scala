@@ -40,9 +40,9 @@ import akka.testkit.TestProbe
 @BenchmarkMode(Array(Mode.AverageTime))
 class LevelDbBatchingBenchmark {
 
-  var sys: ActorSystem = _
-  var probe: TestProbe = _
-  var store: ActorRef = _
+  var sys: ActorSystem = scala.compiletime.uninitialized
+  var probe: TestProbe = scala.compiletime.uninitialized
+  var store: ActorRef = scala.compiletime.uninitialized
 
   val batch_1 = List.fill(1) { AtomicWrite(PersistentRepr("data", 12, "pa")) }
   val batch_10 = List.fill(10) { AtomicWrite(PersistentRepr("data", 12, "pa")) }
@@ -56,7 +56,7 @@ class LevelDbBatchingBenchmark {
     deleteStorage(sys)
     SharedLeveldbJournal.setStore(store, sys)
 
-    probe = TestProbe()(sys)
+    probe = TestProbe()(using sys)
     store = sys.actorOf(Props[SharedLeveldbStore](), "store")
   }
 

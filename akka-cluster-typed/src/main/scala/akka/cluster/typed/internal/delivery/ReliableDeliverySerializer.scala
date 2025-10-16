@@ -76,7 +76,7 @@ import scala.jdk.CollectionConverters._
       throw new IllegalArgumentException(s"Cannot serialize object of type [${o.getClass.getName}]")
   }
 
-  private def sequencedMessageToBinary(m: ConsumerController.SequencedMessage[_]): Array[Byte] = {
+  private def sequencedMessageToBinary(m: ConsumerController.SequencedMessage[?]): Array[Byte] = {
     val b = ReliableDelivery.SequencedMessage.newBuilder()
     b.setProducerId(m.producerId)
     b.setSeqNr(m.seqNr)
@@ -125,17 +125,17 @@ import scala.jdk.CollectionConverters._
     b.build().toByteArray()
   }
 
-  private def registerConsumerToBinary(m: ProducerController.RegisterConsumer[_]): Array[Byte] = {
+  private def registerConsumerToBinary(m: ProducerController.RegisterConsumer[?]): Array[Byte] = {
     val b = ReliableDelivery.RegisterConsumer.newBuilder()
     b.setConsumerControllerRef(resolver.toSerializationFormat(m.consumerController))
     b.build().toByteArray()
   }
 
-  private def durableQueueMessageSentToBinary(m: DurableProducerQueue.MessageSent[_]): Array[Byte] = {
+  private def durableQueueMessageSentToBinary(m: DurableProducerQueue.MessageSent[?]): Array[Byte] = {
     durableQueueMessageSentToProto(m).toByteArray()
   }
 
-  private def durableQueueMessageSentToProto(m: DurableProducerQueue.MessageSent[_]): ReliableDelivery.MessageSent = {
+  private def durableQueueMessageSentToProto(m: DurableProducerQueue.MessageSent[?]): ReliableDelivery.MessageSent = {
     val b = ReliableDelivery.MessageSent.newBuilder()
     b.setSeqNr(m.seqNr)
     b.setQualifier(m.confirmationQualifier)
@@ -169,7 +169,7 @@ import scala.jdk.CollectionConverters._
     b.build()
   }
 
-  private def durableQueueStateToBinary(m: DurableProducerQueue.State[_]): Array[Byte] = {
+  private def durableQueueStateToBinary(m: DurableProducerQueue.State[?]): Array[Byte] = {
     val b = ReliableDelivery.State.newBuilder()
     b.setCurrentSeqNr(m.currentSeqNr)
     b.setHighestConfirmedSeqNr(m.highestConfirmedSeqNr)

@@ -39,7 +39,7 @@ class LeaseProvider(system: ExtendedActorSystem) extends Extension {
     // unwrap if this is a java implementation
     scalaLease match {
       case adapter: LeaseAdapterToScala => adapter.delegate
-      case _                            => new LeaseAdapter(scalaLease)(system.dispatchers.internalDispatcher)
+      case _                            => new LeaseAdapter(scalaLease)(using system.dispatchers.internalDispatcher)
     }
   }
 }

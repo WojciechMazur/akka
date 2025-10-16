@@ -77,7 +77,7 @@ object FSMActorSpec {
     }
 
     // verify that old-style does still compile
-    onTransition(transitionHandler _)
+    onTransition(transitionHandler)
 
     def transitionHandler(from: LockState, to: LockState) = {
       // dummy
@@ -356,7 +356,7 @@ class FSMActorSpec extends AkkaSpec(Map("akka.actor.debug.fsm" -> true)) with Im
 
     "allow cancelling stateTimeout by issuing forMax(Duration.Inf)" taggedAs TimingTest in {
       val sys = ActorSystem("fsmEvent")
-      val p = TestProbe()(sys)
+      val p = TestProbe()(using sys)
 
       val OverrideTimeoutToInf = "override-timeout-to-inf"
 

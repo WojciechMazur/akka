@@ -105,7 +105,7 @@ object StreamConverters {
    * Note that a flow can be materialized multiple times, so the function producing the ``Collector`` must be able
    * to handle multiple invocations.
    */
-  def javaCollector[T, R](collectorFactory: () => java.util.stream.Collector[T, _ <: Any, R]): Sink[T, Future[R]] =
+  def javaCollector[T, R](collectorFactory: () => java.util.stream.Collector[T, ? <: Any, R]): Sink[T, Future[R]] =
     Flow[T]
       .fold {
         new FirstCollectorState[T, R](collectorFactory.asInstanceOf[() => java.util.stream.Collector[T, Any, R]]): CollectorState[
@@ -129,7 +129,7 @@ object StreamConverters {
    * to handle multiple invocations.
    */
   def javaCollectorParallelUnordered[T, R](parallelism: Int)(
-      collectorFactory: () => java.util.stream.Collector[T, _ <: Any, R]): Sink[T, Future[R]] = {
+      collectorFactory: () => java.util.stream.Collector[T, ? <: Any, R]): Sink[T, Future[R]] = {
     if (parallelism == 1) javaCollector[T, R](collectorFactory)
     else {
       Sink
@@ -185,7 +185,7 @@ object StreamConverters {
               Spliterators.spliteratorUnknownSize(
                 new java.util.Iterator[T] {
                   var nextElementFuture: Future[Option[T]] = queue.pull()
-                  var nextElement: Option[T] = _
+                  var nextElement: Option[T] = scala.compiletime.uninitialized
 
                   override def hasNext: Boolean = {
                     nextElement = Await.result(nextElementFuture, Inf)

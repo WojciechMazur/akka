@@ -48,11 +48,11 @@ import akka.annotation.InternalApi
   // SubscribePending message. The AtomicReference is set to null by the shutdown method, which is
   // called by the actor from postStop. Pending (unregistered) subscription attempts are denied by
   // the shutdown method. Subscription attempts after shutdown can be denied immediately.
-  private val pendingSubscribers = new AtomicReference[immutable.Seq[Subscriber[_ >: T]]](Nil)
+  private val pendingSubscribers = new AtomicReference[immutable.Seq[Subscriber[? >: T]]](Nil)
 
   protected val wakeUpMsg: Any = SubscribePending
 
-  override def subscribe(subscriber: Subscriber[_ >: T]): Unit = {
+  override def subscribe(subscriber: Subscriber[? >: T]): Unit = {
     requireNonNullSubscriber(subscriber)
     @tailrec def doSubscribe(): Unit = {
       val current = pendingSubscribers.get
@@ -69,7 +69,7 @@ import akka.annotation.InternalApi
     doSubscribe()
   }
 
-  def takePendingSubscribers(): immutable.Seq[Subscriber[_ >: T]] = {
+  def takePendingSubscribers(): immutable.Seq[Subscriber[? >: T]] = {
     val pending = pendingSubscribers.getAndSet(Nil)
     if (pending eq null) Nil else pending.reverse
   }
@@ -84,7 +84,7 @@ import akka.annotation.InternalApi
 
   @volatile private var shutdownReason: Option[Throwable] = None
 
-  private def reportSubscribeFailure(subscriber: Subscriber[_ >: T]): Unit =
+  private def reportSubscribeFailure(subscriber: Subscriber[? >: T]): Unit =
     try shutdownReason match {
       case Some(_: SpecViolation) => // ok, not allowed to call onError
       case Some(e) =>
@@ -104,7 +104,7 @@ import akka.annotation.InternalApi
  */
 @InternalApi private[akka] class ActorSubscription[T](
     final val impl: ActorRef,
-    final val subscriber: Subscriber[_ >: T])
+    final val subscriber: Subscriber[? >: T])
     extends Subscription {
   override def request(elements: Long): Unit = impl ! RequestMore(this, elements)
   override def cancel(): Unit = impl ! Cancel(this)
@@ -113,7 +113,7 @@ import akka.annotation.InternalApi
 /**
  * INTERNAL API
  */
-@InternalApi private[akka] class ActorSubscriptionWithCursor[T](_impl: ActorRef, _subscriber: Subscriber[_ >: T])
+@InternalApi private[akka] class ActorSubscriptionWithCursor[T](_impl: ActorRef, _subscriber: Subscriber[? >: T])
     extends ActorSubscription[T](_impl, _subscriber)
     with SubscriptionWithCursor[T]
 

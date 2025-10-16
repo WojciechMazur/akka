@@ -72,7 +72,7 @@ private[akka] class RequestingRecoveryPermit[C, S](override val setup: BehaviorS
 
   // FIXME remove instrumentation hook method in 2.10.0
   @InternalStableApi
-  def onRequestingRecoveryPermit(context: ActorContext[_]): Unit = ()
+  def onRequestingRecoveryPermit(context: ActorContext[?]): Unit = ()
 
   private def becomeRecovering(receivedPoisonPill: Boolean): Behavior[InternalProtocol] = {
     setup.instrumentation.recoveryStarted(setup.context.self)

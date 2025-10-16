@@ -301,7 +301,7 @@ object ClusterSingletonManager {
       val cluster = Cluster(context.system)
       // sort by age, oldest first
       val ageOrdering = Member.ageOrdering
-      var membersByAge: immutable.SortedSet[Member] = immutable.SortedSet.empty(ageOrdering)
+      var membersByAge: immutable.SortedSet[Member] = immutable.SortedSet.empty(using ageOrdering)
 
       var changes = Vector.empty[AnyRef]
 
@@ -342,7 +342,7 @@ object ClusterSingletonManager {
       def handleInitial(state: CurrentClusterState): Unit = {
         // all members except Joining and WeaklyUp
         membersByAge = immutable.SortedSet
-          .empty(ageOrdering)
+          .empty(using ageOrdering)
           .union(state.members.filter(m => m.upNumber != Int.MaxValue && matchingRole(m)))
 
         // If there is some removal in progress of an older node it's not safe to immediately become oldest,
@@ -538,7 +538,7 @@ class ClusterSingletonManager(singletonProps: Props, terminationMessage: Any, se
   }
 
   // started when self member is Up
-  var oldestChangedBuffer: ActorRef = _
+  var oldestChangedBuffer: ActorRef = scala.compiletime.uninitialized
   // Previous GetNext request delivered event and new GetNext is to be sent
   var oldestChangedReceived = true
   var preparingForFullShutdown = false
@@ -829,7 +829,7 @@ class ClusterSingletonManager(singletonProps: Props, terminationMessage: Any, se
   def scheduleDelayedMemberRemoved(m: Member): Unit = {
     if (removalMargin > Duration.Zero) {
       log.debug("Schedule DelayedMemberRemoved for [{}]", m.address)
-      context.system.scheduler.scheduleOnce(removalMargin, self, DelayedMemberRemoved(m))(context.dispatcher)
+      context.system.scheduler.scheduleOnce(removalMargin, self, DelayedMemberRemoved(m))(using context.dispatcher)
     } else
       self ! DelayedMemberRemoved(m)
   }

@@ -99,11 +99,11 @@ class MaterializationBenchmark {
 
   implicit val system: ActorSystem = ActorSystem("MaterializationBenchmark")
 
-  var flowWithMap: RunnableGraph[NotUsed] = _
-  var graphWithJunctionsGradual: RunnableGraph[NotUsed] = _
-  var graphWithJunctionsImmediate: RunnableGraph[NotUsed] = _
-  var graphWithImportedFlow: RunnableGraph[NotUsed] = _
-  var subStream: RunnableGraph[Future[Unit]] = _
+  var flowWithMap: RunnableGraph[NotUsed] = scala.compiletime.uninitialized
+  var graphWithJunctionsGradual: RunnableGraph[NotUsed] = scala.compiletime.uninitialized
+  var graphWithJunctionsImmediate: RunnableGraph[NotUsed] = scala.compiletime.uninitialized
+  var graphWithImportedFlow: RunnableGraph[NotUsed] = scala.compiletime.uninitialized
+  var subStream: RunnableGraph[Future[Unit]] = scala.compiletime.uninitialized
 
   @Param(Array("1", "10", "100"))
   var complexity = 0

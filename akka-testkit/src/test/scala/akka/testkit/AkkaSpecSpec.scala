@@ -54,7 +54,7 @@ class AkkaSpecSpec extends AnyWordSpec with Matchers {
     "stop correctly when sending PoisonPill to rootGuardian" in {
       val system = ActorSystem("AkkaSpec2", AkkaSpec.testConf)
       new AkkaSpec(system) {}
-      val latch = new TestLatch(1)(system)
+      val latch = new TestLatch(1)(using system)
       system.registerOnTermination(latch.countDown())
 
       system.actorSelection("/") ! PoisonPill
@@ -67,7 +67,7 @@ class AkkaSpecSpec extends AnyWordSpec with Matchers {
 
       try {
         var locker = Seq.empty[DeadLetter]
-        implicit val timeout: Timeout = TestKitExtension(system).DefaultTimeout.duration.dilated(system)
+        implicit val timeout: Timeout = TestKitExtension(system).DefaultTimeout.duration.dilated(using system)
         val davyJones = otherSystem.actorOf(Props(new Actor {
           def receive = {
             case m: DeadLetter => locker :+= m
@@ -88,7 +88,7 @@ class AkkaSpecSpec extends AnyWordSpec with Matchers {
           case null =>
         }
 
-        val latch = new TestLatch(1)(system)
+        val latch = new TestLatch(1)(using system)
         system.registerOnTermination(latch.countDown())
         TestKit.shutdownActorSystem(system)
         Await.ready(latch, 2 seconds)

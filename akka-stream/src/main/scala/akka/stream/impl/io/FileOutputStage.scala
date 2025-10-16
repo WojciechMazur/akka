@@ -40,7 +40,7 @@ private[akka] final class FileOutputStage(path: Path, startPosition: Long, openO
   override def createLogicAndMaterializedValue(inheritedAttributes: Attributes): (GraphStageLogic, Future[IOResult]) = {
     val mat = Promise[IOResult]()
     val logic = new GraphStageLogic(shape) with InHandler {
-      private var chan: FileChannel = _
+      private var chan: FileChannel = scala.compiletime.uninitialized
       private var bytesWritten: Long = 0
 
       override def preStart(): Unit = {

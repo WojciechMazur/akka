@@ -23,7 +23,7 @@ trait FutureTimeoutSupport {
    */
   def after[T](duration: FiniteDuration)(value: => Future[T])(
       implicit system: ClassicActorSystemProvider): Future[T] = {
-    after(duration, using = system.classicSystem.scheduler)(value)(system.classicSystem.dispatcher)
+    after(duration, using = system.classicSystem.scheduler)(value)(using system.classicSystem.dispatcher)
   }
 
   /**
@@ -32,7 +32,7 @@ trait FutureTimeoutSupport {
    */
   def afterCompletionStage[T](duration: FiniteDuration)(value: => CompletionStage[T])(
       implicit system: ClassicActorSystemProvider): CompletionStage[T] =
-    afterCompletionStage(duration, system.classicSystem.scheduler)(value)(system.classicSystem.dispatcher)
+    afterCompletionStage(duration, system.classicSystem.scheduler)(value)(using system.classicSystem.dispatcher)
 
   /**
    * Returns a [[scala.concurrent.Future]] that will be completed with the success or failure of the provided value

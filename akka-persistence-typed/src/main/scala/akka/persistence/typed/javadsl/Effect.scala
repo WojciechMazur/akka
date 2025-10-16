@@ -138,7 +138,7 @@ import akka.persistence.CompositeMetadata
    */
   def async(effect: CompletionStage[Effect[Event, State]]): Effect[Event, State] = {
     import scala.jdk.FutureConverters._
-    AsyncEffect[Event, State](effect.asScala.map(_.asInstanceOf[EffectImpl[Event, State]])(ExecutionContext.parasitic))
+    AsyncEffect[Event, State](effect.asScala.map(_.asInstanceOf[EffectImpl[Event, State]])(using ExecutionContext.parasitic))
   }
 
   /**
@@ -147,7 +147,7 @@ import akka.persistence.CompositeMetadata
    */
   def asyncReply(effect: CompletionStage[ReplyEffect[Event, State]]): ReplyEffect[Event, State] = {
     import scala.jdk.FutureConverters._
-    AsyncEffect[Event, State](effect.asScala.map(_.asInstanceOf[EffectImpl[Event, State]])(ExecutionContext.parasitic))
+    AsyncEffect[Event, State](effect.asScala.map(_.asInstanceOf[EffectImpl[Event, State]])(using ExecutionContext.parasitic))
   }
 }
 

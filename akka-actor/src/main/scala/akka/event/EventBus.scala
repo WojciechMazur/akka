@@ -263,7 +263,7 @@ trait ScanningClassification { self: EventBus =>
  * All subscribers will be watched by an `akka.event.ActorClassificationUnsubscriber` and unsubscribed when they terminate.
  * The unsubscriber actor will not be stopped automatically, and if you want to stop using the bus you should stop it yourself.
  */
-trait ManagedActorClassification { this: ActorEventBus with ActorClassifier =>
+trait ManagedActorClassification { this: ActorEventBus & ActorClassifier =>
   import scala.annotation.tailrec
 
   protected def system: ActorSystem

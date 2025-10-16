@@ -76,7 +76,7 @@ class ManyRecoveriesSpec
       }
 
       // this would starve (block) all threads without max-concurrent-recoveries
-      val latch = TestLatch()(system.toClassic)
+      val latch = TestLatch()(using system.toClassic)
       (1 to 100).foreach { n =>
         spawn(persistentBehavior(s"a$n", probe, Some(latch))) ! Cmd("B")
       }

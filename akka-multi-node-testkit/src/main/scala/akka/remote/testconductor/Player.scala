@@ -45,7 +45,7 @@ object Player {
     import ClientFSM._
     import FSM._
 
-    var waiting: ActorRef = _
+    var waiting: ActorRef = scala.compiletime.uninitialized
 
     def receive = {
       case fsm: ActorRef =>
@@ -74,7 +74,7 @@ object Player {
  */
 trait Player { this: TestConductorExt =>
 
-  private var _client: ActorRef = _
+  private var _client: ActorRef = scala.compiletime.uninitialized
   private def client = _client match {
     case null =>
       throw new IllegalStateException("TestConductor client not yet started")
@@ -98,7 +98,7 @@ trait Player { this: TestConductorExt =>
     if (_client ne null) throw new IllegalStateException("TestConductorClient already started")
     _client = system.systemActorOf(Props(new ClientFSM(name, controllerAddr)), "TestConductorClient")
     val a = system.systemActorOf(Player.waiterProps, "TestConductorWaiter")
-    (a ? client).mapTo(classTag[Done])
+    (a ? client).mapTo(using classTag[Done])
   }
 
   /**
@@ -138,7 +138,7 @@ trait Player { this: TestConductorExt =>
    */
   def getAddressFor(name: RoleName): Future[Address] = {
     import Settings.QueryTimeout
-    (client ? ToServer(GetAddress(name))).mapTo(classTag[Address])
+    (client ? ToServer(GetAddress(name))).mapTo(using classTag[Address])
   }
 }
 
@@ -188,7 +188,7 @@ private[akka] class ClientFSM(name: RoleName, controllerAddr: InetSocketAddress)
     settings.ClientSocketWorkerPoolSize,
     self,
     Logging(context.system, classOf[PlayerHandler]),
-    context.system.scheduler)(context.dispatcher)
+    context.system.scheduler)(using context.dispatcher)
 
   startWith(Connecting, Data(None, None))
 
@@ -340,7 +340,7 @@ private[akka] class PlayerHandler(
 
   val connectionRef: AtomicReference[RemoteConnection] = new AtomicReference[RemoteConnection]()
 
-  var nextAttempt: Deadline = _
+  var nextAttempt: Deadline = scala.compiletime.uninitialized
 
   tryConnectToController()
 

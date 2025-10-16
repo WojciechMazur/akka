@@ -65,7 +65,7 @@ object Patterns {
    * }}}
    */
   def ask(actor: ActorRef, message: Any, timeout: Timeout): Future[AnyRef] =
-    scalaAsk(actor, message)(timeout).asInstanceOf[Future[AnyRef]]
+    scalaAsk(actor, message)(using timeout).asInstanceOf[Future[AnyRef]]
 
   /**
    * <i>Java API for `akka.pattern.ask`:</i>
@@ -95,7 +95,7 @@ object Patterns {
    * }}}
    */
   def ask(actor: ActorRef, message: Any, timeout: java.time.Duration): CompletionStage[AnyRef] =
-    scalaAsk(actor, message)(timeout.toScala).asJava.asInstanceOf[CompletionStage[AnyRef]]
+    scalaAsk(actor, message)(using timeout.toScala).asJava.asInstanceOf[CompletionStage[AnyRef]]
 
   /**
    * Use for messages whose response is known to be a [[akka.pattern.StatusReply]]. When a [[akka.pattern.StatusReply#success]] response
@@ -103,7 +103,7 @@ object Patterns {
    * failed.
    */
   def askWithStatus(actor: ActorRef, message: Any, timeout: java.time.Duration): CompletionStage[AnyRef] =
-    scalaAskWithStatus(actor, message)(timeout.toScala).asJava.asInstanceOf[CompletionStage[AnyRef]]
+    scalaAskWithStatus(actor, message)(using timeout.toScala).asJava.asInstanceOf[CompletionStage[AnyRef]]
 
   /**
    * A variation of ask which allows to implement "replyTo" pattern by including
@@ -117,7 +117,7 @@ object Patterns {
    * }}}
    */
   def askWithReplyTo(actor: ActorRef, messageFactory: japi.Function[ActorRef, Any], timeout: Timeout): Future[AnyRef] =
-    extended.ask(actor, messageFactory.apply _)(timeout).asInstanceOf[Future[AnyRef]]
+    extended.ask(actor, messageFactory.apply)(using timeout).asInstanceOf[Future[AnyRef]]
 
   /**
    * A variation of ask which allows to implement "replyTo" pattern by including
@@ -138,7 +138,7 @@ object Patterns {
       actor: ActorRef,
       messageFactory: japi.function.Function[ActorRef, Any],
       timeout: java.time.Duration): CompletionStage[AnyRef] =
-    extended.ask(actor, messageFactory.apply _)(Timeout.create(timeout)).asJava.asInstanceOf[CompletionStage[AnyRef]]
+    extended.ask(actor, messageFactory.apply)(using Timeout.create(timeout)).asJava.asInstanceOf[CompletionStage[AnyRef]]
 
   /**
    * <i>Java API for `akka.pattern.ask`:</i>
@@ -172,7 +172,7 @@ object Patterns {
    * }}}
    */
   def ask(actor: ActorRef, message: Any, timeoutMillis: Long): Future[AnyRef] =
-    scalaAsk(actor, message)(new Timeout(timeoutMillis, TimeUnit.MILLISECONDS)).asInstanceOf[Future[AnyRef]]
+    scalaAsk(actor, message)(using new Timeout(timeoutMillis, TimeUnit.MILLISECONDS)).asInstanceOf[Future[AnyRef]]
 
   /**
    * A variation of ask which allows to implement "replyTo" pattern by including
@@ -189,7 +189,7 @@ object Patterns {
       actor: ActorRef,
       messageFactory: japi.Function[ActorRef, Any],
       timeoutMillis: Long): Future[AnyRef] =
-    extended.ask(actor, messageFactory.apply _)(Timeout(timeoutMillis.millis)).asInstanceOf[Future[AnyRef]]
+    extended.ask(actor, messageFactory.apply)(using Timeout(timeoutMillis.millis)).asInstanceOf[Future[AnyRef]]
 
   /**
    * <i>Java API for `akka.pattern.ask`:</i>
@@ -223,7 +223,7 @@ object Patterns {
    * }}}
    */
   def ask(selection: ActorSelection, message: Any, timeout: Timeout): Future[AnyRef] =
-    scalaAsk(selection, message)(timeout).asInstanceOf[Future[AnyRef]]
+    scalaAsk(selection, message)(using timeout).asInstanceOf[Future[AnyRef]]
 
   /**
    * <i>Java API for `akka.pattern.ask`:</i>
@@ -253,7 +253,7 @@ object Patterns {
    * }}}
    */
   def ask(selection: ActorSelection, message: Any, timeout: java.time.Duration): CompletionStage[AnyRef] =
-    scalaAsk(selection, message)(timeout.toScala).asJava.asInstanceOf[CompletionStage[AnyRef]]
+    scalaAsk(selection, message)(using timeout.toScala).asJava.asInstanceOf[CompletionStage[AnyRef]]
 
   /**
    * <i>Java API for `akka.pattern.ask`:</i>
@@ -287,7 +287,7 @@ object Patterns {
    * }}}
    */
   def ask(selection: ActorSelection, message: Any, timeoutMillis: Long): Future[AnyRef] =
-    scalaAsk(selection, message)(new Timeout(timeoutMillis, TimeUnit.MILLISECONDS)).asInstanceOf[Future[AnyRef]]
+    scalaAsk(selection, message)(using new Timeout(timeoutMillis, TimeUnit.MILLISECONDS)).asInstanceOf[Future[AnyRef]]
 
   /**
    * A variation of ask which allows to implement "replyTo" pattern by including
@@ -304,7 +304,7 @@ object Patterns {
       selection: ActorSelection,
       messageFactory: japi.Function[ActorRef, Any],
       timeoutMillis: Long): Future[AnyRef] =
-    extended.ask(selection, messageFactory.apply _)(Timeout(timeoutMillis.millis)).asInstanceOf[Future[AnyRef]]
+    extended.ask(selection, messageFactory.apply)(using Timeout(timeoutMillis.millis)).asInstanceOf[Future[AnyRef]]
 
   /**
    * A variation of ask which allows to implement "replyTo" pattern by including
@@ -321,7 +321,7 @@ object Patterns {
       selection: ActorSelection,
       messageFactory: japi.Function[ActorRef, Any],
       timeout: java.time.Duration): CompletionStage[AnyRef] =
-    extended.ask(selection, messageFactory.apply _)(timeout.toScala).asJava.asInstanceOf[CompletionStage[AnyRef]]
+    extended.ask(selection, messageFactory.apply)(using timeout.toScala).asJava.asInstanceOf[CompletionStage[AnyRef]]
 
   /**
    * Register an onComplete callback on this [[scala.concurrent.Future]] to send
@@ -340,7 +340,7 @@ object Patterns {
    *   Patterns.pipe(transformed, context).to(nextActor);
    * }}}
    */
-  def pipe[T](future: Future[T], context: ExecutionContext): PipeableFuture[T] = scalaPipe(future)(context)
+  def pipe[T](future: Future[T], context: ExecutionContext): PipeableFuture[T] = scalaPipe(future)(using context)
 
   /**
    * When this [[java.util.concurrent.CompletionStage]] finishes, send its result to the given
@@ -360,7 +360,7 @@ object Patterns {
    * }}}
    */
   def pipe[T](future: CompletionStage[T], context: ExecutionContext): PipeableCompletionStage[T] =
-    pipeCompletionStage(future)(context)
+    pipeCompletionStage(future)(using context)
 
   /**
    * Returns a [[scala.concurrent.Future]] that will be completed with success (value `true`) when
@@ -432,7 +432,7 @@ object Patterns {
       scheduler: Scheduler,
       context: ExecutionContext,
       value: Callable[Future[T]]): Future[T] =
-    scalaAfter(duration, scheduler)(value.call())(context)
+    scalaAfter(duration, scheduler)(value.call())(using context)
 
   /**
    * Returns a [[java.util.concurrent.CompletionStage]] that will be completed with the success or failure of the provided Callable
@@ -453,7 +453,7 @@ object Patterns {
       scheduler: Scheduler,
       context: ExecutionContext,
       value: Callable[CompletionStage[T]]): CompletionStage[T] =
-    afterCompletionStage(duration.toScala, scheduler)(value.call())(context)
+    afterCompletionStage(duration.toScala, scheduler)(value.call())(using context)
 
   /**
    * Returns an internally retrying [[java.util.concurrent.CompletionStage]]
@@ -466,7 +466,7 @@ object Patterns {
    */
   def retry[T](attempt: Callable[CompletionStage[T]], attempts: Int, ec: ExecutionContext): CompletionStage[T] = {
     require(attempt != null, "Parameter attempt should not be null.")
-    scalaRetry(() => attempt.call().asScala, attempts)(ec).asJava
+    scalaRetry(() => attempt.call().asScala, attempts)(using ec).asJava
   }
 
   /**
@@ -486,7 +486,7 @@ object Patterns {
       shouldRetry: Predicate[Throwable],
       attempts: Int,
       ec: ExecutionContext): CompletionStage[T] =
-    scalaRetry(() => attempt.call().asScala, (ex) => shouldRetry.test(ex), attempts)(ec).asJava
+    scalaRetry(() => attempt.call().asScala, (ex) => shouldRetry.test(ex), attempts)(using ec).asJava
 
   /**
    * Returns an internally retrying [[java.util.concurrent.CompletionStage]]
@@ -577,7 +577,7 @@ object Patterns {
     require(minBackoff != null, "Parameter minBackoff should not be null.")
     require(maxBackoff != null, "Parameter minBackoff should not be null.")
     scalaRetry(() => attempt.call().asScala, attempts, minBackoff.toScala, maxBackoff.toScala, randomFactor)(
-      ec,
+      using ec,
       scheduler).asJava
   }
 
@@ -608,7 +608,7 @@ object Patterns {
       attempts,
       minBackoff.toScala,
       maxBackoff.toScala,
-      randomFactor)(ec, scheduler).asJava
+      randomFactor)(using ec, scheduler).asJava
 
   /**
    * Returns an internally retrying [[scala.concurrent.Future]]
@@ -626,7 +626,7 @@ object Patterns {
       scheduler: Scheduler,
       context: ExecutionContext): Future[T] = {
     require(attempt != null, "Parameter attempt should not be null.")
-    scalaRetry(() => attempt.call, attempts, delay)(context, scheduler)
+    scalaRetry(() => attempt.call, attempts, delay)(using context, scheduler)
   }
 
   /**
@@ -661,7 +661,7 @@ object Patterns {
       scheduler: Scheduler,
       ec: ExecutionContext): CompletionStage[T] = {
     require(attempt != null, "Parameter attempt should not be null.")
-    scalaRetry(() => attempt.call().asScala, attempts, delay.toScala)(ec, scheduler).asJava
+    scalaRetry(() => attempt.call().asScala, attempts, delay.toScala)(using ec, scheduler).asJava
   }
 
   /**
@@ -688,7 +688,7 @@ object Patterns {
     scalaRetry(
       () => attempt.call().asScala,
       attempts,
-      attempted => delayFunction.apply(attempted).toScala.map(_.toScala))(context, scheduler).asJava
+      attempted => delayFunction.apply(attempted).toScala.map(_.toScala))(using context, scheduler).asJava
   }
 
   /**
@@ -720,7 +720,7 @@ object Patterns {
       () => attempt.call().asScala,
       (ex) => shouldRetry.test(ex),
       attempts,
-      (attempted) => delayFunction.apply(attempted).toScala.map(_.toScala))(context, scheduler).asJava
+      (attempted) => delayFunction.apply(attempted).toScala.map(_.toScala))(using context, scheduler).asJava
   }
 
   /**
@@ -737,7 +737,7 @@ object Patterns {
       system: ClassicActorSystemProvider): CompletionStage[T] = {
     scalaRetry(retrySettings) { () =>
       attempt.call().asScala
-    }(system).asJava
+    }(using system).asJava
   }
 
   /**

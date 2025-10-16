@@ -41,7 +41,7 @@ object AskPattern {
       messageFactory: JFunction[ActorRef[Res], Req],
       timeout: Duration,
       scheduler: Scheduler): CompletionStage[Res] =
-    (actor.ask(messageFactory.apply)(timeout.toScala, scheduler)).asJava
+    (actor.ask(messageFactory.apply)(using timeout.toScala, scheduler)).asJava
 
   /**
    * The same as [[ask]] but only for requests that result in a response of type [[akka.pattern.StatusReply]].
@@ -54,6 +54,6 @@ object AskPattern {
       messageFactory: JFunction[ActorRef[StatusReply[Res]], Req],
       timeout: Duration,
       scheduler: Scheduler): CompletionStage[Res] =
-    (actor.askWithStatus(messageFactory.apply)(timeout.toScala, scheduler).asJava)
+    (actor.askWithStatus(messageFactory.apply)(using timeout.toScala, scheduler).asJava)
 
 }

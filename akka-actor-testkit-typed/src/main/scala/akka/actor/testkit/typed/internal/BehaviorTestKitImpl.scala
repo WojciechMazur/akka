@@ -63,7 +63,7 @@ private[akka] final class BehaviorTestKitImpl[T](
   }
 
   override def runAsk[Res](messageFactory: JFunction[ActorRef[Res], T]): ReplyInboxImpl[Res] =
-    runAsk(messageFactory.apply _)
+    runAsk(messageFactory.apply)
 
   override def runAskWithStatus[Res](f: ActorRef[StatusReply[Res]] => T): StatusReplyInboxImpl[Res] = {
     val replyToInbox = TestInboxImpl[StatusReply[Res]]("replyTo")
@@ -74,7 +74,7 @@ private[akka] final class BehaviorTestKitImpl[T](
 
   override def runAskWithStatus[Res](
       messageFactory: JFunction[ActorRef[StatusReply[Res]], T]): StatusReplyInboxImpl[Res] =
-    runAskWithStatus(messageFactory.apply _)
+    runAskWithStatus(messageFactory.apply)
 
   override def retrieveEffect(): Effect = context.effectQueue.poll() match {
     case null => NoEffects

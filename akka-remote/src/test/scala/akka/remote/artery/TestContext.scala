@@ -55,7 +55,7 @@ private[remote] class TestInboundContext(
     val done = a.completeHandshake(peer)
     done.foreach { _ =>
       associationsByUid.put(peer.uid, a)
-    }(ExecutionContext.parasitic)
+    }(using ExecutionContext.parasitic)
     done
   }
 

@@ -165,7 +165,7 @@ class FileSinkSpec extends StreamSpec(UnboundedMailboxConfig) with ScalaFutures 
             .tell(StreamSupervisor.GetChildren, testActor)
           val children = expectMsgType[Children]
           val ref = withClue(children) {
-            val fileSink = children.children.find(_.path.toString contains "fileSink")
+            val fileSink = children.children.find(_.path.toString `contains` "fileSink")
             fileSink shouldBe defined
             fileSink.get
           }
@@ -186,7 +186,7 @@ class FileSinkSpec extends StreamSpec(UnboundedMailboxConfig) with ScalaFutures 
             .asInstanceOf[PhasedFusingActorMaterializer]
             .supervisor
             .tell(StreamSupervisor.GetChildren, testActor)
-          val ref = expectMsgType[Children].children.find(_.path.toString contains "fileSink").get
+          val ref = expectMsgType[Children].children.find(_.path.toString `contains` "fileSink").get
           assertDispatcher(ref, "akka.actor.default-dispatcher")
         } finally {
           forever.complete(Success(None))
@@ -202,9 +202,9 @@ class FileSinkSpec extends StreamSpec(UnboundedMailboxConfig) with ScalaFutures 
             .lazyInitAsync(() => Future.successful(FileIO.toPath(f)))
             // map a Future[Option[Future[IOResult]]] into a Future[Option[IOResult]]
             .mapMaterializedValue(_.flatMap {
-              case Some(future) => future.map(Some(_))(ExecutionContext.parasitic)
+              case Some(future) => future.map(Some(_))(using ExecutionContext.parasitic)
               case None         => Future.successful(None)
-            }(ExecutionContext.parasitic)))
+            }(using ExecutionContext.parasitic)))
 
         Await.result(completion, 3.seconds)
         checkFileContents(f, TestLines.head)

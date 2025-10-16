@@ -40,8 +40,8 @@ class LargeMessagesStreamSpec
   "The large message support" should {
 
     "not affect regular communication" in {
-      val senderProbeA = TestProbe()(systemA)
-      val senderProbeB = TestProbe()(systemB)
+      val senderProbeA = TestProbe()(using systemA)
+      val senderProbeB = TestProbe()(using systemB)
 
       // start actor and make sure it is up and running
       val regular = systemB.actorOf(Props(new EchoSize), "regular")
@@ -59,8 +59,8 @@ class LargeMessagesStreamSpec
     }
 
     "pass small regular messages over the large-message stream" in {
-      val senderProbeA = TestProbe()(systemA)
-      val senderProbeB = TestProbe()(systemB)
+      val senderProbeA = TestProbe()(using systemA)
+      val senderProbeB = TestProbe()(using systemB)
 
       // start actor and make sure it is up and running
       val large = systemB.actorOf(Props(new EchoSize), "large1")
@@ -80,8 +80,8 @@ class LargeMessagesStreamSpec
     }
 
     "accept wildcard suffixes in actor path" in {
-      val senderProbeA = TestProbe()(systemA)
-      val senderProbeB = TestProbe()(systemB)
+      val senderProbeA = TestProbe()(using systemA)
+      val senderProbeB = TestProbe()(using systemB)
 
       // start actor and make sure it is up and running
       val large = systemB.actorOf(Props(new EchoSize), "largeWildcard123")
@@ -100,7 +100,7 @@ class LargeMessagesStreamSpec
     }
 
     "allow for normal communication while simultaneously sending large messages" in {
-      val senderProbeB = TestProbe()(systemB)
+      val senderProbeB = TestProbe()(using systemB)
 
       // setup two actors, one with the large flag and one regular
       val large = systemB.actorOf(Props(new EchoSize), "large2")
@@ -118,8 +118,8 @@ class LargeMessagesStreamSpec
       val regularRemote = awaitResolve(systemA.actorSelection(rootB / "user" / "regular2"))
 
       // send a large message, as well as some regular ones
-      val probeSmall = TestProbe()(systemA)
-      val probeLarge = TestProbe()(systemA)
+      val probeSmall = TestProbe()(using systemA)
+      val probeLarge = TestProbe()(using systemA)
 
       val largeBytes = 2000000
       largeRemote.tell(Ping(ByteString.fromArray(new Array[Byte](largeBytes))), probeLarge.ref)

@@ -19,7 +19,7 @@ import akka.cluster.sharding.typed.ShardedDaemonProcessContext
 import akka.cluster.sharding.typed.ShardedDaemonProcessSettings
 
 object ShardedDaemonProcess {
-  def get(system: ActorSystem[_]): ShardedDaemonProcess =
+  def get(system: ActorSystem[?]): ShardedDaemonProcess =
     akka.cluster.sharding.typed.scaladsl.ShardedDaemonProcess(system).asJava
 }
 

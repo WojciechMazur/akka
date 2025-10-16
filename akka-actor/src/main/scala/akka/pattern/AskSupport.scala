@@ -93,7 +93,7 @@ trait AskSupport {
    * failed.
    */
   def askWithStatus(actorRef: ActorRef, message: Any)(implicit timeout: Timeout): Future[Any] =
-    actorRef.internalAskWithStatus(message)(timeout, Actor.noSender)
+    actorRef.internalAskWithStatus(message)(using timeout, Actor.noSender)
 
   /**
    * Use for messages whose response is known to be a [[akka.pattern.StatusReply]]. When a [[akka.pattern.StatusReply.Success]] response
@@ -101,7 +101,7 @@ trait AskSupport {
    * failed.
    */
   def askWithStatus(actorRef: ActorRef, message: Any, sender: ActorRef)(implicit timeout: Timeout): Future[Any] =
-    actorRef.internalAskWithStatus(message)(timeout, sender)
+    actorRef.internalAskWithStatus(message)(using timeout, sender)
 
   /**
    * Import this implicit conversion to gain `?` and `ask` methods on
@@ -529,11 +529,11 @@ private[akka] final class PromiseActorRef(
    */
   @volatile
   @nowarn("msg=never updated")
-  private[this] var _stateDoNotCallMeDirectly: AnyRef = _
+  private var _stateDoNotCallMeDirectly: AnyRef = scala.compiletime.uninitialized
 
   @volatile
   @nowarn("msg=never updated")
-  private[this] var _watchedByDoNotCallMeDirectly: Set[ActorRef] = ActorCell.emptyActorRefSet
+  private var _watchedByDoNotCallMeDirectly: Set[ActorRef] = ActorCell.emptyActorRefSet
 
   @nowarn private def _preventPrivateUnusedErasure = {
     _stateDoNotCallMeDirectly
@@ -541,41 +541,41 @@ private[akka] final class PromiseActorRef(
   }
 
   @inline
-  private[this] def watchedBy: Set[ActorRef] =
+  private def watchedBy: Set[ActorRef] =
     AbstractPromiseActorRef.watchedByHandle.getVolatile(this).asInstanceOf[Set[ActorRef]]
 
   @inline
-  private[this] def updateWatchedBy(oldWatchedBy: Set[ActorRef], newWatchedBy: Set[ActorRef]): Boolean =
+  private def updateWatchedBy(oldWatchedBy: Set[ActorRef], newWatchedBy: Set[ActorRef]): Boolean =
     AbstractPromiseActorRef.watchedByHandle.compareAndSet(this, oldWatchedBy, newWatchedBy)
 
   @tailrec // Returns false if the Promise is already completed
-  private[this] final def addWatcher(watcher: ActorRef): Boolean = watchedBy match {
+  private final def addWatcher(watcher: ActorRef): Boolean = watchedBy match {
     case null  => false
     case other => updateWatchedBy(other, other + watcher) || addWatcher(watcher)
   }
 
   @tailrec
-  private[this] final def remWatcher(watcher: ActorRef): Unit = watchedBy match {
+  private final def remWatcher(watcher: ActorRef): Unit = watchedBy match {
     case null  => ()
     case other => if (!updateWatchedBy(other, other - watcher)) remWatcher(watcher)
   }
 
   @tailrec
-  private[this] final def clearWatchers(): Set[ActorRef] = watchedBy match {
+  private final def clearWatchers(): Set[ActorRef] = watchedBy match {
     case null  => ActorCell.emptyActorRefSet
     case other => if (!updateWatchedBy(other, null)) clearWatchers() else other
   }
 
   @inline
-  private[this] def state: AnyRef =
+  private def state: AnyRef =
     AbstractPromiseActorRef.stateHandle.getVolatile(this)
 
   @inline
-  private[this] def updateState(oldState: AnyRef, newState: AnyRef): Boolean =
+  private def updateState(oldState: AnyRef, newState: AnyRef): Boolean =
     AbstractPromiseActorRef.stateHandle.compareAndSet(this, oldState, newState)
 
   @inline
-  private[this] def setState(newState: AnyRef): Unit =
+  private def setState(newState: AnyRef): Unit =
     AbstractPromiseActorRef.stateHandle.setVolatile(this, newState)
 
   override def getParent: InternalActorRef = provider.tempContainer

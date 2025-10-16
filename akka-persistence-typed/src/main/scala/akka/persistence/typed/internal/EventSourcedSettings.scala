@@ -19,11 +19,11 @@ import akka.persistence.Persistence
  */
 @InternalApi private[akka] object EventSourcedSettings {
 
-  def apply(system: ActorSystem[_], journalPluginId: String, snapshotPluginId: String): EventSourcedSettings =
+  def apply(system: ActorSystem[?], journalPluginId: String, snapshotPluginId: String): EventSourcedSettings =
     apply(system.settings.config, journalPluginId, snapshotPluginId, None)
 
   def apply(
-      system: ActorSystem[_],
+      system: ActorSystem[?],
       journalPluginId: String,
       snapshotPluginId: String,
       customStashCapacity: Option[Int]): EventSourcedSettings =

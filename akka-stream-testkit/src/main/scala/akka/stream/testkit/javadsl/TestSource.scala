@@ -23,6 +23,6 @@ object TestSource {
    * A Source that materializes to a [[akka.stream.testkit.TestPublisher.Probe]].
    */
   def create[T](system: ClassicActorSystemProvider): Source[T, TestPublisher.Probe[T]] =
-    new Source(scaladsl.TestSource[T]()(system))
+    new Source(scaladsl.TestSource[T]()(using system))
 
 }

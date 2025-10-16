@@ -73,11 +73,11 @@ class FlowLogSpec extends StreamSpec("""
         var finishCounter = 0
         import scala.concurrent.duration._
         logProbe.fishForMessage(3.seconds) {
-          case Logging.Debug(_, _, msg: String) if msg contains "Element: 1" =>
+          case Logging.Debug(_, _, msg: String) if msg `contains` "Element: 1" =>
             counter += 1
             counter == 4 && finishCounter == 4
 
-          case Logging.Debug(_, _, msg: String) if msg contains "Upstream finished" =>
+          case Logging.Debug(_, _, msg: String) if msg `contains` "Upstream finished" =>
             finishCounter += 1
             counter == 4 && finishCounter == 4
         }
@@ -110,7 +110,7 @@ class FlowLogSpec extends StreamSpec("""
       "allow passing in custom LoggingAdapter" in {
         val log = Logging(system, "com.example.ImportantLogger")
 
-        Source.single(42).log("flow-5")(log).runWith(Sink.ignore)
+        Source.single(42).log("flow-5")(using log).runWith(Sink.ignore)
 
         val src = "com.example.ImportantLogger(akka://FlowLogSpec)"
         val clazz = classOf[DummyClassForStringSources]
@@ -165,11 +165,11 @@ class FlowLogSpec extends StreamSpec("""
         var counter = 1
         import scala.concurrent.duration._
         logProbe.fishForMessage(3.seconds) {
-          case Logging.Debug(_, _, msg: String) if msg contains "Element: 1" =>
+          case Logging.Debug(_, _, msg: String) if msg `contains` "Element: 1" =>
             counter += 1
             counter == 4
 
-          case Logging.Debug(_, _, msg: String) if msg contains "Upstream finished" =>
+          case Logging.Debug(_, _, msg: String) if msg `contains` "Upstream finished" =>
             false
         }
       }

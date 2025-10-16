@@ -52,7 +52,7 @@ class TypedForkJoinActorBenchmark {
       "akka.actor.JCToolsMailbox"))
   var mailbox = ""
 
-  implicit var system: ActorSystem[PingPongCommand] = _
+  implicit var system: ActorSystem[PingPongCommand] = scala.compiletime.uninitialized
 
   @Setup(Level.Trial)
   def setup(): Unit = {
@@ -97,7 +97,7 @@ class TypedForkJoinActorBenchmark {
   def runPingPongBench(numMessages: Int, numActors: Int, dispatcher: String, tpt: Int): Unit = {
     val response: Future[PingPongStarted] =
       system.ask[PingPongStarted](ref => StartPingPong(numMessages, numActors, dispatcher, tpt, timeout, ref))(
-        timeout,
+        using timeout,
         system.scheduler)
     val started = Await.result(response, timeout)
     started.completedLatch.await(timeout.toSeconds, TimeUnit.SECONDS)

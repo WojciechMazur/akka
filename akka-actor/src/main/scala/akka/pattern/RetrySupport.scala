@@ -64,7 +64,7 @@ trait RetrySupport {
    */
   def retry[T](attempt: () => Future[T], shouldRetry: Throwable => Boolean, attempts: Int)(
       implicit ec: ExecutionContext): Future[T] =
-    RetrySupport.retry(attempt, attempts, ConstantFun.scalaAnyToNone, attempted = 0, shouldRetry)(ec, null)
+    RetrySupport.retry(attempt, attempts, ConstantFun.scalaAnyToNone, attempted = 0, shouldRetry)(using ec, null)
 
   /**
    * Given a function from Unit to Future, returns an internally retrying Future.
@@ -274,7 +274,7 @@ trait RetrySupport {
       retrySettings.maxRetries,
       retrySettings.delayFunction,
       attempted = 0,
-      retrySettings.shouldRetry)(system.classicSystem.dispatcher, system.classicSystem.scheduler)
+      retrySettings.shouldRetry)(using system.classicSystem.dispatcher, system.classicSystem.scheduler)
   }
 }
 
@@ -282,7 +282,7 @@ object RetrySupport extends RetrySupport {
 
   private def retry[T](attempt: () => Future[T], maxAttempts: Int, attempted: Int)(
       implicit ec: ExecutionContext): Future[T] =
-    retry(attempt, maxAttempts, ConstantFun.scalaAnyToNone, attempted, ConstantFun.anyToTrue)(ec, null)
+    retry(attempt, maxAttempts, ConstantFun.scalaAnyToNone, attempted, ConstantFun.anyToTrue)(using ec, null)
 
   private def retry[T](
       attempt: () => Future[T],

@@ -38,7 +38,7 @@ class ForkJoinActorBenchmark {
       "akka.actor.JCToolsMailbox"))
   var mailbox = ""
 
-  implicit var system: ActorSystem = _
+  implicit var system: ActorSystem = scala.compiletime.uninitialized
 
   @Setup(Level.Trial)
   def setup(): Unit = {

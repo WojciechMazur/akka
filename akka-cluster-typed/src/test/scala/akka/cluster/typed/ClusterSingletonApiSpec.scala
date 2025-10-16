@@ -67,10 +67,10 @@ class ClusterSingletonApiSpec
   "A typed cluster singleton" must {
 
     "be accessible from two nodes in a cluster" in {
-      val node1UpProbe = TestProbe[SelfUp]()(system)
+      val node1UpProbe = TestProbe[SelfUp]()(using system)
       clusterNode1.subscriptions ! Subscribe(node1UpProbe.ref, classOf[SelfUp])
 
-      val node2UpProbe = TestProbe[SelfUp]()(adaptedSystem2)
+      val node2UpProbe = TestProbe[SelfUp]()(using adaptedSystem2)
       clusterNode1.subscriptions ! Subscribe(node2UpProbe.ref, classOf[SelfUp])
 
       clusterNode1.manager ! Join(clusterNode1.selfMember.address)
@@ -92,8 +92,8 @@ class ClusterSingletonApiSpec
       cs2.init(SingletonActor(pingPong, "ping-pong").withStopMessage(Perish).withSettings(settings)) should ===(
         node2ref)
 
-      val node1PongProbe = TestProbe[Pong.type]()(system)
-      val node2PongProbe = TestProbe[Pong.type]()(adaptedSystem2)
+      val node1PongProbe = TestProbe[Pong.type]()(using system)
+      val node2PongProbe = TestProbe[Pong.type]()(using adaptedSystem2)
 
       node1PongProbe.awaitAssert({
         node1ref ! Ping(node1PongProbe.ref)

@@ -188,7 +188,7 @@ final class BidiFlow[-I1, +O1, -I2, +O2, +Mat](
    * only to the contained processing operators).
    */
   override def addAttributes(attr: Attributes): BidiFlow[I1, O1, I2, O2, Mat] =
-    withAttributes(traversalBuilder.attributes and attr)
+    withAttributes(traversalBuilder.attributes `and` attr)
 
   /**
    * Add a ``name`` attribute to this Flow.
@@ -224,7 +224,7 @@ final class BidiFlow[-I1, +O1, -I2, +O2, +Mat](
 }
 
 object BidiFlow {
-  private[this] val _identity: BidiFlow[Any, Any, Any, Any, NotUsed] =
+  private val _identity: BidiFlow[Any, Any, Any, Any, NotUsed] =
     BidiFlow.fromFlows(Flow[Any], Flow[Any])
 
   def identity[A, B]: BidiFlow[A, A, B, B, NotUsed] = _identity.asInstanceOf[BidiFlow[A, A, B, B, NotUsed]]

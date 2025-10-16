@@ -35,7 +35,7 @@ final case class SerializationCheckFailedException private[dungeon] (msg: Object
 private[akka] trait Dispatch { this: ActorCell =>
 
   @nowarn @volatile private var _mailboxDoNotCallMeDirectly
-      : Mailbox = _ //This must be volatile since it isn't protected by the mailbox status
+      : Mailbox = scala.compiletime.uninitialized //This must be volatile since it isn't protected by the mailbox status
 
   @nowarn private def _preventPrivateUnusedErasure = {
     _mailboxDoNotCallMeDirectly

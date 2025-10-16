@@ -18,7 +18,7 @@ class FlowTakeSpec extends StreamSpec("""
     akka.stream.materializer.initial-input-buffer-size = 2
   """) with ScriptedTest {
 
-  muteDeadLetters(classOf[OnNext], OnComplete.getClass, classOf[RequestMore[_]])()
+  muteDeadLetters(classOf[OnNext], OnComplete.getClass, classOf[RequestMore[?]])()
 
   "A Take" must {
 
@@ -26,7 +26,7 @@ class FlowTakeSpec extends StreamSpec("""
       def script(d: Int) =
         Script(TestConfig.RandomTestRange.map { n =>
           Seq(n) -> (if (n > d) Nil else Seq(n))
-        }: _*)
+        }*)
       TestConfig.RandomTestRange.foreach { _ =>
         val d = Math.min(Math.max(random.nextInt(-10, 60), 0), 50)
         runScript(script(d))(_.take(d))

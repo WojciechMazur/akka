@@ -11,7 +11,7 @@ object Key {
   /**
    * Extract the [[Key#id]].
    */
-  def unapply(k: Key[_]): Option[String] = Some(k.id)
+  def unapply(k: Key[?]): Option[String] = Some(k.id)
 
   private[akka] type KeyR = Key[ReplicatedData]
 

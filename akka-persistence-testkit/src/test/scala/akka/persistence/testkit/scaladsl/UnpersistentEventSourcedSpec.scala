@@ -254,7 +254,7 @@ class UnpersistentEventSourcedSpec extends AnyWordSpec with Matchers {
       val notify3 = TestInbox[Done]()
       val initialState =
         Seq(ObserverAdded(3, notify3.ref), SnapshotMade, DomainEvent, DomainEvent)
-          .foldLeft(State(0, Map.empty, Int.MaxValue))(applyEvent _)
+          .foldLeft(State(0, Map.empty, Int.MaxValue))(applyEvent)
 
       UnpersistentBehavior.fromEventSourced[Command, Event, State](behavior, Some(initialState -> 41L)) {
         (testkit, eventProbe, snapshotProbe) =>

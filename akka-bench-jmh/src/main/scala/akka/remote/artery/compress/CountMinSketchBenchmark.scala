@@ -16,9 +16,9 @@ class CountMinSketchBenchmark {
 
   //  @Param(Array("4", "8", "12", "16"))
   @Param(Array("16", "256", "4096", "65536"))
-  var w: Int = _
+  var w: Int = scala.compiletime.uninitialized
   @Param(Array("16", "128", "1024"))
-  var d: Int = _
+  var d: Int = scala.compiletime.uninitialized
 
   private val seed: Int = 20160726
 
@@ -27,7 +27,7 @@ class CountMinSketchBenchmark {
   val preallocateIds = Array.ofDim[Int](8192)
   val preallocateValues = Array.ofDim[Long](8192)
 
-  var countMinSketch: CountMinSketch = _
+  var countMinSketch: CountMinSketch = scala.compiletime.uninitialized
 
   @Setup
   def init(): Unit = {

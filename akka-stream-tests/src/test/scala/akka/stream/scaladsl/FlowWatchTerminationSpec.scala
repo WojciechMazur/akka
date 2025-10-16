@@ -65,7 +65,7 @@ class FlowWatchTerminationSpec extends StreamSpec {
     "fail future when stream abruptly terminated" in {
       val mat = Materializer(system)
 
-      val (_, future) = TestSource[Int]().watchTermination()(Keep.both).to(Sink.ignore).run()(mat)
+      val (_, future) = TestSource[Int]().watchTermination()(Keep.both).to(Sink.ignore).run()(using mat)
       mat.shutdown()
 
       future.failed.futureValue shouldBe an[AbruptTerminationException]

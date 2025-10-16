@@ -32,7 +32,7 @@ class TestProbeSpec extends AkkaSpec with DefaultTimeout with Eventually {
     "reply to messages" in {
       val tk1 = TestProbe()
       val tk2 = TestProbe()
-      tk1.ref.!("hello")(tk2.ref)
+      tk1.ref.!("hello")(using tk2.ref)
       tk1.expectMsg(0 millis, "hello")
       tk1.lastMessage.sender ! "world"
       tk2.expectMsg(0 millis, "world")
@@ -86,7 +86,7 @@ class TestProbeSpec extends AkkaSpec with DefaultTimeout with Eventually {
         block
       } match {
         case scala.util.Failure(e: AssertionError) =>
-          if (!(e.getMessage contains expectedHint))
+          if (!(e.getMessage `contains` expectedHint))
             fail(s"failure message did not contain hint! Was: ${e.getMessage}, expected to contain $expectedHint")
         case scala.util.Failure(oth) =>
           fail(s"expected AssertionError but got: $oth")

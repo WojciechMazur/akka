@@ -18,8 +18,8 @@ import akka.actor.typed.scaladsl.adapter._
 
 class ActorRefIgnoreSerializationSpec extends AnyWordSpec with ScalaFutures with Matchers with BeforeAndAfterAll {
 
-  private var system1: ActorSystem[String] = _
-  private var system2: ActorSystem[String] = _
+  private var system1: ActorSystem[String] = scala.compiletime.uninitialized
+  private var system2: ActorSystem[String] = scala.compiletime.uninitialized
 
   val config = ConfigFactory.parseString("""
       akka {

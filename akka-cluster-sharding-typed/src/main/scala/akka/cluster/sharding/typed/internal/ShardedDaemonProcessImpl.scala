@@ -38,7 +38,7 @@ import akka.cluster.typed.SingletonActor
  */
 @InternalApi
 @nowarn("msg=Use Akka Distributed Cluster")
-private[akka] final class ShardedDaemonProcessImpl(system: ActorSystem[_])
+private[akka] final class ShardedDaemonProcessImpl(system: ActorSystem[?])
     extends javadsl.ShardedDaemonProcess
     with scaladsl.ShardedDaemonProcess {
 
@@ -54,12 +54,12 @@ private[akka] final class ShardedDaemonProcessImpl(system: ActorSystem[_])
 
   def init[T](name: String, numberOfInstances: Int, behaviorFactory: Int => Behavior[T])(
       implicit classTag: ClassTag[T]): Unit =
-    init(name, numberOfInstances, behaviorFactory, ShardedDaemonProcessSettings(system), None, None)(classTag)
+    init(name, numberOfInstances, behaviorFactory, ShardedDaemonProcessSettings(system), None, None)(using classTag)
 
   override def init[T](name: String, numberOfInstances: Int, behaviorFactory: Int => Behavior[T], stopMessage: T)(
       implicit classTag: ClassTag[T]): Unit =
     init(name, numberOfInstances, behaviorFactory, ShardedDaemonProcessSettings(system), Some(stopMessage), None)(
-      classTag)
+      using classTag)
 
   override def init[T](
       name: String,
@@ -207,7 +207,7 @@ private[akka] final class ShardedDaemonProcessImpl(system: ActorSystem[_])
       name: String,
       numberOfInstances: Int,
       behaviorFactory: IntFunction[Behavior[T]]): Unit =
-    init(name, numberOfInstances, n => behaviorFactory(n))(ClassTag(messageClass))
+    init(name, numberOfInstances, n => behaviorFactory(n))(using ClassTag(messageClass))
 
   override def init[T](
       messageClass: Class[T],
@@ -221,7 +221,7 @@ private[akka] final class ShardedDaemonProcessImpl(system: ActorSystem[_])
       n => behaviorFactory(n),
       ShardedDaemonProcessSettings(system),
       Some(stopMessage),
-      None)(ClassTag(messageClass))
+      None)(using ClassTag(messageClass))
 
   override def init[T](
       messageClass: Class[T],
@@ -230,7 +230,7 @@ private[akka] final class ShardedDaemonProcessImpl(system: ActorSystem[_])
       behaviorFactory: IntFunction[Behavior[T]],
       settings: ShardedDaemonProcessSettings,
       stopMessage: Optional[T]): Unit =
-    init(name, numberOfInstances, n => behaviorFactory(n), settings, stopMessage.toScala, None)(ClassTag(messageClass))
+    init(name, numberOfInstances, n => behaviorFactory(n), settings, stopMessage.toScala, None)(using ClassTag(messageClass))
 
   override def init[T](
       messageClass: Class[T],
@@ -246,7 +246,7 @@ private[akka] final class ShardedDaemonProcessImpl(system: ActorSystem[_])
       n => behaviorFactory(n),
       settings,
       stopMessage.toScala,
-      shardAllocationStrategy.toScala)(ClassTag(messageClass))
+      shardAllocationStrategy.toScala)(using ClassTag(messageClass))
 
   override def initWithContext[T](
       messageClass: Class[T],
@@ -262,7 +262,7 @@ private[akka] final class ShardedDaemonProcessImpl(system: ActorSystem[_])
       None,
       None,
       None,
-      supportsRescale = true)(classTag)
+      supportsRescale = true)(using classTag)
   }
 
   override def initWithContext[T](
@@ -297,6 +297,6 @@ private[akka] final class ShardedDaemonProcessImpl(system: ActorSystem[_])
       Some(settings),
       stopMessage.toScala,
       shardAllocationStrategy.toScala,
-      supportsRescale = true)(classTag)
+      supportsRescale = true)(using classTag)
   }
 }

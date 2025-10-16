@@ -229,7 +229,7 @@ object SupervisorHierarchySpec {
       case (_, x) =>
         log :+= Event("unhandled exception from " + sender() + Logging.stackTraceFor(x), identityHashCode(this))
         sender() ! Dump(0)
-        context.system.scheduler.scheduleOnce(1 second, self, Dump(0))(context.dispatcher)
+        context.system.scheduler.scheduleOnce(1 second, self, Dump(0))(using context.dispatcher)
         Resume
     })
 
@@ -445,7 +445,7 @@ object SupervisorHierarchySpec {
         Fail(activeChildren(pick), if (x > 0.25) Restart else Resume)
     })
 
-    var hierarchy: ActorRef = _
+    var hierarchy: ActorRef = scala.compiletime.uninitialized
 
     override def preRestart(cause: Throwable, msg: Option[Any]): Unit = {
       throw ActorKilledException("I want to DIE")
@@ -514,7 +514,7 @@ object SupervisorHierarchySpec {
 
     when(Stress) {
       case this.Event(Work, _) if idleChildren.isEmpty =>
-        context.system.scheduler.scheduleOnce(workSchedule, self, Work)(context.dispatcher)
+        context.system.scheduler.scheduleOnce(workSchedule, self, Work)(using context.dispatcher)
         stay()
       case this.Event(Work, x) if x > 0 =>
         nextJob.next() match {
@@ -535,7 +535,7 @@ object SupervisorHierarchySpec {
             ref ! f
         }
         if (idleChildren.nonEmpty) self ! Work
-        else context.system.scheduler.scheduleOnce(workSchedule, self, Work)(context.dispatcher)
+        else context.system.scheduler.scheduleOnce(workSchedule, self, Work)(using context.dispatcher)
         stay().using(x - 1)
       case this.Event(Work, _) => if (pingChildren.isEmpty) goto(LastPing) else goto(Finishing)
       case this.Event(Died(path), _) =>
@@ -614,7 +614,7 @@ object SupervisorHierarchySpec {
           children = Vector.empty
           pingChildren = Set.empty
           idleChildren = Vector.empty
-          context.system.scheduler.scheduleOnce(workSchedule, self, GCcheck(weak))(context.dispatcher)
+          context.system.scheduler.scheduleOnce(workSchedule, self, GCcheck(weak))(using context.dispatcher)
           System.gc()
           goto(GC)
         } else {
@@ -638,7 +638,7 @@ object SupervisorHierarchySpec {
       case this.Event(GCcheck(weak), _) =>
         val next = weak.filter(_.get ne null)
         if (next.nonEmpty) {
-          context.system.scheduler.scheduleOnce(workSchedule, self, GCcheck(next))(context.dispatcher)
+          context.system.scheduler.scheduleOnce(workSchedule, self, GCcheck(next))(using context.dispatcher)
           System.gc()
           stay()
         } else {

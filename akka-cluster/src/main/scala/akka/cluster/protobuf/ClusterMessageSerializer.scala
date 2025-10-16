@@ -247,9 +247,9 @@ final class ClusterMessageSerializer(val system: ExtendedActorSystem)
 
   // we don't care about races here since it's just a cache
   @volatile
-  private var protocolCache: String = _
+  private var protocolCache: String = scala.compiletime.uninitialized
   @volatile
-  private var systemCache: String = _
+  private var systemCache: String = scala.compiletime.uninitialized
 
   private def getProtocol(address: cm.Address): String = {
     val p = address.getProtocol
@@ -484,7 +484,7 @@ final class ClusterMessageSerializer(val system: ExtendedActorSystem)
       cm.Tombstone.newBuilder().setAddressIndex(mapUniqueAddress(t._1)).setTimestamp(t._2).build()
 
     val reachability = reachabilityToProto(gossip.overview.reachability)
-    val members = gossip.members.unsorted.map(memberToProto _)
+    val members = gossip.members.unsorted.map(memberToProto)
     val seen = gossip.overview.seen.map(mapUniqueAddress)
 
     val overview =
@@ -498,7 +498,7 @@ final class ClusterMessageSerializer(val system: ExtendedActorSystem)
       .addAllMembers(members.map(_.build).asJava)
       .setOverview(overview)
       .setVersion(vectorClockToProto(gossip.version, hashMapping))
-      .addAllTombstones(gossip.tombstones.map(tombstoneToProto _).asJava)
+      .addAllTombstones(gossip.tombstones.map(tombstoneToProto).asJava)
       .addAllAllAppVersions(allAppVersions.asJava)
   }
 

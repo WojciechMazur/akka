@@ -422,8 +422,8 @@ class ActorRefSpec extends AkkaSpec("""
         }
       }))
 
-      val ffive = (ref.ask(5)(timeout)).mapTo[String]
-      val fnull = (ref.ask(0)(timeout)).mapTo[String]
+      val ffive = (ref.ask(5)(using timeout)).mapTo[String]
+      val fnull = (ref.ask(0)(using timeout)).mapTo[String]
       ref ! PoisonPill
 
       Await.result(ffive, timeout.duration) should ===("five")

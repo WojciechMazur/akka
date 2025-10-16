@@ -45,7 +45,7 @@ object LoggingReceive {
    */
   def create(r: AbstractActor.Receive, context: AbstractActor.ActorContext): AbstractActor.Receive =
     new AbstractActor.Receive(
-      apply(r.onMessage.asInstanceOf[PartialFunction[Any, Unit]])(context)
+      apply(r.onMessage.asInstanceOf[PartialFunction[Any, Unit]])(using context)
         .asInstanceOf[PartialFunction[Any, BoxedUnit]])
 
   /**

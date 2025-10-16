@@ -95,7 +95,7 @@ private[akka] class RoutedActorCell(
           // The reason for the delay is to give concurrent
           // messages a chance to be placed in mailbox before sending PoisonPill,
           // best effort.
-          system.scheduler.scheduleOnce(100.milliseconds, ref, PoisonPill)(dispatcher)
+          system.scheduler.scheduleOnce(100.milliseconds, ref, PoisonPill)(using dispatcher)
         case _ =>
       }
     case _ =>

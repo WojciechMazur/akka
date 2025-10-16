@@ -212,7 +212,7 @@ private[akka] object Running {
                 Source.empty
             }))
 
-        source.runWith(Sink.ignore)(SystemMaterializer(system).materializer)
+        source.runWith(Sink.ignore)(using SystemMaterializer(system).materializer)
 
         // TODO support from journal to fast forward https://github.com/akka/akka/issues/29311
         state.copy(
@@ -271,7 +271,7 @@ private[akka] object Running {
     setup.currentSequenceNumber = state.seqNr
     setup.currentMetadata = None
 
-    private def alreadySeen(e: ReplicatedEvent[_]): Boolean = {
+    private def alreadySeen(e: ReplicatedEvent[?]): Boolean = {
       e.originSequenceNr <= state.seenPerReplica.getOrElse(e.originReplica, 0L)
     }
 
@@ -701,7 +701,7 @@ private[akka] object Running {
         state: RunningState[S],
         effect: Effect[E, S],
         sideEffects: immutable.Seq[SideEffect[S]] = Nil): (Behavior[InternalProtocol], Boolean) = {
-      if (setup.internalLogger.isDebugEnabled && !effect.isInstanceOf[CompositeEffect[_, _]])
+      if (setup.internalLogger.isDebugEnabled && !effect.isInstanceOf[CompositeEffect[?, ?]])
         setup.internalLogger.debug(
           s"Handled command [{}], resulting effect: [{}], side effects: [{}]",
           msg.getClass.getName,
@@ -1416,14 +1416,14 @@ private[akka] object Running {
 
   // FIXME remove instrumentation hook method in 2.10.0
   @InternalStableApi
-  private[akka] def onWriteFailed(ctx: ActorContext[_], reason: Throwable, event: PersistentRepr): Unit = ()
+  private[akka] def onWriteFailed(ctx: ActorContext[?], reason: Throwable, event: PersistentRepr): Unit = ()
   // FIXME remove instrumentation hook method in 2.10.0
   @InternalStableApi
-  private[akka] def onWriteRejected(ctx: ActorContext[_], reason: Throwable, event: PersistentRepr): Unit = ()
+  private[akka] def onWriteRejected(ctx: ActorContext[?], reason: Throwable, event: PersistentRepr): Unit = ()
   // FIXME remove instrumentation hook method in 2.10.0
   @InternalStableApi
-  private[akka] def onWriteSuccess(ctx: ActorContext[_], event: PersistentRepr): Unit = ()
+  private[akka] def onWriteSuccess(ctx: ActorContext[?], event: PersistentRepr): Unit = ()
   // FIXME remove instrumentation hook method in 2.10.0
   @InternalStableApi
-  private[akka] def onWriteDone(ctx: ActorContext[_], event: PersistentRepr): Unit = ()
+  private[akka] def onWriteDone(ctx: ActorContext[?], event: PersistentRepr): Unit = ()
 }

@@ -38,7 +38,7 @@ class ActorSystemSetupSpec extends AnyWordSpec with Matchers {
       val a = DummySetup("Al Dente")
       val b = DummySetup("Earl E. Bird") // same type again
       val c = DummySetup2("Amanda Reckonwith")
-      val setups = a and b and c
+      val setups = a `and` b `and` c
 
       (setups.get[DummySetup]: Option[Setup]) should ===(Some(b))
       (setups.get[DummySetup2]: Option[Setup]) should ===(Some(c))

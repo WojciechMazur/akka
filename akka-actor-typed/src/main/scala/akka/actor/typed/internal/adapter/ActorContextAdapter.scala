@@ -16,7 +16,7 @@ import akka.util.OptionVal
 @InternalApi
 private[akka] object ActorContextAdapter {
 
-  private def toClassicImp[U](context: TypedActorContext[_]): classic.ActorContext =
+  private def toClassicImp[U](context: TypedActorContext[?]): classic.ActorContext =
     context match {
       case adapter: ActorContextAdapter[_] => adapter.classicActorContext
       case _ =>
@@ -25,10 +25,10 @@ private[akka] object ActorContextAdapter {
           s"($context of class ${context.getClass.getName})")
     }
 
-  def toClassic[U](context: scaladsl.ActorContext[_]): classic.ActorContext =
+  def toClassic[U](context: scaladsl.ActorContext[?]): classic.ActorContext =
     toClassicImp(context)
 
-  def toClassic[U](context: javadsl.ActorContext[_]): classic.ActorContext =
+  def toClassic[U](context: javadsl.ActorContext[?]): classic.ActorContext =
     toClassicImp(context)
 }
 
@@ -128,7 +128,7 @@ private[akka] object ActorContextAdapter {
   }
   override def executionContext: ExecutionContextExecutor = classicActorContext.dispatcher
   override def scheduleOnce[U](delay: FiniteDuration, target: ActorRef[U], msg: U): classic.Cancellable = {
-    classicActorContext.system.scheduler.scheduleOnce(delay, toClassic(target), msg)(classicActorContext.dispatcher)
+    classicActorContext.system.scheduler.scheduleOnce(delay, toClassic(target), msg)(using classicActorContext.dispatcher)
   }
   override private[akka] def internalSpawnMessageAdapter[U](f: U => T, _name: String): ActorRef[U] = {
     val cell = classicActorContext.asInstanceOf[akka.actor.ActorCell]

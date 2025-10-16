@@ -109,7 +109,7 @@ class ExternalShardAllocationStrategy(systemProvider: ClassicActorSystemProvider
 
   private val log = Logging(system, classOf[ExternalShardAllocationStrategy])
 
-  private var shardState: ActorRef = _
+  private var shardState: ActorRef = scala.compiletime.uninitialized
 
   // Eagerly initialize the DistributedData extension on all nodes. Otherwise, if not used for other things,
   // the DistributedData Replicator is started via the DDataStateActor by the shard coordinator on one node,

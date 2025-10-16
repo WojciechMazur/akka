@@ -219,7 +219,7 @@ class QueueSourceSpec extends StreamSpec {
     "complete watching future with failure if materializer shut down" in {
       val tempMap = Materializer(system)
       val s = TestSubscriber.manualProbe[Int]()
-      val queue = Source.queue(1, OverflowStrategy.fail).to(Sink.fromSubscriber(s)).run()(tempMap)
+      val queue = Source.queue(1, OverflowStrategy.fail).to(Sink.fromSubscriber(s)).run()(using tempMap)
       queue.watchCompletion().pipeTo(testActor)
       tempMap.shutdown()
       expectMsgClass(classOf[Status.Failure])

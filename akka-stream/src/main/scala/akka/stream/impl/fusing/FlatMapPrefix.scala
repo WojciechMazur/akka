@@ -25,7 +25,7 @@ import akka.util.OptionVal
   val out = Outlet[Out]("FlatMapPrefix.out")
   override val shape: FlowShape[In, Out] = FlowShape(in, out)
 
-  override def initialAttributes: Attributes = DefaultAttributes.flatMapPrefix and SourceLocation.forLambda(f)
+  override def initialAttributes: Attributes = DefaultAttributes.flatMapPrefix `and` SourceLocation.forLambda(f)
 
   override def createLogicAndMaterializedValue(inheritedAttributes: Attributes): (GraphStageLogic, Future[M]) = {
     val propagateToNestedMaterialization =

@@ -206,7 +206,7 @@ object Materializer {
    */
   @nowarn("msg=deprecated")
   def apply(contextProvider: ClassicActorContextProvider): Materializer =
-    ActorMaterializer(None, None)(contextProvider.classicActorContext)
+    ActorMaterializer(None, None)(using contextProvider.classicActorContext)
 
   /**
    * Java API: Create a materializer whose lifecycle will be tied to the one of the passed actor context.
@@ -226,7 +226,7 @@ object Materializer {
     val context = contextProvider.classicActorContext
     val settings = SystemMaterializer(context.system).materializerSettings
 
-    PhasedFusingActorMaterializer(context, "flow", settings, settings.toAttributes and defaultAttributes)
+    PhasedFusingActorMaterializer(context, "flow", settings, settings.toAttributes `and` defaultAttributes)
   }
 
   /**

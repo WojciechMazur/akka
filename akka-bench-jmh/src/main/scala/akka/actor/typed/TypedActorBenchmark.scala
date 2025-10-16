@@ -46,7 +46,7 @@ class TypedActorBenchmark {
   @Param(Array("fjp-dispatcher")) //  @Param(Array("fjp-dispatcher", "affinity-dispatcher"))
   var dispatcher = ""
 
-  implicit var system: ActorSystem[Start] = _
+  implicit var system: ActorSystem[Start] = scala.compiletime.uninitialized
 
   implicit val askTimeout: akka.util.Timeout = akka.util.Timeout(timeout)
 

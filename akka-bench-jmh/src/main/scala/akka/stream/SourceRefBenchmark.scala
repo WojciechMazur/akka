@@ -40,7 +40,7 @@ class SourceRefBenchmark {
   final val successFailure = Success(new Exception)
 
   // safe to be benchmark scoped because the flows we construct in this bench are stateless
-  var sourceRef: SourceRef[java.lang.Integer] = _
+  var sourceRef: SourceRef[java.lang.Integer] = scala.compiletime.uninitialized
 
   //  @Param(Array("16", "32", "128"))
   //  var initialInputBufferSize = 0

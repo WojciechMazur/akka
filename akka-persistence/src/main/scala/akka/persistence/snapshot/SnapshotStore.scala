@@ -78,7 +78,7 @@ trait SnapshotStore extends Actor with ActorLogging {
           .recover {
             case e => DeleteSnapshotFailure(metadata, e)
           }
-          .pipeTo(self)(senderPersistentActor())
+          .pipeTo(self)(using senderPersistentActor())
           .onComplete {
             case _ => if (publish) eventStream.publish(d)
           }
@@ -99,7 +99,7 @@ trait SnapshotStore extends Actor with ActorLogging {
           .recover {
             case e => DeleteSnapshotsFailure(criteria, e)
           }
-          .pipeTo(self)(senderPersistentActor())
+          .pipeTo(self)(using senderPersistentActor())
           .onComplete {
             case _ => if (publish) eventStream.publish(d)
           }

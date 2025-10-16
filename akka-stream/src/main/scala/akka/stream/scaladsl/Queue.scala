@@ -146,7 +146,7 @@ object SinkQueueWithCancel {
   @InternalApi private[akka] def asJava[T](queue: SinkQueueWithCancel[T]): akka.stream.javadsl.SinkQueueWithCancel[T] =
     new akka.stream.javadsl.SinkQueueWithCancel[T] {
       override def pull(): CompletionStage[Optional[T]] =
-        queue.pull().map(_.toJava)(ExecutionContext.parasitic).asJava
+        queue.pull().map(_.toJava)(using ExecutionContext.parasitic).asJava
       override def cancel(): Unit = queue.cancel()
     }
 }

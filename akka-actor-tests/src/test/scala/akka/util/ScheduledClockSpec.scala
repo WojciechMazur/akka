@@ -48,7 +48,7 @@ class ScheduledClockSpec extends AkkaSpec {
             (1 to 1000).foreach { _ =>
               clock.currentTime()
             }
-          }(system.dispatcher)
+          }(using system.dispatcher)
         }
       try {
         var t = clock.currentTime()

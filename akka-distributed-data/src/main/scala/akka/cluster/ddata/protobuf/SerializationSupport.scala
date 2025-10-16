@@ -34,21 +34,21 @@ trait SerializationSupport {
   def system: ExtendedActorSystem
 
   @volatile
-  private var ser: Serialization = _
+  private var ser: Serialization = scala.compiletime.uninitialized
   def serialization: Serialization = {
     if (ser == null) ser = SerializationExtension(system)
     ser
   }
 
   @volatile
-  private var protocol: String = _
+  private var protocol: String = scala.compiletime.uninitialized
   def addressProtocol: String = {
     if (protocol == null) protocol = system.provider.getDefaultAddress.protocol
     protocol
   }
 
   @volatile
-  private var transportInfo: Serialization.Information = _
+  private var transportInfo: Serialization.Information = scala.compiletime.uninitialized
   def transportInformation: Serialization.Information = {
     if (transportInfo == null) {
       val address = system.provider.getDefaultAddress

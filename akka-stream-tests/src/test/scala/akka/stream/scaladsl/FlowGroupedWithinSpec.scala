@@ -162,7 +162,7 @@ class FlowGroupedWithinSpec extends StreamSpec with ScriptedTest {
       def script =
         Script(TestConfig.RandomTestRange.map { _ =>
           val x, y, z = random.nextInt(); Seq(x, y, z) -> Seq(immutable.Seq(x, y, z))
-        }: _*)
+        }*)
       TestConfig.RandomTestRange.foreach(_ => runScript(script)(_.groupedWithin(3, 10.minutes)))
     }
 
@@ -171,7 +171,7 @@ class FlowGroupedWithinSpec extends StreamSpec with ScriptedTest {
         Script((TestConfig.RandomTestRange.map { _ =>
           val x, y, z = random.nextInt(); Seq(x, y, z) -> Seq(immutable.Seq(x, y, z))
         }
-        :+ { val x = random.nextInt(); Seq(x) -> Seq(immutable.Seq(x)) }): _*)
+        :+ { val x = random.nextInt(); Seq(x) -> Seq(immutable.Seq(x)) })*)
       TestConfig.RandomTestRange.foreach(_ => runScript(script)(_.groupedWithin(3, 10.minutes)))
     }
 

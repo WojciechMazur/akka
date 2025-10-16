@@ -41,7 +41,7 @@ private[akka] object RoutingLogics {
 
   final class RoundRobinLogic[T] extends RoutingLogic[T] {
 
-    private var currentRoutees: Array[ActorRef[T]] = _
+    private var currentRoutees: Array[ActorRef[T]] = scala.compiletime.uninitialized
 
     private var nextIdx = 0
 
@@ -76,7 +76,7 @@ private[akka] object RoutingLogics {
 
   final class RandomLogic[T] extends RoutingLogic[T] {
 
-    private var currentRoutees: Array[ActorRef[T]] = _
+    private var currentRoutees: Array[ActorRef[T]] = scala.compiletime.uninitialized
 
     override def selectRoutee(msg: T): ActorRef[T] = {
       val selectedIdx = ThreadLocalRandom.current().nextInt(currentRoutees.length)

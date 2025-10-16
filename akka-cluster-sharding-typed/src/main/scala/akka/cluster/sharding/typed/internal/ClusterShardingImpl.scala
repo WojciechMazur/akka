@@ -92,14 +92,14 @@ import akka.util.{ ByteString, Timeout }
 
 /** INTERNAL API */
 @nowarn("msg=Use Akka Distributed Cluster")
-@InternalApi private[akka] final class ClusterShardingImpl(system: ActorSystem[_])
+@InternalApi private[akka] final class ClusterShardingImpl(system: ActorSystem[?])
     extends javadsl.ClusterSharding
     with scaladsl.ClusterSharding {
 
   import akka.actor.typed.scaladsl.adapter._
 
   require(
-    system.isInstanceOf[ActorSystemAdapter[_]],
+    system.isInstanceOf[ActorSystemAdapter[?]],
     "only adapted classic actor systems can be used for cluster features")
 
   private val cluster = Cluster(system)
@@ -243,13 +243,13 @@ import akka.util.{ ByteString, Timeout }
     ActorRefAdapter(ref)
   }
 
-  override def shard(typeKey: scaladsl.EntityTypeKey[_]): ActorRef[scaladsl.ClusterSharding.ShardCommand] =
+  override def shard(typeKey: scaladsl.EntityTypeKey[?]): ActorRef[scaladsl.ClusterSharding.ShardCommand] =
     shardCommandActors.get(typeKey.name) match {
       case null  => throw new IllegalStateException(s"Entity type [${typeKey.name}] must first be initialized")
       case shard => shard
     }
 
-  override def shard(typeKey: javadsl.EntityTypeKey[_]): ActorRef[javadsl.ClusterSharding.ShardCommand] =
+  override def shard(typeKey: javadsl.EntityTypeKey[?]): ActorRef[javadsl.ClusterSharding.ShardCommand] =
     shardCommandActors.get(typeKey.name) match {
       case null  => throw new IllegalStateException(s"Entity type [${typeKey.name}] must first be initialized")
       case shard => shard
@@ -359,13 +359,13 @@ import akka.util.{ ByteString, Timeout }
   }
 
   override def ask[U](message: JFunction[ActorRef[U], M], timeout: Duration): CompletionStage[U] =
-    ask[U](replyTo => message.apply(replyTo))(timeout.toScala).asJava
+    ask[U](replyTo => message.apply(replyTo))(using timeout.toScala).asJava
 
   override def askWithStatus[Res](f: ActorRef[StatusReply[Res]] => M)(implicit timeout: Timeout): Future[Res] =
     StatusReply.flattenStatusFuture(ask[StatusReply[Res]](f))
 
   override def askWithStatus[Res](f: ActorRef[StatusReply[Res]] => M, timeout: Duration): CompletionStage[Res] =
-    askWithStatus(f.apply)(timeout.toScala).asJava
+    askWithStatus(f.apply)(using timeout.toScala).asJava
 
   /** Similar to [[akka.actor.typed.scaladsl.AskPattern.PromiseRef]] but for an `EntityRef` target. */
   @InternalApi
@@ -373,7 +373,7 @@ import akka.util.{ ByteString, Timeout }
     import akka.actor.typed.internal.{ adapter => adapt }
 
     // Note: _promiseRef mustn't have a type pattern, since it can be null
-    private[this] val (_ref: ActorRef[U], _future: Future[U], _promiseRef) =
+    private val (_ref: ActorRef[U], _future: Future[U], _promiseRef) =
       if (classic.isTerminated)
         (
           adapt.ActorRefAdapter[U](classic.provider.deadLetters),
@@ -418,13 +418,13 @@ import akka.util.{ ByteString, Timeout }
   // impl InternalRecipientRef
   override def provider: ActorRefProvider = {
     import akka.actor.typed.scaladsl.adapter._
-    shardRegion.toTyped.asInstanceOf[InternalRecipientRef[_]].provider
+    shardRegion.toTyped.asInstanceOf[InternalRecipientRef[?]].provider
   }
 
   // impl InternalRecipientRef
   def isTerminated: Boolean = {
     import akka.actor.typed.scaladsl.adapter._
-    shardRegion.toTyped.asInstanceOf[InternalRecipientRef[_]].isTerminated
+    shardRegion.toTyped.asInstanceOf[InternalRecipientRef[?]].isTerminated
   }
 
   override def toString: String = s"EntityRef($typeKey, $entityId)"
@@ -446,7 +446,7 @@ import akka.util.{ ByteString, Timeout }
   import akka.cluster.sharding.ShardRegion.{ Passivate => ClassicPassivate }
 
   def behavior(stopMessage: Any): Behavior[scaladsl.ClusterSharding.ShardCommand] = {
-    def sendClassicPassivate(entity: ActorRef[_], ctx: TypedActorContext[_]): Unit = {
+    def sendClassicPassivate(entity: ActorRef[?], ctx: TypedActorContext[?]): Unit = {
       val pathToShard = entity.toClassic.path.elements.take(4).mkString("/")
       ctx.asScala.system.toClassic.actorSelection(pathToShard).tell(ClassicPassivate(stopMessage), entity.toClassic)
     }

@@ -123,7 +123,7 @@ class PersistentShardingMigrationSpec extends AkkaSpec(PersistentShardingMigrati
 
       withSystem(configForNewMode, typeName, "NewMode") { (system, region, rememberedEntitiesProbe) =>
         assertRegionRegistrationComplete(region)
-        val probe = TestProbe()(system)
+        val probe = TestProbe()(using system)
         region.tell(Message(1), probe.ref)
         probe.expectMsg("ack")
         Set(
@@ -135,7 +135,7 @@ class PersistentShardingMigrationSpec extends AkkaSpec(PersistentShardingMigrati
       }
 
       withSystem(config, typeName, "OldModeAfterMigration") { (system, region, _) =>
-        val probe = TestProbe()(system)
+        val probe = TestProbe()(using system)
         region.tell(Message(1), probe.ref)
         import scala.concurrent.duration._
         probe.expectNoMessage(5.seconds) // sharding should have failed to start
@@ -144,7 +144,7 @@ class PersistentShardingMigrationSpec extends AkkaSpec(PersistentShardingMigrati
     "not allow going back to persistence mode based on a snapshot" in {
       val typeName = "Snapshots"
       withSystem(configForNewMode, typeName, "NewMode") { (system, region, _) =>
-        val probe = TestProbe()(system)
+        val probe = TestProbe()(using system)
         for (i <- 1 to 5) {
           region.tell(Message(i), probe.ref)
           probe.expectMsg("ack")
@@ -152,7 +152,7 @@ class PersistentShardingMigrationSpec extends AkkaSpec(PersistentShardingMigrati
       }
 
       withSystem(config, typeName, "OldModeShouldNotWork") { (system, region, _) =>
-        val probe = TestProbe()(system)
+        val probe = TestProbe()(using system)
         region.tell(Message(1), probe.ref)
         probe.expectNoMessage(1.seconds)
       }
@@ -165,7 +165,7 @@ class PersistentShardingMigrationSpec extends AkkaSpec(PersistentShardingMigrati
       cluster.join(cluster.selfAddress)
       awaitAssert(cluster.selfMember.status shouldEqual MemberStatus.Up)
       try {
-        val rememberedEntitiesProbe = TestProbe()(system)
+        val rememberedEntitiesProbe = TestProbe()(using system)
         val region = ClusterSharding(system).start(
           typeName,
           Props(new PA()),

@@ -101,7 +101,7 @@ private[akka] final case class EventSourcedBehaviorImpl[Command, Event, State](
     emptyState: State,
     commandHandler: EventSourcedBehavior.CommandHandler[Command, Event, State],
     eventHandler: EventSourcedBehavior.EventHandler[State, Event],
-    loggerClass: Class[_],
+    loggerClass: Class[?],
     journalPluginId: Option[String] = None,
     snapshotPluginId: Option[String] = None,
     tagger: (State, Event) => Set[String] = (_: State, _: Event) => Set.empty[String],
@@ -268,7 +268,7 @@ private[akka] final case class EventSourcedBehaviorImpl[Command, Event, State](
 
   // FIXME remove instrumentation hook method in 2.10.0
   @InternalStableApi
-  private[akka] def initialize(context: ActorContext[_]): Unit = ()
+  private[akka] def initialize(context: ActorContext[?]): Unit = ()
 
   override def receiveSignal(
       handler: PartialFunction[(State, Signal), Unit]): EventSourcedBehavior[Command, Event, State] =
@@ -307,7 +307,7 @@ private[akka] final case class EventSourcedBehaviorImpl[Command, Event, State](
   override def withTaggerForState(tagger: (State, Event) => Set[String]): EventSourcedBehavior[Command, Event, State] =
     copy(tagger = tagger)
 
-  override def eventAdapter(adapter: EventAdapter[Event, _]): EventSourcedBehavior[Command, Event, State] =
+  override def eventAdapter(adapter: EventAdapter[Event, ?]): EventSourcedBehavior[Command, Event, State] =
     copy(eventAdapter = adapter.asInstanceOf[EventAdapter[Event, Any]])
 
   override def snapshotAdapter(adapter: SnapshotAdapter[State]): EventSourcedBehavior[Command, Event, State] =

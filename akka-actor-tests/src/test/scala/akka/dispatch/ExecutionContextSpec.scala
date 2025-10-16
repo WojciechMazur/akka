@@ -26,10 +26,10 @@ class ExecutionContextSpec extends AkkaSpec with DefaultTimeout {
     "be instantiable" in {
       val es = Executors.newCachedThreadPool()
       try {
-        val executor: Executor with ExecutionContext = ExecutionContext.fromExecutor(es)
+        val executor: Executor & ExecutionContext = ExecutionContext.fromExecutor(es)
         executor should not be (null)
 
-        val executorService: ExecutorService with ExecutionContext = ExecutionContext.fromExecutorService(es)
+        val executorService: ExecutorService & ExecutionContext = ExecutionContext.fromExecutorService(es)
         executorService should not be (null)
 
         val jExecutor: ExecutionContextExecutor = ExecutionContext.fromExecutor(es)
@@ -200,7 +200,7 @@ class ExecutionContextSpec extends AkkaSpec with DefaultTimeout {
 
   "A SerializedSuspendableExecutionContext" must {
     "be suspendable and resumable" in {
-      val sec = SerializedSuspendableExecutionContext(1)(ExecutionContext.global)
+      val sec = SerializedSuspendableExecutionContext(1)(using ExecutionContext.global)
       val counter = new AtomicInteger(0)
       def perform(f: Int => Int) = sec.execute(new Runnable { def run = counter.set(f(counter.get)) })
       perform(_ + 1)
@@ -227,7 +227,7 @@ class ExecutionContextSpec extends AkkaSpec with DefaultTimeout {
         override def reportFailure(t: Throwable): Unit = { ExecutionContext.global.reportFailure(t) }
       }
       val throughput = 25
-      val sec = SerializedSuspendableExecutionContext(throughput)(underlying)
+      val sec = SerializedSuspendableExecutionContext(throughput)(using underlying)
       sec.suspend()
       def perform(f: Int => Int) = sec.execute(new Runnable { def run = counter.set(f(counter.get)) })
 
@@ -243,7 +243,7 @@ class ExecutionContextSpec extends AkkaSpec with DefaultTimeout {
     }
 
     "execute tasks in serial" in {
-      val sec = SerializedSuspendableExecutionContext(1)(ExecutionContext.global)
+      val sec = SerializedSuspendableExecutionContext(1)(using ExecutionContext.global)
       val total = 10000
       val counter = new AtomicInteger(0)
       def perform(f: Int => Int) = sec.execute(new Runnable { def run = counter.set(f(counter.get)) })
@@ -263,7 +263,7 @@ class ExecutionContextSpec extends AkkaSpec with DefaultTimeout {
         override def reportFailure(t: Throwable): Unit = { ExecutionContext.global.reportFailure(t) }
       }
       val throughput = 25
-      val sec = SerializedSuspendableExecutionContext(throughput)(underlying)
+      val sec = SerializedSuspendableExecutionContext(throughput)(using underlying)
       sec.suspend()
       def perform(f: Int => Int) = sec.execute(new Runnable { def run = counter.set(f(counter.get)) })
       perform(_ + 1)

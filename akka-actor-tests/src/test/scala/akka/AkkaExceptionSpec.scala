@@ -27,7 +27,7 @@ class AkkaExceptionSpec extends AnyWordSpec with Matchers {
     }
   }
 
-  def verify(clazz: java.lang.Class[_]): Unit = {
-    clazz.getConstructor(Array(classOf[String]): _*)
+  def verify(clazz: java.lang.Class[?]): Unit = {
+    clazz.getConstructor(Array(classOf[String])*)
   }
 }

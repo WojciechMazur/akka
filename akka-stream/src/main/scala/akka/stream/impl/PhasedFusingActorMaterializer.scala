@@ -185,10 +185,10 @@ private final case class SavedIslandData(
   // beginning of the island
   private var currentIslandSkippedSlots = 0
 
-  private var segments: java.util.ArrayList[SegmentInfo] = _
-  private var activePhases: java.util.ArrayList[PhaseIsland[Any]] = _
-  private var forwardWires: java.util.ArrayList[ForwardWire] = _
-  private var islandStateStack: java.util.ArrayList[SavedIslandData] = _
+  private var segments: java.util.ArrayList[SegmentInfo] = scala.compiletime.uninitialized
+  private var activePhases: java.util.ArrayList[PhaseIsland[Any]] = scala.compiletime.uninitialized
+  private var forwardWires: java.util.ArrayList[ForwardWire] = scala.compiletime.uninitialized
+  private var islandStateStack: java.util.ArrayList[SavedIslandData] = scala.compiletime.uninitialized
 
   private var currentPhase: PhaseIsland[Any] = defaultPhase.apply(settings, attributes, materializer, nextIslandName())
 
@@ -413,7 +413,7 @@ private final case class SavedIslandData(
 
   override def withNamePrefix(name: String): PhasedFusingActorMaterializer = this.copy(flowNames = flowNames.copy(name))
 
-  private[this] def createFlowName(): String = flowNames.next()
+  private def createFlowName(): String = flowNames.next()
 
   // note that this will never be overridden on a per-graph-stage basis regardless of more specific attributes
   override lazy val executionContext: ExecutionContextExecutor =
@@ -423,22 +423,22 @@ private final case class SavedIslandData(
       initialDelay: FiniteDuration,
       delay: FiniteDuration,
       task: Runnable): Cancellable =
-    system.scheduler.scheduleWithFixedDelay(initialDelay, delay)(task)(executionContext)
+    system.scheduler.scheduleWithFixedDelay(initialDelay, delay)(task)(using executionContext)
 
   override def scheduleAtFixedRate(
       initialDelay: FiniteDuration,
       interval: FiniteDuration,
       task: Runnable): Cancellable =
-    system.scheduler.scheduleAtFixedRate(initialDelay, interval)(task)(executionContext)
+    system.scheduler.scheduleAtFixedRate(initialDelay, interval)(task)(using executionContext)
 
   override def schedulePeriodically(
       initialDelay: FiniteDuration,
       interval: FiniteDuration,
       task: Runnable): Cancellable =
-    system.scheduler.scheduleAtFixedRate(initialDelay, interval)(task)(executionContext)
+    system.scheduler.scheduleAtFixedRate(initialDelay, interval)(task)(using executionContext)
 
   override def scheduleOnce(delay: FiniteDuration, task: Runnable): Cancellable =
-    system.scheduler.scheduleOnce(delay, task)(executionContext)
+    system.scheduler.scheduleOnce(delay, task)(using executionContext)
 
   override def materialize[Mat](_runnableGraph: Graph[ClosedShape, Mat]): Mat =
     materialize(_runnableGraph, defaultAttributes)
@@ -460,7 +460,7 @@ private final case class SavedIslandData(
 
     // combine default attributes with top-level runnable/closed graph shape attributes so that per-stream
     // attributes overriding defaults are used also for the top level interpreter etc.
-    val defaultAndGraphAttributes = defaultAttributes and graph.traversalBuilder.attributes
+    val defaultAndGraphAttributes = defaultAttributes `and` graph.traversalBuilder.attributes
     if (defaultAndGraphAttributes.mandatoryAttribute[ActorAttributes.FuzzingMode].enabled && !fuzzingWarningDisabled) {
       _logger.warning(
         "Fuzzing mode is enabled on this system. If you see this warning on your production system then " +
@@ -533,7 +533,7 @@ private final case class SavedIslandData(
             matValueStack.addLast(result)
             if (Debug) println(s"COMP: $matValueStack")
           case PushAttributes(attr) =>
-            attributesStack.addLast(attributesStack.getLast and attr)
+            attributesStack.addLast(attributesStack.getLast `and` attr)
             if (Debug) println(s"ATTR PUSH: $attr")
           case PopAttributes =>
             attributesStack.removeLast()
@@ -692,7 +692,7 @@ private final case class SavedIslandData(
     subflowFuser: OptionVal[GraphInterpreterShell => ActorRef])
     extends PhaseIsland[GraphStageLogic] {
 
-  private[this] val logics = new util.ArrayList[GraphStageLogic](16)
+  private val logics = new util.ArrayList[GraphStageLogic](16)
 
   private var connections = new Array[Connection](16)
   private var maxConnections = 0
@@ -895,7 +895,7 @@ private final case class SavedIslandData(
 @InternalApi private[akka] final class SinkModulePhase(materializer: PhasedFusingActorMaterializer, islandName: String)
     extends PhaseIsland[AnyRef] {
   override def name: String = "SinkModule phase"
-  private var subscriberOrVirtualPublisher: AnyRef = _
+  private var subscriberOrVirtualPublisher: AnyRef = scala.compiletime.uninitialized
 
   override def materializeAtomic(mod: AtomicModule[Shape, Any], attributes: Attributes): (AnyRef, Any) = {
     val subAndMat =
@@ -936,7 +936,7 @@ private final case class SavedIslandData(
  */
 @InternalApi private[akka] final class ProcessorModulePhase() extends PhaseIsland[Processor[Any, Any]] {
   override def name: String = "ProcessorModulePhase"
-  private[this] var processor: Processor[Any, Any] = _
+  private var processor: Processor[Any, Any] = scala.compiletime.uninitialized
 
   override def materializeAtomic(mod: AtomicModule[Shape, Any], attributes: Attributes): (Processor[Any, Any], Any) = {
     val procAndMat = mod.asInstanceOf[ProcessorModule[Any, Any, Any]].createProcessor()
@@ -966,8 +966,8 @@ private final case class SavedIslandData(
     extends PhaseIsland[NotUsed] {
   def name: String = "TlsModulePhase"
 
-  var tlsActor: ActorRef = _
-  var publishers: Vector[ActorPublisher[Any]] = _
+  var tlsActor: ActorRef = scala.compiletime.uninitialized
+  var publishers: Vector[ActorPublisher[Any]] = scala.compiletime.uninitialized
 
   def materializeAtomic(mod: AtomicModule[Shape, Any], attributes: Attributes): (NotUsed, Any) = {
     val tls = mod.asInstanceOf[TlsModule]

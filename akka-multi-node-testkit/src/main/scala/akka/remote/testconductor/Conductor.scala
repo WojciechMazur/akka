@@ -52,7 +52,7 @@ trait Conductor { this: TestConductorExt =>
 
   import Controller._
 
-  private var _controller: ActorRef = _
+  private var _controller: ActorRef = scala.compiletime.uninitialized
   private def controller: ActorRef = _controller match {
     case null => throw new IllegalStateException("TestConductorServer was not started")
     case x    => x
@@ -95,7 +95,7 @@ trait Conductor { this: TestConductorExt =>
    */
   def sockAddr: Future[InetSocketAddress] = {
     import Settings.QueryTimeout
-    (controller ? GetSockAddr).mapTo(classTag[InetSocketAddress])
+    (controller ? GetSockAddr).mapTo(using classTag[InetSocketAddress])
   }
 
   /**
@@ -124,7 +124,7 @@ trait Conductor { this: TestConductorExt =>
   def throttle(node: RoleName, target: RoleName, direction: Direction, rateMBit: Double): Future[Done] = {
     import Settings.QueryTimeout
     requireTestConductorTranport()
-    (controller ? Throttle(node, target, direction, rateMBit.toFloat)).mapTo(classTag[Done])
+    (controller ? Throttle(node, target, direction, rateMBit.toFloat)).mapTo(using classTag[Done])
   }
 
   /**
@@ -178,7 +178,7 @@ trait Conductor { this: TestConductorExt =>
    */
   def disconnect(node: RoleName, target: RoleName): Future[Done] = {
     import Settings.QueryTimeout
-    (controller ? Disconnect(node, target, abort = false)).mapTo(classTag[Done])
+    (controller ? Disconnect(node, target, abort = false)).mapTo(using classTag[Done])
   }
 
   /**
@@ -191,7 +191,7 @@ trait Conductor { this: TestConductorExt =>
    */
   def abort(node: RoleName, target: RoleName): Future[Done] = {
     import Settings.QueryTimeout
-    (controller ? Disconnect(node, target, abort = true)).mapTo(classTag[Done])
+    (controller ? Disconnect(node, target, abort = true)).mapTo(using classTag[Done])
   }
 
   /**
@@ -207,7 +207,7 @@ trait Conductor { this: TestConductorExt =>
     import system.dispatcher
     // the recover is needed to handle ClientDisconnectedException exception,
     // which is normal during shutdown
-    (controller ? Terminate(node, Right(exitValue))).mapTo(classTag[Done]).recover {
+    (controller ? Terminate(node, Right(exitValue))).mapTo(using classTag[Done]).recover {
       case _: ClientDisconnectedException => Done
     }
   }
@@ -232,7 +232,7 @@ trait Conductor { this: TestConductorExt =>
     import system.dispatcher
     // the recover is needed to handle ClientDisconnectedException exception,
     // which is normal during shutdown
-    (controller ? Terminate(node, Left(abort))).mapTo(classTag[Done]).recover {
+    (controller ? Terminate(node, Left(abort))).mapTo(using classTag[Done]).recover {
       case _: ClientDisconnectedException => Done
     }
   }
@@ -242,7 +242,7 @@ trait Conductor { this: TestConductorExt =>
    */
   def getNodes: Future[Iterable[RoleName]] = {
     import Settings.QueryTimeout
-    (controller ? GetNodes).mapTo(classTag[Iterable[RoleName]])
+    (controller ? GetNodes).mapTo(using classTag[Iterable[RoleName]])
   }
 
   /**
@@ -255,7 +255,7 @@ trait Conductor { this: TestConductorExt =>
    */
   def removeNode(node: RoleName): Future[Done] = {
     import Settings.QueryTimeout
-    (controller ? Remove(node)).mapTo(classTag[Done])
+    (controller ? Remove(node)).mapTo(using classTag[Done])
   }
 
 }
@@ -278,7 +278,7 @@ private[akka] class ConductorHandler(_createTimeout: Timeout, controller: ActorR
     val channel = ctx.channel()
     log.debug("connection from {}", getAddrString(channel))
     val fsm: ActorRef =
-      Await.result((controller ? Controller.CreateServerFSM(channel)).mapTo(classTag[ActorRef]), Duration.Inf)
+      Await.result((controller ? Controller.CreateServerFSM(channel)).mapTo(using classTag[ActorRef]), Duration.Inf)
     clients.put(channel, fsm)
   }
 
@@ -536,7 +536,7 @@ private[akka] object BarrierCoordinator {
 
   final case class Data(clients: Set[Controller.NodeInfo], barrier: String, arrived: List[ActorRef], deadline: Deadline)
 
-  trait Printer { this: Product with Throwable with NoStackTrace =>
+  trait Printer { this: Product & Throwable & NoStackTrace =>
     override def toString = productPrefix + productIterator.mkString("(", ", ", ")")
   }
 

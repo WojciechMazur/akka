@@ -180,7 +180,7 @@ object StatusReply {
      * Also note that Akka does not contain pre-build serializers for arbitrary exceptions.
      */
     def apply[T](exception: Throwable): StatusReply[T] = new StatusReply(ScalaFailure(exception))
-    def unapply(status: StatusReply[_]): Option[Throwable] =
+    def unapply(status: StatusReply[?]): Option[Throwable] =
       if (status != null && status.isError) Some(status.getError)
       else None
   }
@@ -199,5 +199,5 @@ object StatusReply {
             ScalaFailure(new IllegalArgumentException(s"Unexpected status reply success value: ${unexpected}"))
         }
       case fail @ ScalaFailure(_) => fail.asInstanceOf[Try[T]]
-    }(ExecutionContext.parasitic)
+    }(using ExecutionContext.parasitic)
 }

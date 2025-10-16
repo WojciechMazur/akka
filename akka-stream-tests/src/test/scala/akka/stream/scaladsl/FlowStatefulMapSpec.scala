@@ -193,7 +193,7 @@ class FlowStatefulMapSpec extends StreamSpec {
           promise.complete(Success(Done))
           None
         })
-        .runWith(Sink.never)(mat)
+        .runWith(Sink.never)(using mat)
       mat.shutdown()
       matVal.failed.futureValue shouldBe an[AbruptStageTerminationException]
       Await.result(promise.future, 3.seconds) shouldBe Done

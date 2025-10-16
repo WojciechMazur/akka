@@ -25,7 +25,7 @@ import akka.util.Helpers.ConfigOps
 class TellOnlyBenchmark {
   import TellOnlyBenchmark._
 
-  implicit var system: ActorSystem = _
+  implicit var system: ActorSystem = scala.compiletime.uninitialized
 
   @Setup(Level.Trial)
   def setup(): Unit = {
@@ -60,8 +60,8 @@ class TellOnlyBenchmark {
     Await.ready(system.whenTerminated, 15.seconds)
   }
 
-  var actor: ActorRef = _
-  var probe: TestProbe = _
+  var actor: ActorRef = scala.compiletime.uninitialized
+  var probe: TestProbe = scala.compiletime.uninitialized
 
   @Setup(Level.Iteration)
   def setupIteration(): Unit = {

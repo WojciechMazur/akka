@@ -71,7 +71,7 @@ object TlsSpec {
     override def createLogic(attr: Attributes) = new TimerGraphStageLogic(shape) {
       override def preStart(): Unit = scheduleOnce((), duration)
 
-      var last: ByteString = _
+      var last: ByteString = scala.compiletime.uninitialized
       setHandler(in, new InHandler {
         override def onPush(): Unit = {
           last = grab(in)

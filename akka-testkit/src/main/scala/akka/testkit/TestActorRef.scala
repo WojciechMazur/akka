@@ -119,7 +119,7 @@ class TestActorRef[T <: Actor](_system: ActorSystem, _props: Props, _supervisor:
     underlying.actor.asInstanceOf[T] match {
       case null =>
         val t = TestKitExtension(_system).DefaultTimeout
-        Await.result(this.?(InternalGetActor)(t), t.duration).asInstanceOf[T]
+        Await.result(this.?(InternalGetActor)(using t), t.duration).asInstanceOf[T]
       case ref => ref
     }
   }
@@ -231,24 +231,24 @@ object TestActorRef {
    * with the given supervisor and name.
    */
   def create[T <: Actor](system: ActorSystem, props: Props, supervisor: ActorRef, name: String): TestActorRef[T] =
-    apply(props, supervisor, name)(system)
+    apply(props, supervisor, name)(using system)
 
   /**
    * Java API: create a TestActorRef in the given system for the given props,
    * with the given supervisor and a random name.
    */
   def create[T <: Actor](system: ActorSystem, props: Props, supervisor: ActorRef): TestActorRef[T] =
-    apply(props, supervisor)(system)
+    apply(props, supervisor)(using system)
 
   /**
    * Java API: create a TestActorRef in the given system for the given props,
    * with the given name.
    */
-  def create[T <: Actor](system: ActorSystem, props: Props, name: String): TestActorRef[T] = apply(props, name)(system)
+  def create[T <: Actor](system: ActorSystem, props: Props, name: String): TestActorRef[T] = apply(props, name)(using system)
 
   /**
    * Java API: create a TestActorRef in the given system for the given props,
    * with a random name.
    */
-  def create[T <: Actor](system: ActorSystem, props: Props): TestActorRef[T] = apply(props)(system)
+  def create[T <: Actor](system: ActorSystem, props: Props): TestActorRef[T] = apply(props)(using system)
 }

@@ -445,7 +445,7 @@ import akka.util.OptionVal
         reaperTask.cancel()
       else
         firehose.detectSlowConsumers(Instant.now)
-    }(system.dispatcher)
+    }(using system.dispatcher)
 
     firehose
   }
@@ -503,7 +503,7 @@ import akka.util.OptionVal
         system.scheduler.scheduleOnce(settings.firehoseLingerTimeout) {
           if (firehose.shutdownFirehoseIfNoConsumers())
             firehoses.remove(firehoseKey)
-        }(system.dispatcher)
+        }(using system.dispatcher)
       }
     }
 
@@ -536,7 +536,7 @@ import akka.util.OptionVal
         firehose.consumerStarted(consumerId, consumerKillSwitch)
         termination.onComplete { _ =>
           consumerTerminated()
-        }(system.dispatcher)
+        }(using system.dispatcher)
         NotUsed
       }
   }
@@ -618,7 +618,7 @@ import akka.util.OptionVal
       private var deduplicationCache = mutable.LinkedHashSet.empty[DeduplicationCacheEntry]
       private val deduplicationCacheEvictThreshold = (settings.deduplicationCapacity * 1.1).toInt
 
-      override protected def logSource: Class[_] = classOf[CatchupOrFirehose]
+      override protected def logSource: Class[?] = classOf[CatchupOrFirehose]
 
       setHandler(out, new OutHandler {
         override def onPull(): Unit = {

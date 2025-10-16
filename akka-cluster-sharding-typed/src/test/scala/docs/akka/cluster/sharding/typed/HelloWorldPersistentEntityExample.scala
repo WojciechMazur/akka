@@ -21,7 +21,7 @@ object HelloWorldPersistentEntityExample {
   import akka.cluster.sharding.typed.scaladsl.Entity
   import akka.util.Timeout
 
-  class HelloWorldService(system: ActorSystem[_]) {
+  class HelloWorldService(system: ActorSystem[?]) {
     import system.executionContext
 
     private val sharding = ClusterSharding(system)

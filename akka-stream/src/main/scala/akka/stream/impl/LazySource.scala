@@ -29,7 +29,7 @@ import akka.stream.stage._
   val out = Outlet[T]("LazySource.out")
   override val shape = SourceShape(out)
 
-  override protected def initialAttributes = DefaultAttributes.lazySource and SourceLocation.forLambda(sourceFactory)
+  override protected def initialAttributes = DefaultAttributes.lazySource `and` SourceLocation.forLambda(sourceFactory)
 
   override def createLogicAndMaterializedValue(inheritedAttributes: Attributes): (GraphStageLogic, Future[M]) = {
     val matPromise = Promise[M]()

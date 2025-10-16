@@ -56,15 +56,15 @@ private[persistence] class LocalSnapshotStore(config: Config) extends SnapshotSt
         case Success(s) => s
         case Failure(e) => throw e // all attempts failed, fail the future
       }
-    }(streamDispatcher).recoverWith {
+    }(using streamDispatcher).recoverWith {
       // retry if we listed an older snapshot that was deleted before loading
       case _: NoSuchFileException => loadAsync(persistenceId, criteria)
-    }(streamDispatcher)
+    }(using streamDispatcher)
   }
 
   override def saveAsync(metadata: SnapshotMetadata, snapshot: Any): Future[Unit] = {
     saving += metadata
-    val completion = Future(save(metadata, snapshot))(streamDispatcher)
+    val completion = Future(save(metadata, snapshot))(using streamDispatcher)
     completion
   }
 
@@ -75,7 +75,7 @@ private[persistence] class LocalSnapshotStore(config: Config) extends SnapshotSt
       // usually snapshot-stores would keep one snapshot per sequenceNr however here in the file-based one we timestamp
       // snapshots and allow multiple to be kept around (for the same seqNr) if desired
       snapshotFiles(metadata).map(_.delete())
-    }(streamDispatcher).map(_ => ())(streamDispatcher)
+    }(using streamDispatcher).map(_ => ())(using streamDispatcher)
   }
 
   override def deleteAsync(persistenceId: String, criteria: SnapshotSelectionCriteria): Future[Unit] = {
@@ -83,8 +83,8 @@ private[persistence] class LocalSnapshotStore(config: Config) extends SnapshotSt
     Future
       .sequence {
         metadatas.map(deleteAsync)
-      }(scala.collection.immutable.IndexedSeq, streamDispatcher)
-      .map(_ => ())(streamDispatcher)
+      }(using scala.collection.immutable.IndexedSeq, streamDispatcher)
+      .map(_ => ())(using streamDispatcher)
   }
 
   override def receivePluginInternal: Receive = {

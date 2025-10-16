@@ -13,8 +13,8 @@ private[akka] abstract class TokenBucket(capacity: Long, nanosBetweenTokens: Lon
     capacity == Long.MaxValue || nanosBetweenTokens > 0,
     "Time between tokens must be larger than zero nanoseconds.")
 
-  private[this] var availableTokens: Long = _
-  private[this] var lastUpdate: Long = _
+  private var availableTokens: Long = scala.compiletime.uninitialized
+  private var lastUpdate: Long = scala.compiletime.uninitialized
 
   /**
    * This method must be called before the token bucket can be used.

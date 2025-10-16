@@ -225,7 +225,7 @@ class ActorSelectionSpec extends AkkaSpec with DefaultTimeout {
       for {
         looker <- Seq(c1, c2)
         target <- all
-      } check(looker, target, Seq("..") ++ target.path.elements.drop(1): _*)
+      } check(looker, target, Seq("..") ++ target.path.elements.drop(1)*)
       check(c21, user, "..", "..")
       check(c21, root, "..", "..", "..")
       check(c21, root, "..", "..", "..", "..")

@@ -72,7 +72,7 @@ private[akka] final case class MapAsyncPartitioned[In, Out, Partition](
   private val in = Inlet[In]("MapAsyncPartitioned.in")
   private val out = Outlet[Out]("MapAsyncPartitioned.out")
 
-  override def initialAttributes = DefaultAttributes.mapAsync and SourceLocation.forLambda(f)
+  override def initialAttributes = DefaultAttributes.mapAsync `and` SourceLocation.forLambda(f)
   override val shape = FlowShape(in, out)
 
   override def createLogic(inheritedAttributes: Attributes): GraphStageLogic =
@@ -190,7 +190,7 @@ private[akka] final case class MapAsyncPartitioned[In, Out, Partition](
         holder.clearIncoming()
 
         future.value match {
-          case None              => future.onComplete(holder)(ExecutionContext.parasitic)
+          case None              => future.onComplete(holder)(using ExecutionContext.parasitic)
           case Some(Failure(ex)) => throw ex
           case Some(v)           =>
             // future already completed, so don't schedule on dispatcher

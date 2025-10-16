@@ -114,7 +114,7 @@ final class SubSource[Out, Mat](
    *     +----------------------------+
    * }}}
    */
-  def to(sink: Graph[SinkShape[Out], _]): RunnableGraph[Mat] =
+  def to(sink: Graph[SinkShape[Out], ?]): RunnableGraph[Mat] =
     RunnableGraph.fromGraph(delegate.to(sink))
 
   /**
@@ -448,7 +448,7 @@ final class SubSource[Out, Mat](
    * '''Cancels when''' downstream cancels
    */
   def collectType[T](clazz: Class[T]): javadsl.SubSource[T, Mat] =
-    new SubSource(delegate.collectType[T](ClassTag[T](clazz)))
+    new SubSource(delegate.collectType[T](using ClassTag[T](clazz)))
 
   /**
    * Chunk up this stream into groups of the given size, with the last group
@@ -786,7 +786,7 @@ final class SubSource[Out, Mat](
       maxWeight: Long,
       costFn: function.Function[Out, java.lang.Long],
       duration: java.time.Duration): javadsl.SubSource[java.util.List[Out @uncheckedVariance], Mat] =
-    new SubSource(delegate.groupedWeightedWithin(maxWeight, duration.toScala)(costFn.apply _).map(_.asJava))
+    new SubSource(delegate.groupedWeightedWithin(maxWeight, duration.toScala)(costFn.apply).map(_.asJava))
 
   /**
    * Chunk up this stream into groups of elements received within a time window,
@@ -1033,7 +1033,7 @@ final class SubSource[Out, Mat](
    *
    * '''Cancels when''' downstream cancels
    */
-  def onErrorComplete(clazz: Class[_ <: Throwable]): SubSource[Out, Mat] = onErrorComplete(ex => clazz.isInstance(ex))
+  def onErrorComplete(clazz: Class[? <: Throwable]): SubSource[Out, Mat] = onErrorComplete(ex => clazz.isInstance(ex))
 
   /**
    * onErrorComplete allows to complete the stream when an upstream error occurs.
@@ -1049,7 +1049,7 @@ final class SubSource[Out, Mat](
    *
    * '''Cancels when''' downstream cancels
    */
-  def onErrorComplete(predicate: java.util.function.Predicate[_ >: Throwable]): SubSource[Out, Mat] =
+  def onErrorComplete(predicate: java.util.function.Predicate[? >: Throwable]): SubSource[Out, Mat] =
     new SubSource(delegate.onErrorComplete {
       case ex: Throwable if predicate.test(ex) => true
     })
@@ -1470,7 +1470,7 @@ final class SubSource[Out, Mat](
    * '''Cancels when''' downstream cancels
    *
    */
-  def flatMapConcat[T, M](f: function.Function[Out, _ <: Graph[SourceShape[T], M]]): SubSource[T, Mat] =
+  def flatMapConcat[T, M](f: function.Function[Out, ? <: Graph[SourceShape[T], M]]): SubSource[T, Mat] =
     new SubSource(delegate.flatMapConcat(x => f(x)))
 
   /**
@@ -1486,7 +1486,7 @@ final class SubSource[Out, Mat](
    *
    * '''Cancels when''' downstream cancels
    */
-  def flatMapMerge[T, M](breadth: Int, f: function.Function[Out, _ <: Graph[SourceShape[T], M]]): SubSource[T, Mat] =
+  def flatMapMerge[T, M](breadth: Int, f: function.Function[Out, ? <: Graph[SourceShape[T], M]]): SubSource[T, Mat] =
     new SubSource(delegate.flatMapMerge(breadth, o => f(o)))
 
   /**
@@ -1564,8 +1564,8 @@ final class SubSource[Out, Mat](
    */
   @varargs
   @SafeVarargs
-  def concatAllLazy(those: Graph[SourceShape[Out], _]*): SubSource[Out, Mat] =
-    new SubSource(delegate.concatAllLazy(those: _*))
+  def concatAllLazy(those: Graph[SourceShape[Out], ?]*): SubSource[Out, Mat] =
+    new SubSource(delegate.concatAllLazy(those*))
 
   /**
    * Prepend the given [[Source]] to this [[Flow]], meaning that before elements
@@ -1653,7 +1653,7 @@ final class SubSource[Out, Mat](
    *
    * '''Cancels when''' downstream or Sink cancels
    */
-  def alsoTo(that: Graph[SinkShape[Out], _]): SubSource[Out, Mat] =
+  def alsoTo(that: Graph[SinkShape[Out], ?]): SubSource[Out, Mat] =
     new SubSource(delegate.alsoTo(that))
 
   /**
@@ -1672,8 +1672,8 @@ final class SubSource[Out, Mat](
    */
   @varargs
   @SafeVarargs
-  def alsoToAll(those: Graph[SinkShape[Out], _]*): SubSource[Out, Mat] =
-    new SubSource(delegate.alsoToAll(those: _*))
+  def alsoToAll(those: Graph[SinkShape[Out], ?]*): SubSource[Out, Mat] =
+    new SubSource(delegate.alsoToAll(those*))
 
   /**
    * Attaches the given [[Sink]] to this [[Flow]], meaning that elements will be sent to the [[Sink]]
@@ -1687,7 +1687,7 @@ final class SubSource[Out, Mat](
    *
    * '''Cancels when''' any of the downstreams cancel
    */
-  def divertTo(that: Graph[SinkShape[Out], _], when: function.Predicate[Out]): SubSource[Out, Mat] =
+  def divertTo(that: Graph[SinkShape[Out], ?], when: function.Predicate[Out]): SubSource[Out, Mat] =
     new SubSource(delegate.divertTo(that, when.test))
 
   /**
@@ -1706,7 +1706,7 @@ final class SubSource[Out, Mat](
    *
    * '''Cancels when''' downstream cancels
    */
-  def wireTap(that: Graph[SinkShape[Out], _]): SubSource[Out, Mat] =
+  def wireTap(that: Graph[SinkShape[Out], ?]): SubSource[Out, Mat] =
     new SubSource(delegate.wireTap(that))
 
   /**
@@ -1721,7 +1721,7 @@ final class SubSource[Out, Mat](
    *
    * '''Cancels when''' downstream cancels
    */
-  def merge(that: Graph[SourceShape[Out], _]): SubSource[Out, Mat] =
+  def merge(that: Graph[SourceShape[Out], ?]): SubSource[Out, Mat] =
     new SubSource(delegate.merge(that))
 
   /**
@@ -1737,7 +1737,7 @@ final class SubSource[Out, Mat](
    * '''Cancels when''' downstream cancels
    */
   def mergeAll(
-      those: java.util.List[_ <: Graph[SourceShape[Out], _ <: Any]],
+      those: java.util.List[? <: Graph[SourceShape[Out], ? <: Any]],
       eagerComplete: Boolean): SubSource[Out, Mat] = {
     val seq = if (those != null) those.asScala.collect {
       case source: Source[Out @unchecked, _] => source.asScala
@@ -1771,7 +1771,7 @@ final class SubSource[Out, Mat](
    *
    * '''Cancels when''' downstream cancels
    */
-  def interleave(that: Graph[SourceShape[Out], _], segmentSize: Int): SubSource[Out, Mat] =
+  def interleave(that: Graph[SourceShape[Out], ?], segmentSize: Int): SubSource[Out, Mat] =
     new SubSource(delegate.interleave(that, segmentSize))
 
   /**
@@ -1795,7 +1795,7 @@ final class SubSource[Out, Mat](
    * '''Cancels when''' downstream cancels
    */
   def interleaveAll(
-      those: java.util.List[_ <: Graph[SourceShape[Out], _ <: Any]],
+      those: java.util.List[? <: Graph[SourceShape[Out], ? <: Any]],
       segmentSize: Int,
       eagerClose: Boolean): SubSource[Out, Mat] = {
     val seq = if (those != null) those.asScala.collect {
@@ -1868,7 +1868,7 @@ final class SubSource[Out, Mat](
    * '''Cancels when''' downstream cancels
    */
   def mergeSorted[M](that: Graph[SourceShape[Out], M], comp: Comparator[Out]): javadsl.SubSource[Out, Mat] =
-    new SubSource(delegate.mergeSorted(that)(Ordering.comparatorToOrdering(comp)))
+    new SubSource(delegate.mergeSorted(that)(using Ordering.comparatorToOrdering(using comp)))
 
   /**
    * Combine the elements of current [[Flow]] and the given [[Source]] into a stream of tuples.
@@ -1881,7 +1881,7 @@ final class SubSource[Out, Mat](
    *
    * '''Cancels when''' downstream cancels
    */
-  def zip[T](source: Graph[SourceShape[T], _]): SubSource[akka.japi.Pair[Out @uncheckedVariance, T], Mat] =
+  def zip[T](source: Graph[SourceShape[T], ?]): SubSource[akka.japi.Pair[Out @uncheckedVariance, T], Mat] =
     new SubSource(delegate.zip(source).map { case (o, t) => akka.japi.Pair.create(o, t) })
 
   /**
@@ -1896,7 +1896,7 @@ final class SubSource[Out, Mat](
    * '''Cancels when''' downstream cancels
    */
   def zipAll[U, A >: Out](
-      that: Graph[SourceShape[U], _],
+      that: Graph[SourceShape[U], ?],
       thisElem: A,
       thatElem: U): SubSource[akka.japi.Pair[A, U], Mat] =
     new SubSource(delegate.zipAll(that, thisElem, thatElem).map { case (a, u) => Pair.create(a, u) })
@@ -1913,7 +1913,7 @@ final class SubSource[Out, Mat](
    *
    * '''Cancels when''' downstream cancels
    */
-  def zipLatest[T](source: Graph[SourceShape[T], _]): SubSource[akka.japi.Pair[Out @uncheckedVariance, T], Mat] =
+  def zipLatest[T](source: Graph[SourceShape[T], ?]): SubSource[akka.japi.Pair[Out @uncheckedVariance, T], Mat] =
     new SubSource(delegate.zipLatest(source).map { case (o, t) => akka.japi.Pair.create(o, t) })
 
   /**
@@ -1929,7 +1929,7 @@ final class SubSource[Out, Mat](
    * '''Cancels when''' downstream cancels
    */
   def zipWith[Out2, Out3](
-      that: Graph[SourceShape[Out2], _],
+      that: Graph[SourceShape[Out2], ?],
       combine: function.Function2[Out, Out2, Out3]): SubSource[Out3, Mat] =
     new SubSource(delegate.zipWith[Out2, Out3](that)(combinerToScala(combine)))
 
@@ -1947,7 +1947,7 @@ final class SubSource[Out, Mat](
    * '''Cancels when''' downstream cancels
    */
   def zipLatestWith[Out2, Out3](
-      that: Graph[SourceShape[Out2], _],
+      that: Graph[SourceShape[Out2], ?],
       combine: function.Function2[Out, Out2, Out3]): SubSource[Out3, Mat] =
     new SubSource(delegate.zipLatestWith[Out2, Out3](that)(combinerToScala(combine)))
 
@@ -2046,7 +2046,7 @@ final class SubSource[Out, Mat](
    * '''Cancels when''' downstream cancels
    */
   def keepAlive(maxIdle: java.time.Duration, injectedElem: function.Creator[Out]): SubSource[Out, Mat] =
-    new SubSource(delegate.keepAlive(maxIdle.toScala, injectedElem.create _))
+    new SubSource(delegate.keepAlive(maxIdle.toScala, (() => injectedElem.create())))
 
   /**
    * Sends elements downstream with speed limited to `elements/per`. In other words, this operator sets the maximum rate
@@ -2160,7 +2160,7 @@ final class SubSource[Out, Mat](
       cost: Int,
       per: java.time.Duration,
       costCalculation: function.Function[Out, Integer]): javadsl.SubSource[Out, Mat] =
-    new SubSource(delegate.throttle(cost, per.toScala, costCalculation.apply _))
+    new SubSource(delegate.throttle(cost, per.toScala, costCalculation.apply))
 
   /**
    * Sends elements downstream with speed limited to `cost/per`. Cost is
@@ -2207,7 +2207,7 @@ final class SubSource[Out, Mat](
       maximumBurst: Int,
       costCalculation: function.Function[Out, Integer],
       mode: ThrottleMode): javadsl.SubSource[Out, Mat] =
-    new SubSource(delegate.throttle(cost, per.toScala, maximumBurst, costCalculation.apply _, mode))
+    new SubSource(delegate.throttle(cost, per.toScala, maximumBurst, costCalculation.apply, mode))
 
   /**
    * @see [[akka.stream.javadsl.Source.throttle]]
@@ -2304,7 +2304,7 @@ final class SubSource[Out, Mat](
    * '''Cancels when''' downstream cancels
    */
   def log(name: String, extract: function.Function[Out, Any], log: LoggingAdapter): SubSource[Out, Mat] =
-    new SubSource(delegate.log(name, e => extract.apply(e))(log))
+    new SubSource(delegate.log(name, e => extract.apply(e))(using log))
 
   /**
    * Logs elements flowing through the stream as well as completion and erroring.
@@ -2392,7 +2392,7 @@ final class SubSource[Out, Mat](
       marker: function.Function[Out, LogMarker],
       extract: function.Function[Out, Any],
       log: MarkerLoggingAdapter): SubSource[Out, Mat] =
-    new SubSource(delegate.logWithMarker(name, e => marker.apply(e), e => extract.apply(e))(log))
+    new SubSource(delegate.logWithMarker(name, e => marker.apply(e), e => extract.apply(e))(using log))
 
   /**
    * Logs elements flowing through the stream as well as completion and erroring.

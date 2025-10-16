@@ -67,7 +67,7 @@ class ConsistentHashingShardAllocationCompileOnlySpec {
 
   // #device
 
-  val system: ActorSystem[_] = ???
+  val system: ActorSystem[?] = ???
 
   // #init
   ClusterSharding(system).init(

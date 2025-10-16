@@ -116,7 +116,7 @@ private[io] class TcpOutgoingConnection(
             if (remainingFinishConnectRetries > 0) {
               context.system.scheduler.scheduleOnce(1.millisecond) {
                 channelRegistry.register(channel, SelectionKey.OP_CONNECT)
-              }(context.dispatcher)
+              }(using context.dispatcher)
               context.become(connecting(registration, remainingFinishConnectRetries - 1))
             } else {
               log.debug(

@@ -51,7 +51,7 @@ class HeavyHittersBenchmark {
   @Param(Array("8192"))
   var n: Int = 0
 
-  private var topN: TopHeavyHitters[String] = _
+  private var topN: TopHeavyHitters[String] = scala.compiletime.uninitialized
 
   val rand = new Random(1001021)
 

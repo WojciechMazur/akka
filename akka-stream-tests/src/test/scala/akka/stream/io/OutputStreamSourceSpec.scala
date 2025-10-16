@@ -181,7 +181,7 @@ class OutputStreamSourceSpec extends StreamSpec(UnboundedMailboxConfig) {
     "not leave blocked threads when materializer shutdown" in {
       val materializer2 = Materializer(system)
       val (_, probe) =
-        StreamConverters.asOutputStream(timeout).toMat(TestSink[ByteString]())(Keep.both).run()(materializer2)
+        StreamConverters.asOutputStream(timeout).toMat(TestSink[ByteString]())(Keep.both).run()(using materializer2)
 
       val sub = probe.expectSubscription()
 

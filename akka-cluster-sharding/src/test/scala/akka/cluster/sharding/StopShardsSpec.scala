@@ -77,8 +77,8 @@ class StopShardsSpec extends AkkaSpec(StopShardsSpec.config) with WithLogCapturi
   private val sysA = system
   private val sysB = ActorSystem(system.name, system.settings.config)
 
-  private val pA = TestProbe()(sysA)
-  private val pB = TestProbe()(sysB)
+  private val pA = TestProbe()(using sysA)
+  private val pB = TestProbe()(using sysB)
 
   private val regionA = startShardregion(sysA)
   private val regionB = startShardregion(sysB)

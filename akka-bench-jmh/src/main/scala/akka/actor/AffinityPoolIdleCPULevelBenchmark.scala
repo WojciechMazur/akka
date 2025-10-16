@@ -23,7 +23,7 @@ class AffinityPoolIdleCPULevelBenchmark {
   final val numMessagesPerActorPair = 2000000
   final val totalNumberOfMessages = numMessagesPerActorPair * (numActors / 2)
 
-  implicit var system: ActorSystem = _
+  implicit var system: ActorSystem = scala.compiletime.uninitialized
 
   @Param(Array("1", "3", "5", "7", "10"))
   var idleCPULevel = ""

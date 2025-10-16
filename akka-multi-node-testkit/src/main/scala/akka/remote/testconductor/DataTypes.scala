@@ -17,8 +17,8 @@ import scala.language.implicitConversions
 
 final case class RoleName(name: String)
 
-private[akka] final case class ToClient(msg: ClientOp with NetworkOp)
-private[akka] final case class ToServer(msg: ServerOp with NetworkOp)
+private[akka] final case class ToClient(msg: ClientOp & NetworkOp)
+private[akka] final case class ToServer(msg: ServerOp & NetworkOp)
 
 private[akka] sealed trait ClientOp // messages sent to from Conductor to Player
 private[akka] sealed trait ServerOp // messages sent to from Player to Conductor

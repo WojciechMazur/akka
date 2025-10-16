@@ -38,7 +38,7 @@ object BindCanonicalAddressBehaviors {
 }
 
 trait BindCanonicalAddressBehaviors {
-  this: AnyWordSpec with Matchers =>
+  this: AnyWordSpec & Matchers =>
   import BindCanonicalAddressBehaviors._
 
   def arteryConnectionTest(transport: String, isUDP: Boolean): Unit = {
@@ -71,7 +71,7 @@ trait BindCanonicalAddressBehaviors {
       val internals =
         if (getInternal().collect { case Address(_, _, _, Some(port)) => port }.toSeq.contains(address.getPort)) {
           val sys2 = ActorSystem("sys", config.withFallback(commonConfig))
-          val secondInternals = getInternal()(sys2)
+          val secondInternals = getInternal()(using sys2)
           Await.result(sys2.terminate(), Duration.Inf)
           secondInternals
         } else {

@@ -24,7 +24,7 @@ abstract class PersistenceSpec(config: Config)
     with BeforeAndAfterEach
     with Cleanup
     with PersistenceMatchers { this: AkkaSpec =>
-  private var _name: String = _
+  private var _name: String = scala.compiletime.uninitialized
 
   lazy val extension = Persistence(system)
   val counter = new AtomicInteger(0)

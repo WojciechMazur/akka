@@ -60,7 +60,7 @@ import akka.util.OptionVal
 
   // context adapter construction must be lazy because so that it is not created before the system is ready
   // when the adapter is used for the user guardian (which avoids touching context until it is safe)
-  private var _ctx: ActorContextAdapter[T] = _
+  private var _ctx: ActorContextAdapter[T] = scala.compiletime.uninitialized
   def ctx: ActorContextAdapter[T] = {
     if (_ctx eq null) _ctx = new ActorContextAdapter[T](this)
     _ctx
@@ -172,7 +172,7 @@ import akka.util.OptionVal
   }
 
   private def adaptAndHandle(msg: Any): Unit = {
-    @tailrec def handle(adapters: List[(Class[_], Any => T)]): Unit = {
+    @tailrec def handle(adapters: List[(Class[?], Any => T)]): Unit = {
       adapters match {
         case Nil =>
           // no adapter function registered for message class
@@ -231,7 +231,7 @@ import akka.util.OptionVal
         case _ =>
           val isTypedActor = sender() match {
             case afwc: ActorRefWithCell =>
-              afwc.underlying.props.producer.actorClass == classOf[ActorAdapter[_]]
+              afwc.underlying.props.producer.actorClass == classOf[ActorAdapter[?]]
             case _ =>
               false
           }

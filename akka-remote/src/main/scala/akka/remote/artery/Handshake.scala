@@ -83,7 +83,7 @@ private[remote] class OutboundHandshake(
       private val uniqueRemoteAddressListener: UniqueAddress => Unit =
         peer => uniqueRemoteAddressAsyncCallback.invoke(peer)
 
-      override protected def logSource: Class[_] = classOf[OutboundHandshake]
+      override protected def logSource: Class[?] = classOf[OutboundHandshake]
 
       override def preStart(): Unit = {
         scheduleOnce(HandshakeTimeout, timeout)
@@ -299,7 +299,7 @@ private[remote] class InboundHandshake(inboundContext: InboundContext, inControl
             thenInside(result.isSuccess)
           case None =>
             first.onComplete(result => runInStage.invoke(() => thenInside(result.isSuccess)))(
-              ExecutionContext.parasitic)
+              using ExecutionContext.parasitic)
         }
 
       }

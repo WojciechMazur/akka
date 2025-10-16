@@ -221,7 +221,7 @@ object Simulator {
 
     // simulate default least shard allocation
     private def allocateShard(shardId: ShardId): RegionId = {
-      val regionId = allocationMap.toSeq.sortBy(_._1).minBy(_._2)(Ordering.by(_.size))._1
+      val regionId = allocationMap.toSeq.sortBy(_._1).minBy(_._2)(using Ordering.by(_.size))._1
       allocationMap = allocationMap.updated(regionId, allocationMap(regionId) + shardId)
       regionId
     }

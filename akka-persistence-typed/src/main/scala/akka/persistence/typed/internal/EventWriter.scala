@@ -37,16 +37,16 @@ import akka.util.Timeout
  */
 @InternalStableApi
 private[akka] object EventWriterExtension extends ExtensionId[EventWriterExtension] {
-  def createExtension(system: ActorSystem[_]): EventWriterExtension = new EventWriterExtension(system)
+  def createExtension(system: ActorSystem[?]): EventWriterExtension = new EventWriterExtension(system)
 
-  def get(system: ActorSystem[_]): EventWriterExtension = apply(system)
+  def get(system: ActorSystem[?]): EventWriterExtension = apply(system)
 }
 
 /**
  * INTERNAL API
  */
 @InternalStableApi
-private[akka] class EventWriterExtension(system: ActorSystem[_]) extends Extension {
+private[akka] class EventWriterExtension(system: ActorSystem[?]) extends Extension {
 
   private val settings = EventWriter.EventWriterSettings(system)
   private val writersPerJournalId = new ConcurrentHashMap[String, ActorRef[EventWriter.Command]]()
@@ -71,7 +71,7 @@ private[akka] object EventWriter {
   type Pid = String
 
   object EventWriterSettings {
-    def apply(system: ActorSystem[_]): EventWriterSettings = {
+    def apply(system: ActorSystem[?]): EventWriterSettings = {
       val config = system.settings.config.getConfig("akka.persistence.typed.event-writer")
       EventWriterSettings(
         maxBatchSize = config.getInt("max-batch-size"),

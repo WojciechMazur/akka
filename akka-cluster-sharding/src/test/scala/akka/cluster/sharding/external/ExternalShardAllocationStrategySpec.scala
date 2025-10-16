@@ -56,7 +56,7 @@ class ExternalShardAllocationStrategySpec extends AkkaSpec("""
 
   def createStrategy(): (ExternalShardAllocationStrategy, TestProbe) = {
     val probe = TestProbe()
-    val strategy = new ExternalShardAllocationStrategy(system, "type")(Timeout(250.millis)) {
+    val strategy = new ExternalShardAllocationStrategy(system, "type")(using Timeout(250.millis)) {
       override private[akka] def createShardStateActor() = probe.ref
     }
     strategy.start()

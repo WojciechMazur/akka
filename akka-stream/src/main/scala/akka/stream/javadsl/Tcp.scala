@@ -90,7 +90,7 @@ object Tcp extends ExtensionId[Tcp] with ExtensionIdProvider {
      * Note that the classic or typed `ActorSystem` can be used as the `systemProvider` parameter.
      */
     def handleWith[Mat](handler: Flow[ByteString, ByteString, Mat], systemProvider: ClassicActorSystemProvider): Mat =
-      delegate.handleWith(handler.asScala)(SystemMaterializer(systemProvider.classicSystem).materializer)
+      delegate.handleWith(handler.asScala)(using SystemMaterializer(systemProvider.classicSystem).materializer)
 
     /**
      * Handles the connection using the given flow, which is materialized exactly once and the respective
@@ -101,7 +101,7 @@ object Tcp extends ExtensionId[Tcp] with ExtensionIdProvider {
      * Prefer the method taking an `ActorSystem` unless you have special requirements
      */
     def handleWith[Mat](handler: Flow[ByteString, ByteString, Mat], materializer: Materializer): Mat =
-      delegate.handleWith(handler.asScala)(materializer)
+      delegate.handleWith(handler.asScala)(using materializer)
 
     /**
      * A flow representing the client on the other side of the connection.
@@ -172,7 +172,7 @@ class Tcp(system: ExtendedActorSystem) extends akka.actor.Extension {
       delegate
         .bind(interface, port, backlog, immutableSeq(options), halfClose, optionalDurationToScala(idleTimeout))
         .map(new IncomingConnection(_))
-        .mapMaterializedValue(_.map(new ServerBinding(_))(ExecutionContext.parasitic).asJava))
+        .mapMaterializedValue(_.map(new ServerBinding(_))(using ExecutionContext.parasitic).asJava))
 
   /**
    * Creates a [[Tcp.ServerBinding]] instance which represents a prospective TCP server binding on the given `endpoint`.
@@ -218,7 +218,7 @@ class Tcp(system: ExtendedActorSystem) extends akka.actor.Extension {
       delegate
         .bind(interface, port)
         .map(new IncomingConnection(_))
-        .mapMaterializedValue(_.map(new ServerBinding(_))(ExecutionContext.parasitic).asJava))
+        .mapMaterializedValue(_.map(new ServerBinding(_))(using ExecutionContext.parasitic).asJava))
 
   /**
    * Creates an [[Tcp.OutgoingConnection]] instance representing a prospective TCP client connection to the given endpoint.
@@ -256,7 +256,7 @@ class Tcp(system: ExtendedActorSystem) extends akka.actor.Extension {
           halfClose,
           optionalDurationToScala(connectTimeout),
           optionalDurationToScala(idleTimeout))
-        .mapMaterializedValue(_.map(new OutgoingConnection(_))(ExecutionContext.parasitic).asJava))
+        .mapMaterializedValue(_.map(new OutgoingConnection(_))(using ExecutionContext.parasitic).asJava))
 
   /**
    * Creates an [[Tcp.OutgoingConnection]] instance representing a prospective TCP client connection to the given endpoint.
@@ -306,7 +306,7 @@ class Tcp(system: ExtendedActorSystem) extends akka.actor.Extension {
     Flow.fromGraph(
       delegate
         .outgoingConnection(new InetSocketAddress(host, port))
-        .mapMaterializedValue(_.map(new OutgoingConnection(_))(ExecutionContext.parasitic).asJava))
+        .mapMaterializedValue(_.map(new OutgoingConnection(_))(using ExecutionContext.parasitic).asJava))
 
   /**
    * Creates an [[Tcp.OutgoingConnection]] with TLS.
@@ -324,7 +324,7 @@ class Tcp(system: ExtendedActorSystem) extends akka.actor.Extension {
     Flow.fromGraph(
       delegate
         .outgoingConnectionWithTls(remoteAddress, createSSLEngine = () => createSSLEngine.get())
-        .mapMaterializedValue(_.map(new OutgoingConnection(_))(ExecutionContext.parasitic).asJava))
+        .mapMaterializedValue(_.map(new OutgoingConnection(_))(using ExecutionContext.parasitic).asJava))
 
   /**
    * Creates an [[Tcp.OutgoingConnection]] with TLS.
@@ -360,7 +360,7 @@ class Tcp(system: ExtendedActorSystem) extends akka.actor.Extension {
               case Some(t) => Failure(t)
             },
           closing)
-        .mapMaterializedValue(_.map(new OutgoingConnection(_))(ExecutionContext.parasitic).asJava))
+        .mapMaterializedValue(_.map(new OutgoingConnection(_))(using ExecutionContext.parasitic).asJava))
   }
 
   /**
@@ -377,7 +377,7 @@ class Tcp(system: ExtendedActorSystem) extends akka.actor.Extension {
       delegate
         .bindWithTls(interface, port, createSSLEngine = () => createSSLEngine.get())
         .map(new IncomingConnection(_))
-        .mapMaterializedValue(_.map(new ServerBinding(_))(ExecutionContext.parasitic).asJava))
+        .mapMaterializedValue(_.map(new ServerBinding(_))(using ExecutionContext.parasitic).asJava))
   }
 
   /**
@@ -411,7 +411,7 @@ class Tcp(system: ExtendedActorSystem) extends akka.actor.Extension {
             },
           closing)
         .map(new IncomingConnection(_))
-        .mapMaterializedValue(_.map(new ServerBinding(_))(ExecutionContext.parasitic).asJava))
+        .mapMaterializedValue(_.map(new ServerBinding(_))(using ExecutionContext.parasitic).asJava))
   }
 
   private def optionalDurationToScala(duration: Optional[java.time.Duration]) = {

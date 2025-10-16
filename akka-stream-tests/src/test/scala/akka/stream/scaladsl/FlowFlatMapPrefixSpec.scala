@@ -457,7 +457,7 @@ class FlowFlatMapPrefixSpec extends StreamSpec("akka.loglevel = debug") {
           .toMat(Sink.ignore)(Keep.both)
           .withAttributes(attributes)
 
-        val (prefixF, doneF) = flow.run()(mat)
+        val (prefixF, doneF) = flow.run()(using mat)
 
         publisher.expectSubscription()
         prefixF.value should be(empty)
@@ -489,7 +489,7 @@ class FlowFlatMapPrefixSpec extends StreamSpec("akka.loglevel = debug") {
           }(Keep.right)
           .to(Sink.ignore)
           .withAttributes(attributes)
-          .run()(mat)
+          .run()(using mat)
         val countF = countFF.futureValue
         //at this point we know the flow was materialized, now we can stop the materializer
         mat.shutdown()

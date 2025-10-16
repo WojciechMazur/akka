@@ -149,7 +149,7 @@ class EventsBySliceFirehoseSpec
       TestSource[EventEnvelope[Any]]().watchTermination()(Keep.both).mapMaterializedValue {
         case (probe, termination) =>
           firehoseRunning.set(true)
-          termination.onComplete(_ => firehoseRunning.set(false))(ExecutionContext.parasitic)
+          termination.onComplete(_ => firehoseRunning.set(false))(using ExecutionContext.parasitic)
           firehosePublisherPromise.success(probe)
           NotUsed
       }

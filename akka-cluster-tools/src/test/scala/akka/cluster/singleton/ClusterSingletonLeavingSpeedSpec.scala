@@ -65,7 +65,7 @@ class ClusterSingletonLeavingSpeedSpec
     val roleConfig = ConfigFactory.parseString(s"""akka.cluster.roles=[role-${n % 3}]""")
     ActorSystem(system.name, roleConfig.withFallback(system.settings.config))
   }
-  private val probes = systems.map(TestProbe()(_))
+  private val probes = systems.map(TestProbe()(using _))
 
   override def expectedTestDuration: FiniteDuration = 10.minutes
 

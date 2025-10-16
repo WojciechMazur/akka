@@ -230,7 +230,7 @@ class SinkSpec extends StreamSpec with DefaultTimeout with ScalaFutures {
       @nowarn("msg=deprecated")
       val mat = ActorMaterializer()
 
-      val matVal = Source.maybe[Int].runWith(Sink.ignore)(mat)
+      val matVal = Source.maybe[Int].runWith(Sink.ignore)(using mat)
 
       mat.shutdown()
 
@@ -261,7 +261,7 @@ class SinkSpec extends StreamSpec with DefaultTimeout with ScalaFutures {
     "fail its materialized value on abrupt materializer termination" in {
       @nowarn("msg=deprecated")
       val mat = ActorMaterializer()
-      val matVal = Source.single(1).runWith(Sink.never)(mat)
+      val matVal = Source.single(1).runWith(Sink.never)(using mat)
       mat.shutdown()
       matVal.failed.futureValue shouldBe a[AbruptStageTerminationException]
     }
@@ -272,7 +272,7 @@ class SinkSpec extends StreamSpec with DefaultTimeout with ScalaFutures {
       //#reduce-operator-example
       val source = Source(1 to 10)
       val result = source.runWith(Sink.reduce[Int]((a, b) => a + b))
-      result.map(println)(system.dispatcher)
+      result.map(println)(using system.dispatcher)
       // will print
       // 55
       //#reduce-operator-example

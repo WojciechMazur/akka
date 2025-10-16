@@ -154,7 +154,7 @@ class ActorSystemSpec
 
     "be able to run Futures" in {
       withSystem("futures", Behaviors.empty[String]) { sys =>
-        val f = Future(42)(sys.executionContext)
+        val f = Future(42)(using sys.executionContext)
         f.futureValue should ===(42)
       }
     }
@@ -180,7 +180,7 @@ class ActorSystemSpec
         Behaviors.receive[WhatsYourMailbox] {
           case (context, WhatsYourMailbox(replyTo)) =>
             replyTo ! context
-              .asInstanceOf[ActorContextImpl[_]]
+              .asInstanceOf[ActorContextImpl[?]]
               .classicActorContext
               .asInstanceOf[Dispatch]
               .mailbox

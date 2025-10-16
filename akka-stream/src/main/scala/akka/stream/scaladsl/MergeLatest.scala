@@ -41,7 +41,7 @@ final class MergeLatest[T, M](val inputPorts: Int, val eagerClose: Boolean)(buil
 
   val in: immutable.IndexedSeq[Inlet[T]] = Vector.tabulate(inputPorts)(i => Inlet[T]("MergeLatest.in" + i))
   val out: Outlet[M] = Outlet[M]("MergeLatest.out")
-  override val shape: UniformFanInShape[T, M] = UniformFanInShape(out, in: _*)
+  override val shape: UniformFanInShape[T, M] = UniformFanInShape(out, in*)
 
   override def createLogic(inheritedAttributes: Attributes): GraphStageLogic =
     new GraphStageLogic(shape) with OutHandler {

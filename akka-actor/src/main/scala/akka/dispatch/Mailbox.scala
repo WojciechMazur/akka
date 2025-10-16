@@ -78,7 +78,7 @@ private[akka] abstract class Mailbox(val messageQueue: MessageQueue)
    * stay as it is.
    */
   @volatile
-  var actor: ActorCell = _
+  var actor: ActorCell = scala.compiletime.uninitialized
   def setActor(cell: ActorCell): Unit = actor = cell
 
   def dispatcher: MessageDispatcher = actor.dispatcher
@@ -106,10 +106,10 @@ private[akka] abstract class Mailbox(val messageQueue: MessageQueue)
   def numberOfMessages: Int = messageQueue.numberOfMessages
 
   @volatile
-  protected var _statusDoNotCallMeDirectly: Status = _ //0 by default
+  protected var _statusDoNotCallMeDirectly: Status = scala.compiletime.uninitialized //0 by default
 
   @volatile
-  protected var _systemQueueDoNotCallMeDirectly: SystemMessage = _ //null by default
+  protected var _systemQueueDoNotCallMeDirectly: SystemMessage = scala.compiletime.uninitialized //null by default
 
   @inline
   final def currentStatus: Mailbox.Status = AbstractMailbox.volatileGetMailboxStatus(this)

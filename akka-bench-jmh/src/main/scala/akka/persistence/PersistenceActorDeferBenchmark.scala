@@ -39,11 +39,11 @@ class PersistentActorDeferBenchmark {
       "akka.persistence.journal.leveldb-shared.store.dir",
       "akka.persistence.snapshot-store.local.dir").map(s => new File(system.settings.config.getString(s)))
 
-  var system: ActorSystem = _
+  var system: ActorSystem = scala.compiletime.uninitialized
 
-  var probe: TestProbe = _
-  var persistAsync_defer: ActorRef = _
-  var persistAsync_defer_replyASAP: ActorRef = _
+  var probe: TestProbe = scala.compiletime.uninitialized
+  var persistAsync_defer: ActorRef = scala.compiletime.uninitialized
+  var persistAsync_defer_replyASAP: ActorRef = scala.compiletime.uninitialized
 
   val data10k = (1 to 10000).toArray
 
@@ -51,7 +51,7 @@ class PersistentActorDeferBenchmark {
   def setup(): Unit = {
     system = ActorSystem("test", config)
 
-    probe = TestProbe()(system)
+    probe = TestProbe()(using system)
 
     storageLocations.foreach(FileUtils.deleteDirectory)
     persistAsync_defer = system.actorOf(Props(classOf[`persistAsync, defer`], data10k.last), "a-1")

@@ -17,7 +17,7 @@ import akka.testkit._
 object TailChoppingSpec {
   def newActor(id: Int, sleepTime: Duration)(implicit system: ActorSystem) =
     system.actorOf(Props(new Actor {
-      var times: Int = _
+      var times: Int = scala.compiletime.uninitialized
 
       def receive = {
         case "stop"  => context.stop(self)

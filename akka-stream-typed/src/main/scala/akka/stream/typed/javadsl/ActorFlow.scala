@@ -62,7 +62,7 @@ object ActorFlow {
       timeout: java.time.Duration,
       makeMessage: BiFunction[I, ActorRef[A], Q]): Flow[I, A, NotUsed] =
     akka.stream.typed.scaladsl.ActorFlow
-      .ask[I, Q, A](parallelism = 2)(ref)((i, ref) => makeMessage(i, ref))(timeout.toScala)
+      .ask[I, Q, A](parallelism = 2)(ref)((i, ref) => makeMessage(i, ref))(using timeout.toScala)
       .asJava
 
   /**
@@ -75,7 +75,7 @@ object ActorFlow {
       timeout: java.time.Duration,
       makeMessage: BiFunction[I, ActorRef[StatusReply[A]], Q]): Flow[I, A, NotUsed] =
     akka.stream.typed.scaladsl.ActorFlow
-      .askWithStatus[I, Q, A](parallelism = 2)(ref)((i, ref) => makeMessage(i, ref))(timeout.toScala)
+      .askWithStatus[I, Q, A](parallelism = 2)(ref)((i, ref) => makeMessage(i, ref))(using timeout.toScala)
       .asJava
 
   /**
@@ -117,7 +117,7 @@ object ActorFlow {
       timeout: java.time.Duration,
       makeMessage: (I, ActorRef[A]) => Q): Flow[I, A, NotUsed] =
     akka.stream.typed.scaladsl.ActorFlow
-      .ask[I, Q, A](parallelism)(ref)((i, ref) => makeMessage(i, ref))(timeout.toMillis.millis)
+      .ask[I, Q, A](parallelism)(ref)((i, ref) => makeMessage(i, ref))(using timeout.toMillis.millis)
       .asJava
 
   /**
@@ -131,7 +131,7 @@ object ActorFlow {
       timeout: java.time.Duration,
       makeMessage: BiFunction[I, ActorRef[StatusReply[A]], Q]): Flow[I, A, NotUsed] =
     akka.stream.typed.scaladsl.ActorFlow
-      .askWithStatus[I, Q, A](parallelism)(ref)((i, ref) => makeMessage(i, ref))(timeout.toMillis.millis)
+      .askWithStatus[I, Q, A](parallelism)(ref)((i, ref) => makeMessage(i, ref))(using timeout.toMillis.millis)
       .asJava
 
   /**
@@ -146,7 +146,7 @@ object ActorFlow {
       .map(_.toScala)
       .via(
         akka.stream.typed.scaladsl.ActorFlow
-          .askWithContext[I, Q, A, Ctx](parallelism = 2)(ref)((i, ref) => makeMessage(i, ref))(timeout.toScala)
+          .askWithContext[I, Q, A, Ctx](parallelism = 2)(ref)((i, ref) => makeMessage(i, ref))(using timeout.toScala)
           .map { case (a, ctx) => Pair(a, ctx) })
       .asJava
 
@@ -164,7 +164,7 @@ object ActorFlow {
       .map(_.toScala)
       .via(
         akka.stream.typed.scaladsl.ActorFlow
-          .askWithStatusAndContext[I, Q, A, Ctx](parallelism = 2)(ref)((i, ref) => makeMessage(i, ref))(timeout.toScala)
+          .askWithStatusAndContext[I, Q, A, Ctx](parallelism = 2)(ref)((i, ref) => makeMessage(i, ref))(using timeout.toScala)
           .map { case (a, ctx) => Pair(a, ctx) })
       .asJava
 
@@ -181,7 +181,7 @@ object ActorFlow {
       .map(_.toScala)
       .via(
         akka.stream.typed.scaladsl.ActorFlow
-          .askWithContext[I, Q, A, Ctx](parallelism)(ref)((i, ref) => makeMessage(i, ref))(timeout.toScala)
+          .askWithContext[I, Q, A, Ctx](parallelism)(ref)((i, ref) => makeMessage(i, ref))(using timeout.toScala)
           .map { case (a, ctx) => Pair(a, ctx) })
       .asJava
   }

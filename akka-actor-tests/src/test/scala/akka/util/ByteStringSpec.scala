@@ -152,7 +152,7 @@ class ByteStringSpec extends AnyWordSpec with Matchers with Checkers {
   implicit val arbitraryByteStringBuilder: Arbitrary[ByteStringBuilder] = Arbitrary(ByteString.newBuilder)
 
   def likeVector(bs: ByteString)(body: IndexedSeq[Byte] => Any): Boolean = {
-    val vec = Vector(bs: _*)
+    val vec = Vector(bs*)
     val a = body(bs)
     val b = body(vec)
     val result = a == b
@@ -163,15 +163,15 @@ class ByteStringSpec extends AnyWordSpec with Matchers with Checkers {
   }
 
   def likeVectors(bsA: ByteString, bsB: ByteString)(body: (IndexedSeq[Byte], IndexedSeq[Byte]) => Any): Boolean = {
-    val vecA = Vector(bsA: _*)
-    val vecB = Vector(bsB: _*)
+    val vecA = Vector(bsA*)
+    val vecB = Vector(bsB*)
     body(bsA, bsB) == body(vecA, vecB)
   }
 
   @nowarn
   def likeVecIt(bs: ByteString)(body: BufferedIterator[Byte] => Any, strict: Boolean = true): Boolean = {
     val bsIterator = bs.iterator
-    val vecIterator = Vector(bs: _*).iterator.buffered
+    val vecIterator = Vector(bs*).iterator.buffered
     (body(bsIterator) == body(vecIterator)) &&
     (!strict || (bsIterator.toSeq == vecIterator.toSeq))
   }
@@ -181,12 +181,12 @@ class ByteStringSpec extends AnyWordSpec with Matchers with Checkers {
       body: (BufferedIterator[Byte], BufferedIterator[Byte]) => Any,
       strict: Boolean = true): Boolean = {
     val (bsAIt, bsBIt) = (a.iterator, b.iterator)
-    val (vecAIt, vecBIt) = (Vector(a: _*).iterator.buffered, Vector(b: _*).iterator.buffered)
+    val (vecAIt, vecBIt) = (Vector(a*).iterator.buffered, Vector(b*).iterator.buffered)
     (body(bsAIt, bsBIt) == body(vecAIt, vecBIt)) &&
     (!strict || (bsAIt.toSeq -> bsBIt.toSeq) == (vecAIt.toSeq -> vecBIt.toSeq))
   }
 
-  def likeVecBld(body: Builder[Byte, _] => Unit): Boolean = {
+  def likeVecBld(body: Builder[Byte, ?] => Unit): Boolean = {
     val bsBuilder = ByteString.newBuilder
     val vecBuilder = Vector.newBuilder[Byte]
 
@@ -204,9 +204,9 @@ class ByteStringSpec extends AnyWordSpec with Matchers with Checkers {
     bytes.asByteBuffer.order(byteOrder).asShortBuffer.get(reference, 0, n)
     val input = bytes.iterator
     val decoded = new Array[Short](n)
-    for (i <- 0 until a) decoded(i) = input.getShort(byteOrder)
-    input.getShorts(decoded, a, b - a)(byteOrder)
-    for (i <- b until n) decoded(i) = input.getShort(byteOrder)
+    for (i <- 0 until a) decoded(i) = input.getShort(using byteOrder)
+    input.getShorts(decoded, a, b - a)(using byteOrder)
+    for (i <- b until n) decoded(i) = input.getShort(using byteOrder)
     (decoded.toSeq == reference.toSeq) && (input.toSeq == bytes.drop(n * elemSize))
   }
 
@@ -218,9 +218,9 @@ class ByteStringSpec extends AnyWordSpec with Matchers with Checkers {
     bytes.asByteBuffer.order(byteOrder).asIntBuffer.get(reference, 0, n)
     val input = bytes.iterator
     val decoded = new Array[Int](n)
-    for (i <- 0 until a) decoded(i) = input.getInt(byteOrder)
-    input.getInts(decoded, a, b - a)(byteOrder)
-    for (i <- b until n) decoded(i) = input.getInt(byteOrder)
+    for (i <- 0 until a) decoded(i) = input.getInt(using byteOrder)
+    input.getInts(decoded, a, b - a)(using byteOrder)
+    for (i <- b until n) decoded(i) = input.getInt(using byteOrder)
     (decoded.toSeq == reference.toSeq) && (input.toSeq == bytes.drop(n * elemSize))
   }
 
@@ -232,9 +232,9 @@ class ByteStringSpec extends AnyWordSpec with Matchers with Checkers {
     bytes.asByteBuffer.order(byteOrder).asLongBuffer.get(reference, 0, n)
     val input = bytes.iterator
     val decoded = new Array[Long](n)
-    for (i <- 0 until a) decoded(i) = input.getLong(byteOrder)
-    input.getLongs(decoded, a, b - a)(byteOrder)
-    for (i <- b until n) decoded(i) = input.getLong(byteOrder)
+    for (i <- 0 until a) decoded(i) = input.getLong(using byteOrder)
+    input.getLongs(decoded, a, b - a)(using byteOrder)
+    for (i <- b until n) decoded(i) = input.getLong(using byteOrder)
     (decoded.toSeq == reference.toSeq) && (input.toSeq == bytes.drop(n * elemSize))
   }
 
@@ -246,9 +246,9 @@ class ByteStringSpec extends AnyWordSpec with Matchers with Checkers {
     bytes.asByteBuffer.order(byteOrder).asFloatBuffer.get(reference, 0, n)
     val input = bytes.iterator
     val decoded = new Array[Float](n)
-    for (i <- 0 until a) decoded(i) = input.getFloat(byteOrder)
-    input.getFloats(decoded, a, b - a)(byteOrder)
-    for (i <- b until n) decoded(i) = input.getFloat(byteOrder)
+    for (i <- 0 until a) decoded(i) = input.getFloat(using byteOrder)
+    input.getFloats(decoded, a, b - a)(using byteOrder)
+    for (i <- b until n) decoded(i) = input.getFloat(using byteOrder)
     ((decoded.toSeq.map(floatToRawIntBits)) == (reference.toSeq.map(floatToRawIntBits))) &&
     (input.toSeq == bytes.drop(n * elemSize))
   }
@@ -261,9 +261,9 @@ class ByteStringSpec extends AnyWordSpec with Matchers with Checkers {
     bytes.asByteBuffer.order(byteOrder).asDoubleBuffer.get(reference, 0, n)
     val input = bytes.iterator
     val decoded = new Array[Double](n)
-    for (i <- 0 until a) decoded(i) = input.getDouble(byteOrder)
-    input.getDoubles(decoded, a, b - a)(byteOrder)
-    for (i <- b until n) decoded(i) = input.getDouble(byteOrder)
+    for (i <- 0 until a) decoded(i) = input.getDouble(using byteOrder)
+    input.getDoubles(decoded, a, b - a)(using byteOrder)
+    for (i <- b until n) decoded(i) = input.getDouble(using byteOrder)
     ((decoded.toSeq.map(doubleToRawLongBits)) == (reference.toSeq.map(doubleToRawLongBits))) &&
     (input.toSeq == bytes.drop(n * elemSize))
   }
@@ -274,9 +274,9 @@ class ByteStringSpec extends AnyWordSpec with Matchers with Checkers {
     val reference = new Array[Byte](data.length * elemSize)
     ByteBuffer.wrap(reference).order(byteOrder).asShortBuffer.put(data)
     val builder = ByteString.newBuilder
-    for (i <- 0 until from) builder.putShort(data(i))(byteOrder)
-    builder.putShorts(data, from, to - from)(byteOrder)
-    for (i <- to until data.length) builder.putShort(data(i))(byteOrder)
+    for (i <- 0 until from) builder.putShort(data(i))(using byteOrder)
+    builder.putShorts(data, from, to - from)(using byteOrder)
+    for (i <- to until data.length) builder.putShort(data(i))(using byteOrder)
     reference.toSeq == builder.result()
   }
 
@@ -286,9 +286,9 @@ class ByteStringSpec extends AnyWordSpec with Matchers with Checkers {
     val reference = new Array[Byte](data.length * elemSize)
     ByteBuffer.wrap(reference).order(byteOrder).asIntBuffer.put(data)
     val builder = ByteString.newBuilder
-    for (i <- 0 until from) builder.putInt(data(i))(byteOrder)
-    builder.putInts(data, from, to - from)(byteOrder)
-    for (i <- to until data.length) builder.putInt(data(i))(byteOrder)
+    for (i <- 0 until from) builder.putInt(data(i))(using byteOrder)
+    builder.putInts(data, from, to - from)(using byteOrder)
+    for (i <- to until data.length) builder.putInt(data(i))(using byteOrder)
     reference.toSeq == builder.result()
   }
 
@@ -298,9 +298,9 @@ class ByteStringSpec extends AnyWordSpec with Matchers with Checkers {
     val reference = new Array[Byte](data.length * elemSize)
     ByteBuffer.wrap(reference).order(byteOrder).asLongBuffer.put(data)
     val builder = ByteString.newBuilder
-    for (i <- 0 until from) builder.putLong(data(i))(byteOrder)
-    builder.putLongs(data, from, to - from)(byteOrder)
-    for (i <- to until data.length) builder.putLong(data(i))(byteOrder)
+    for (i <- 0 until from) builder.putLong(data(i))(using byteOrder)
+    builder.putLongs(data, from, to - from)(using byteOrder)
+    for (i <- to until data.length) builder.putLong(data(i))(using byteOrder)
     reference.toSeq == builder.result()
   }
 
@@ -311,7 +311,7 @@ class ByteStringSpec extends AnyWordSpec with Matchers with Checkers {
     val reference = new Array[Byte](data.length * elemSize)
     ByteBuffer.wrap(reference).order(byteOrder).asLongBuffer.put(data)
     val builder = ByteString.newBuilder
-    for (i <- 0 until data.length) builder.putLongPart(data(i), nBytes)(byteOrder)
+    for (i <- 0 until data.length) builder.putLongPart(data(i), nBytes)(using byteOrder)
 
     reference.zipWithIndex
       .collect({ // Since there is no partial put on LongBuffer, we need to collect only the interesting bytes
@@ -327,9 +327,9 @@ class ByteStringSpec extends AnyWordSpec with Matchers with Checkers {
     val reference = new Array[Byte](data.length * elemSize)
     ByteBuffer.wrap(reference).order(byteOrder).asFloatBuffer.put(data)
     val builder = ByteString.newBuilder
-    for (i <- 0 until from) builder.putFloat(data(i))(byteOrder)
-    builder.putFloats(data, from, to - from)(byteOrder)
-    for (i <- to until data.length) builder.putFloat(data(i))(byteOrder)
+    for (i <- 0 until from) builder.putFloat(data(i))(using byteOrder)
+    builder.putFloats(data, from, to - from)(using byteOrder)
+    for (i <- to until data.length) builder.putFloat(data(i))(using byteOrder)
     reference.toSeq == builder.result()
   }
 
@@ -339,9 +339,9 @@ class ByteStringSpec extends AnyWordSpec with Matchers with Checkers {
     val reference = new Array[Byte](data.length * elemSize)
     ByteBuffer.wrap(reference).order(byteOrder).asDoubleBuffer.put(data)
     val builder = ByteString.newBuilder
-    for (i <- 0 until from) builder.putDouble(data(i))(byteOrder)
-    builder.putDoubles(data, from, to - from)(byteOrder)
-    for (i <- to until data.length) builder.putDouble(data(i))(byteOrder)
+    for (i <- 0 until from) builder.putDouble(data(i))(using byteOrder)
+    builder.putDoubles(data, from, to - from)(using byteOrder)
+    for (i <- to until data.length) builder.putDouble(data(i))(using byteOrder)
     reference.toSeq == builder.result()
   }
 

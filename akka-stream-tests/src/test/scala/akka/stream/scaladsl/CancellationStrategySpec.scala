@@ -165,7 +165,7 @@ class CancellationStrategySpec extends StreamSpec("""akka.loglevel = DEBUG
     val out1Probe = TestSubscriber.probe[B]()
     val out2Probe = TestSubscriber.probe[B]()
 
-    def materializer: Materializer = Materializer.matFromSystem(system)
+    def materializer: Materializer = Materializer.matFromSystem(using system)
 
     RunnableGraph
       .fromGraph {
@@ -181,7 +181,7 @@ class CancellationStrategySpec extends StreamSpec("""akka.loglevel = DEBUG
         }
       }
       .addAttributes(Attributes(cancellationStrategy.toList.map(CancellationStrategy(_))))
-      .run()(materializer)
+      .run()(using materializer)
 
     // some basic testing that data flow
     out1Probe.request(1)

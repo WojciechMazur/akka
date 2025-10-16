@@ -26,7 +26,7 @@ class FlowFilterSpec extends StreamSpec("""
       def script =
         Script(TestConfig.RandomTestRange.map { _ =>
           val x = random.nextInt(); Seq(x) -> (if ((x & 1) == 0) Seq(x) else Seq())
-        }: _*)
+        }*)
       TestConfig.RandomTestRange.foreach(_ => runScript(script)(_.filter(_ % 2 == 0)))
     }
 
@@ -94,7 +94,7 @@ class FlowFilterSpec extends StreamSpec("""
         Script(TestConfig.RandomTestRange.map { _ =>
           val x = random.nextInt()
           Seq(x) -> (if ((x & 1) == 1) Seq(x) else Seq())
-        }: _*)
+        }*)
       TestConfig.RandomTestRange.foreach(_ => runScript(script)(_.filterNot(_ % 2 == 0)))
     }
   }

@@ -27,8 +27,8 @@ private[akka] abstract class AbstractLeastShardAllocationStrategy
     with ClusterShardAllocationMixin {
   import ClusterShardAllocationMixin._
 
-  @volatile private var system: ActorSystem = _
-  @volatile private var cluster: Cluster = _
+  @volatile private var system: ActorSystem = scala.compiletime.uninitialized
+  @volatile private var cluster: Cluster = scala.compiletime.uninitialized
 
   override def start(system: ActorSystem): Unit = {
     this.system = system
@@ -46,7 +46,7 @@ private[akka] abstract class AbstractLeastShardAllocationStrategy
     if (regionEntries.isEmpty) {
       // very unlikely to ever happen but possible because of cluster state view not yet updated when collecting
       // region entries, view should be updated after a very short time
-      after(50.millis)(allocateShard(requester, shardId, currentShardAllocations))(system)
+      after(50.millis)(allocateShard(requester, shardId, currentShardAllocations))(using system)
     } else {
       val (region, _) = mostSuitableRegion(regionEntries)
       Future.successful(region)
@@ -55,7 +55,7 @@ private[akka] abstract class AbstractLeastShardAllocationStrategy
 
   final protected def mostSuitableRegion(
       regionEntries: Iterable[RegionEntry]): (ActorRef, immutable.IndexedSeq[ShardId]) = {
-    val mostSuitableEntry = regionEntries.min(ShardSuitabilityOrdering)
+    val mostSuitableEntry = regionEntries.min(using ShardSuitabilityOrdering)
     mostSuitableEntry.region -> mostSuitableEntry.shardIds
   }
 

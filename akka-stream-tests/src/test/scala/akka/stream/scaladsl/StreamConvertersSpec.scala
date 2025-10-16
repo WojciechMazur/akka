@@ -101,7 +101,7 @@ class StreamConvertersSpec extends StreamSpec with DefaultTimeout {
         override def isParallel: Boolean = false
 
         override def spliterator(): util.Spliterator[Unit] = new Spliterator[Unit] {
-          override def tryAdvance(action: Consumer[_ >: Unit]): Boolean = false
+          override def tryAdvance(action: Consumer[? >: Unit]): Boolean = false
 
           override def trySplit(): Spliterator[Unit] = ???
 
@@ -131,7 +131,7 @@ class StreamConvertersSpec extends StreamSpec with DefaultTimeout {
         override def isParallel: Boolean = false
 
         override def spliterator(): util.Spliterator[Unit] = new Spliterator[Unit] {
-          override def tryAdvance(action: Consumer[_ >: Unit]): Boolean = throw TE("ouch")
+          override def tryAdvance(action: Consumer[? >: Unit]): Boolean = throw TE("ouch")
           override def trySplit(): Spliterator[Unit] = ???
           override def estimateSize(): Long = ???
           override def characteristics(): Int = ???
@@ -257,7 +257,7 @@ class StreamConvertersSpec extends StreamSpec with DefaultTimeout {
     "fail if getting the supplier fails" in {
       def failedSupplier(): Supplier[Array[Int]] = throw TE("")
       val future = Source(1 to 100).runWith(StreamConverters.javaCollector(() =>
-        new TestCollector(failedSupplier _, accumulator _, combiner _, finisher _)))
+        new TestCollector((() => failedSupplier()), (() => accumulator()), (() => combiner()), (() => finisher()))))
       a[TE] shouldBe thrownBy {
         Await.result(future, 300.millis)
       }
@@ -268,7 +268,7 @@ class StreamConvertersSpec extends StreamSpec with DefaultTimeout {
         override def get(): Array[Int] = throw TE("")
       }
       val future = Source(1 to 100).runWith(StreamConverters.javaCollector(() =>
-        new TestCollector(failedSupplier _, accumulator _, combiner _, finisher _)))
+        new TestCollector((() => failedSupplier()), (() => accumulator()), (() => combiner()), (() => finisher()))))
       a[TE] shouldBe thrownBy {
         Await.result(future, 300.millis)
       }
@@ -278,7 +278,7 @@ class StreamConvertersSpec extends StreamSpec with DefaultTimeout {
       def failedAccumulator(): BiConsumer[Array[Int], Int] = throw TE("")
 
       val future = Source(1 to 100).runWith(StreamConverters.javaCollector(() =>
-        new TestCollector(supplier _, failedAccumulator _, combiner _, finisher _)))
+        new TestCollector((() => supplier()), (() => failedAccumulator()), (() => combiner()), (() => finisher()))))
       a[TE] shouldBe thrownBy {
         Await.result(future, 300.millis)
       }
@@ -290,7 +290,7 @@ class StreamConvertersSpec extends StreamSpec with DefaultTimeout {
       }
 
       val future = Source(1 to 100).runWith(StreamConverters.javaCollector(() =>
-        new TestCollector(supplier _, failedAccumulator _, combiner _, finisher _)))
+        new TestCollector((() => supplier()), (() => failedAccumulator()), (() => combiner()), (() => finisher()))))
       a[TE] shouldBe thrownBy {
         Await.result(future, 300.millis)
       }
@@ -300,7 +300,7 @@ class StreamConvertersSpec extends StreamSpec with DefaultTimeout {
       def failedFinisher(): java.util.function.Function[Array[Int], Int] = throw TE("")
 
       val future = Source(1 to 100).runWith(StreamConverters.javaCollector(() =>
-        new TestCollector(supplier _, accumulator _, combiner _, failedFinisher _)))
+        new TestCollector((() => supplier()), (() => accumulator()), (() => combiner()), (() => failedFinisher()))))
       a[TE] shouldBe thrownBy {
         Await.result(future, 300.millis)
       }
@@ -312,7 +312,7 @@ class StreamConvertersSpec extends StreamSpec with DefaultTimeout {
           override def apply(a: Array[Int]): Int = throw TE("")
         }
       val future = Source(1 to 100).runWith(StreamConverters.javaCollector(() =>
-        new TestCollector(supplier _, accumulator _, combiner _, failedFinisher _)))
+        new TestCollector((() => supplier()), (() => accumulator()), (() => combiner()), (() => failedFinisher()))))
       a[TE] shouldBe thrownBy {
         Await.result(future, 300.millis)
       }

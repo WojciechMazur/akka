@@ -405,7 +405,7 @@ class ReplicatedDataSerializer(val system: ExtendedActorSystem)
           s"Unimplemented deserialization of message with manifest [$manifest] in [${getClass.getName}]")
     }
 
-  def gsetToProto(gset: GSet[_]): rd.GSet = {
+  def gsetToProto(gset: GSet[?]): rd.GSet = {
     val b = rd.GSet.newBuilder()
     // using java collections and sorting for performance (avoid conversions)
     val stringElements = new ArrayList[String]
@@ -443,7 +443,7 @@ class ReplicatedDataSerializer(val system: ExtendedActorSystem)
     b.build()
   }
 
-  def gsetFromBinary(bytes: Array[Byte]): GSet[_] =
+  def gsetFromBinary(bytes: Array[Byte]): GSet[?] =
     gsetFromProto(rd.GSet.parseFrom(bytes))
 
   def gsetFromProto(gset: rd.GSet): GSet[Any] = {
@@ -457,7 +457,7 @@ class ReplicatedDataSerializer(val system: ExtendedActorSystem)
     GSet(elements.toSet)
   }
 
-  def orsetToProto(orset: ORSet[_]): rd.ORSet =
+  def orsetToProto(orset: ORSet[?]): rd.ORSet =
     orsetToProtoImpl(orset.asInstanceOf[ORSet[Any]])
 
   private def orsetToProtoImpl(orset: ORSet[Any]): rd.ORSet = {
@@ -481,7 +481,7 @@ class ReplicatedDataSerializer(val system: ExtendedActorSystem)
         otherElementsMap = otherElementsMap.updated(enclosedMsg, other)
     }
 
-    def addDots(elements: ArrayList[_]): Unit = {
+    def addDots(elements: ArrayList[?]): Unit = {
       // add corresponding dots in same order
       val iter = elements.iterator
       while (iter.hasNext) {
@@ -537,8 +537,8 @@ class ReplicatedDataSerializer(val system: ExtendedActorSystem)
   private def orsetFullFromBinary(bytes: Array[Byte]): ORSet.FullStateDeltaOp[Any] =
     new ORSet.FullStateDeltaOp(orsetFromProto(rd.ORSet.parseFrom(bytes)))
 
-  private def orsetDeltaGroupToProto(deltaGroup: ORSet.DeltaGroup[_]): rd.ORSetDeltaGroup = {
-    def createEntry(opType: rd.ORSetDeltaOp, u: ORSet[_]) = {
+  private def orsetDeltaGroupToProto(deltaGroup: ORSet.DeltaGroup[?]): rd.ORSetDeltaGroup = {
+    def createEntry(opType: rd.ORSetDeltaOp, u: ORSet[?]) = {
       rd.ORSetDeltaGroup.Entry.newBuilder().setOperation(opType).setUnderlying(orsetToProto(u))
     }
 
@@ -598,7 +598,7 @@ class ReplicatedDataSerializer(val system: ExtendedActorSystem)
   def flagFromProto(flag: rd.Flag): Flag =
     if (flag.getEnabled) Flag.Enabled else Flag.Disabled
 
-  def lwwRegisterToProto(lwwRegister: LWWRegister[_]): rd.LWWRegister =
+  def lwwRegisterToProto(lwwRegister: LWWRegister[?]): rd.LWWRegister =
     rd.LWWRegister
       .newBuilder()
       .setTimestamp(lwwRegister.timestamp)
@@ -680,10 +680,10 @@ class ReplicatedDataSerializer(val system: ExtendedActorSystem)
     protoEntries
   }
 
-  def ormapToProto(ormap: ORMap[_, _]): rd.ORMap = {
+  def ormapToProto(ormap: ORMap[?, ?]): rd.ORMap = {
     val ormapBuilder = rd.ORMap.newBuilder()
     val entries: jl.Iterable[rd.ORMap.Entry] =
-      getEntries(ormap.values, rd.ORMap.Entry.newBuilder _, otherMessageToProto)
+      getEntries(ormap.values, (() => rd.ORMap.Entry.newBuilder()), otherMessageToProto)
     ormapBuilder.setKeys(orsetToProto(ormap.keys)).addAllEntries(entries).build()
   }
 
@@ -737,7 +737,7 @@ class ReplicatedDataSerializer(val system: ExtendedActorSystem)
   // wire protocol is always DeltaGroup
   private def ormapPutFromBinary(bytes: Array[Byte]): ORMap.PutDeltaOp[Any, ReplicatedData] = {
     val ops = ormapDeltaGroupOpsFromBinary(bytes)
-    if (ops.size == 1 && ops.head.isInstanceOf[ORMap.PutDeltaOp[_, _]])
+    if (ops.size == 1 && ops.head.isInstanceOf[ORMap.PutDeltaOp[?, ?]])
       ops.head.asInstanceOf[ORMap.PutDeltaOp[Any, ReplicatedData]]
     else
       throw new NotSerializableException("Improper ORMap delta put operation size or kind")
@@ -746,7 +746,7 @@ class ReplicatedDataSerializer(val system: ExtendedActorSystem)
   // wire protocol is always delta group
   private def ormapRemoveFromBinary(bytes: Array[Byte]): ORMap.RemoveDeltaOp[Any, ReplicatedData] = {
     val ops = ormapDeltaGroupOpsFromBinary(bytes)
-    if (ops.size == 1 && ops.head.isInstanceOf[ORMap.RemoveDeltaOp[_, _]])
+    if (ops.size == 1 && ops.head.isInstanceOf[ORMap.RemoveDeltaOp[?, ?]])
       ops.head.asInstanceOf[ORMap.RemoveDeltaOp[Any, ReplicatedData]]
     else
       throw new NotSerializableException("Improper ORMap delta remove operation size or kind")
@@ -755,7 +755,7 @@ class ReplicatedDataSerializer(val system: ExtendedActorSystem)
   // wire protocol is always delta group
   private def ormapRemoveKeyFromBinary(bytes: Array[Byte]): ORMap.RemoveKeyDeltaOp[Any, ReplicatedData] = {
     val ops = ormapDeltaGroupOpsFromBinary(bytes)
-    if (ops.size == 1 && ops.head.isInstanceOf[ORMap.RemoveKeyDeltaOp[_, _]])
+    if (ops.size == 1 && ops.head.isInstanceOf[ORMap.RemoveKeyDeltaOp[?, ?]])
       ops.head.asInstanceOf[ORMap.RemoveKeyDeltaOp[Any, ReplicatedData]]
     else
       throw new NotSerializableException("Improper ORMap delta remove key operation size or kind")
@@ -764,7 +764,7 @@ class ReplicatedDataSerializer(val system: ExtendedActorSystem)
   // wire protocol is always delta group
   private def ormapUpdateFromBinary(bytes: Array[Byte]): ORMap.UpdateDeltaOp[Any, ReplicatedDelta] = {
     val ops = ormapDeltaGroupOpsFromBinary(bytes)
-    if (ops.size == 1 && ops.head.isInstanceOf[ORMap.UpdateDeltaOp[_, _]])
+    if (ops.size == 1 && ops.head.isInstanceOf[ORMap.UpdateDeltaOp[?, ?]])
       ops.head.asInstanceOf[ORMap.UpdateDeltaOp[Any, ReplicatedDelta]]
     else
       throw new NotSerializableException("Improper ORMap delta update operation size or kind")
@@ -823,28 +823,28 @@ class ReplicatedDataSerializer(val system: ExtendedActorSystem)
     ops
   }
 
-  private def ormapPutToProto(deltaOp: ORMap.PutDeltaOp[_, _]): rd.ORMapDeltaGroup = {
+  private def ormapPutToProto(deltaOp: ORMap.PutDeltaOp[?, ?]): rd.ORMapDeltaGroup = {
     ormapDeltaGroupOpsToProto(immutable.IndexedSeq(deltaOp.asInstanceOf[ORMap.DeltaOp]))
   }
 
-  private def ormapRemoveToProto(deltaOp: ORMap.RemoveDeltaOp[_, _]): rd.ORMapDeltaGroup = {
+  private def ormapRemoveToProto(deltaOp: ORMap.RemoveDeltaOp[?, ?]): rd.ORMapDeltaGroup = {
     ormapDeltaGroupOpsToProto(immutable.IndexedSeq(deltaOp.asInstanceOf[ORMap.DeltaOp]))
   }
 
-  private def ormapRemoveKeyToProto(deltaOp: ORMap.RemoveKeyDeltaOp[_, _]): rd.ORMapDeltaGroup = {
+  private def ormapRemoveKeyToProto(deltaOp: ORMap.RemoveKeyDeltaOp[?, ?]): rd.ORMapDeltaGroup = {
     ormapDeltaGroupOpsToProto(immutable.IndexedSeq(deltaOp.asInstanceOf[ORMap.DeltaOp]))
   }
 
-  private def ormapUpdateToProto(deltaOp: ORMap.UpdateDeltaOp[_, _]): rd.ORMapDeltaGroup = {
+  private def ormapUpdateToProto(deltaOp: ORMap.UpdateDeltaOp[?, ?]): rd.ORMapDeltaGroup = {
     ormapDeltaGroupOpsToProto(immutable.IndexedSeq(deltaOp.asInstanceOf[ORMap.DeltaOp]))
   }
 
-  private def ormapDeltaGroupToProto(deltaGroup: ORMap.DeltaGroup[_, _]): rd.ORMapDeltaGroup = {
+  private def ormapDeltaGroupToProto(deltaGroup: ORMap.DeltaGroup[?, ?]): rd.ORMapDeltaGroup = {
     ormapDeltaGroupOpsToProto(deltaGroup.ops)
   }
 
   private def ormapDeltaGroupOpsToProto(deltaGroupOps: immutable.IndexedSeq[ORMap.DeltaOp]): rd.ORMapDeltaGroup = {
-    def createEntry(opType: rd.ORMapDeltaOp, u: ORSet[_], m: Map[_, _], zt: Int) = {
+    def createEntry(opType: rd.ORMapDeltaOp, u: ORSet[?], m: Map[?, ?], zt: Int) = {
       if (m.size > 1 && opType != rd.ORMapDeltaOp.ORMapUpdate)
         throw new IllegalArgumentException("Invalid size of ORMap delta map")
       else {
@@ -872,7 +872,7 @@ class ReplicatedDataSerializer(val system: ExtendedActorSystem)
       }
     }
 
-    def createEntryWithKey(opType: rd.ORMapDeltaOp, u: ORSet[_], k: Any, zt: Int) = {
+    def createEntryWithKey(opType: rd.ORMapDeltaOp, u: ORSet[?], k: Any, zt: Int) = {
       val entryDataBuilder = rd.ORMapDeltaGroup.MapEntry.newBuilder()
       k match {
         case key: String => entryDataBuilder.setStringKey(key)
@@ -890,34 +890,34 @@ class ReplicatedDataSerializer(val system: ExtendedActorSystem)
     deltaGroupOps.foreach {
       case ORMap.PutDeltaOp(op, pair, zt) =>
         b.addEntries(
-          createEntry(rd.ORMapDeltaOp.ORMapPut, op.asInstanceOf[ORSet.AddDeltaOp[_]].underlying, Map(pair), zt.value))
+          createEntry(rd.ORMapDeltaOp.ORMapPut, op.asInstanceOf[ORSet.AddDeltaOp[?]].underlying, Map(pair), zt.value))
       case ORMap.RemoveDeltaOp(op, zt) =>
         b.addEntries(
           createEntry(
             rd.ORMapDeltaOp.ORMapRemove,
-            op.asInstanceOf[ORSet.RemoveDeltaOp[_]].underlying,
+            op.asInstanceOf[ORSet.RemoveDeltaOp[?]].underlying,
             Map.empty,
             zt.value))
       case ORMap.RemoveKeyDeltaOp(op, k, zt) =>
         b.addEntries(
           createEntryWithKey(
             rd.ORMapDeltaOp.ORMapRemoveKey,
-            op.asInstanceOf[ORSet.RemoveDeltaOp[_]].underlying,
+            op.asInstanceOf[ORSet.RemoveDeltaOp[?]].underlying,
             k,
             zt.value))
       case ORMap.UpdateDeltaOp(op, m, zt) =>
         b.addEntries(
-          createEntry(rd.ORMapDeltaOp.ORMapUpdate, op.asInstanceOf[ORSet.AddDeltaOp[_]].underlying, m, zt.value))
+          createEntry(rd.ORMapDeltaOp.ORMapUpdate, op.asInstanceOf[ORSet.AddDeltaOp[?]].underlying, m, zt.value))
       case ORMap.DeltaGroup(_) =>
         throw new IllegalArgumentException("ORMap.DeltaGroup should not be nested")
     }
     b.build()
   }
 
-  def lwwmapToProto(lwwmap: LWWMap[_, _]): rd.LWWMap = {
+  def lwwmapToProto(lwwmap: LWWMap[?, ?]): rd.LWWMap = {
     val lwwmapBuilder = rd.LWWMap.newBuilder()
     val entries: jl.Iterable[rd.LWWMap.Entry] =
-      getEntries(lwwmap.underlying.entries, rd.LWWMap.Entry.newBuilder _, lwwRegisterToProto)
+      getEntries(lwwmap.underlying.entries, (() => rd.LWWMap.Entry.newBuilder()), lwwRegisterToProto)
     lwwmapBuilder.setKeys(orsetToProto(lwwmap.underlying.keys)).addAllEntries(entries).build()
   }
 
@@ -929,25 +929,25 @@ class ReplicatedDataSerializer(val system: ExtendedActorSystem)
     new LWWMap(new ORMap(keys = orsetFromProto(lwwmap.getKeys), entries, LWWMap.LWWMapTag))
   }
 
-  def pncountermapToProto(pncountermap: PNCounterMap[_]): rd.PNCounterMap = {
+  def pncountermapToProto(pncountermap: PNCounterMap[?]): rd.PNCounterMap = {
     val pncountermapBuilder = rd.PNCounterMap.newBuilder()
     val entries: jl.Iterable[rd.PNCounterMap.Entry] =
-      getEntries(pncountermap.underlying.entries, rd.PNCounterMap.Entry.newBuilder _, pncounterToProto)
+      getEntries(pncountermap.underlying.entries, (() => rd.PNCounterMap.Entry.newBuilder()), pncounterToProto)
     pncountermapBuilder.setKeys(orsetToProto(pncountermap.underlying.keys)).addAllEntries(entries).build()
   }
 
-  def pncountermapFromBinary(bytes: Array[Byte]): PNCounterMap[_] =
+  def pncountermapFromBinary(bytes: Array[Byte]): PNCounterMap[?] =
     pncountermapFromProto(rd.PNCounterMap.parseFrom(decompress(bytes)))
 
-  def pncountermapFromProto(pncountermap: rd.PNCounterMap): PNCounterMap[_] = {
+  def pncountermapFromProto(pncountermap: rd.PNCounterMap): PNCounterMap[?] = {
     val entries = mapTypeFromProto(pncountermap.getEntriesList, pncounterFromProto)
     new PNCounterMap(new ORMap(keys = orsetFromProto(pncountermap.getKeys), entries, PNCounterMap.PNCounterMapTag))
   }
 
-  def multimapToProto(multimap: ORMultiMap[_, _]): rd.ORMultiMap = {
+  def multimapToProto(multimap: ORMultiMap[?, ?]): rd.ORMultiMap = {
     val ormultimapBuilder = rd.ORMultiMap.newBuilder()
     val entries: jl.Iterable[rd.ORMultiMap.Entry] =
-      getEntries(multimap.underlying.entries, rd.ORMultiMap.Entry.newBuilder _, orsetToProto)
+      getEntries(multimap.underlying.entries, (() => rd.ORMultiMap.Entry.newBuilder()), orsetToProto)
     ormultimapBuilder.setKeys(orsetToProto(multimap.underlying.keys)).addAllEntries(entries)
     if (multimap.withValueDeltas)
       ormultimapBuilder.setWithValueDeltas(true)

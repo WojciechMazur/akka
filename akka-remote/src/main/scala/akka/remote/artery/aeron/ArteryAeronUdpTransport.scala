@@ -59,11 +59,11 @@ private[remote] class ArteryAeronUdpTransport(_system: ExtendedActorSystem, _pro
 
   override type LifeCycle = AeronLifecycle
 
-  private[this] val mediaDriver = new AtomicReference[Option[MediaDriver]](None)
-  @volatile private[this] var aeron: Aeron = _
-  @volatile private[this] var aeronCounterTask: Cancellable = _
-  @volatile private[this] var aeronErrorLogTask: Cancellable = _
-  @volatile private[this] var aeronErrorLog: AeronErrorLog = _
+  private val mediaDriver = new AtomicReference[Option[MediaDriver]](None)
+  @volatile private var aeron: Aeron = scala.compiletime.uninitialized
+  @volatile private var aeronCounterTask: Cancellable = scala.compiletime.uninitialized
+  @volatile private var aeronErrorLogTask: Cancellable = scala.compiletime.uninitialized
+  @volatile private var aeronErrorLog: AeronErrorLog = scala.compiletime.uninitialized
 
   private val taskRunner = new TaskRunner(system, settings.Advanced.Aeron.IdleCpuLevel)
 
@@ -353,7 +353,7 @@ private[remote] class ArteryAeronUdpTransport(_system: ExtendedActorSystem, _pro
       aeronSource(ControlStreamId, envelopeBufferPool, inboundChannel)
         .via(inboundFlow(settings, NoInboundCompressions))
         .toMat(inboundControlSink)({ case (a, (c, d)) => (a, c, d) })
-        .run()(controlMaterializer)
+        .run()(using controlMaterializer)
 
     attachControlMessageObserver(ctrl)
 
@@ -369,7 +369,7 @@ private[remote] class ArteryAeronUdpTransport(_system: ExtendedActorSystem, _pro
         aeronSource(OrdinaryStreamId, envelopeBufferPool, inboundChannel)
           .viaMat(inboundFlow(settings, _inboundCompressions))(Keep.both)
           .toMat(inboundSink(envelopeBufferPool))({ case ((a, b), c) => (a, b, c) })
-          .run()(materializer)
+          .run()(using materializer)
 
       } else {
         val laneKillSwitch = KillSwitches.shared("laneKillSwitch")
@@ -390,13 +390,13 @@ private[remote] class ArteryAeronUdpTransport(_system: ExtendedActorSystem, _pro
                   settings.Advanced.InboundHubBufferSize)))({
               case ((a, b), c) => (a, b, c)
             })
-            .run()(materializer)
+            .run()(using materializer)
 
         val lane = inboundSink(envelopeBufferPool)
         val completedValues: Vector[Future[Done]] =
           (0 until inboundLanes).iterator
             .map { _ =>
-              laneHub.toMat(lane)(Keep.right).run()(materializer)
+              laneHub.toMat(lane)(Keep.right).run()(using materializer)
             }
             .to(immutable.Vector)
 
@@ -427,7 +427,7 @@ private[remote] class ArteryAeronUdpTransport(_system: ExtendedActorSystem, _pro
     val (resourceLife, completed) = aeronSource(LargeStreamId, largeEnvelopeBufferPool, inboundChannel)
       .via(inboundLargeFlow(settings))
       .toMat(inboundSink(largeEnvelopeBufferPool))(Keep.both)
-      .run()(materializer)
+      .run()(using materializer)
 
     updateStreamMatValues(LargeStreamId, resourceLife, completed)
     attachInboundStreamRestart(
@@ -460,7 +460,7 @@ private[remote] class ArteryAeronUdpTransport(_system: ExtendedActorSystem, _pro
         if (mediaDriver.get.isDefined) stopMediaDriver()
 
         Done
-      }(system.dispatchers.internalDispatcher)
+      }(using system.dispatchers.internalDispatcher)
   }
 
   def autoSelectPort(hostname: String): Int = {

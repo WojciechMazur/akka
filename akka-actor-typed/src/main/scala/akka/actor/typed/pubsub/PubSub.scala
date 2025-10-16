@@ -29,13 +29,13 @@ import scala.reflect.ClassTag
  * Note that manually spawned [[Topic]] actors will not appear in the registry.
  */
 object PubSub extends ExtensionId[PubSub] {
-  override def createExtension(system: ActorSystem[_]): PubSub = new PubSub(system)
+  override def createExtension(system: ActorSystem[?]): PubSub = new PubSub(system)
 
-  def get(system: ActorSystem[_]): PubSub = apply(system)
+  def get(system: ActorSystem[?]): PubSub = apply(system)
 
   private object TopicJanitor {
     sealed trait Command
-    final case class TopicStarted(topic: ActorRef[_], name: String) extends Command
+    final case class TopicStarted(topic: ActorRef[?], name: String) extends Command
     final case class TopicStopped(name: String) extends Command
     def apply(extension: PubSub): Behavior[Command] = Behaviors.receive {
       case (context, TopicStarted(topic, name)) =>
@@ -48,7 +48,7 @@ object PubSub extends ExtensionId[PubSub] {
   }
 }
 
-final class PubSub(system: ActorSystem[_]) extends Extension {
+final class PubSub(system: ActorSystem[?]) extends Extension {
   import PubSub.TopicJanitor
 
   private val log = LoggerFactory.getLogger(getClass)
@@ -134,8 +134,8 @@ final class PubSub(system: ActorSystem[_]) extends Extension {
     log.debug("Starting topic [{}] for message type [{}]", name, classTag.runtimeClass)
     val actorNameSafe = URLEncoder.encode(name, StandardCharsets.UTF_8)
     val topic = ttl match {
-      case Some(ttl) => Topic(name, ttl)(classTag)
-      case None      => Topic(name)(classTag)
+      case Some(ttl) => Topic(name, ttl)(using classTag)
+      case None      => Topic(name)(using classTag)
     }
     val startedTopic = system.systemActorOf(topic, s"Topic-$actorNameSafe").unsafeUpcast[Any]
     topicJanitor ! TopicJanitor.TopicStarted(startedTopic, name)

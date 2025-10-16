@@ -27,7 +27,7 @@ class FlatMapMergeBenchmark {
   @Param(Array("0", "1", "10"))
   var NumberOfStreams = 0
 
-  var graph: RunnableGraph[Future[Done]] = _
+  var graph: RunnableGraph[Future[Done]] = scala.compiletime.uninitialized
 
   def createSource(count: Int): Graph[SourceShape[java.lang.Integer], NotUsed] =
     new BenchTestSourceSameElement(count, 1)

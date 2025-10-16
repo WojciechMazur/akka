@@ -24,7 +24,7 @@ trait TcpIntegrationSpecSupport { this: AkkaSpec =>
         // terminate clientSystem after server system
         system.whenTerminated.onComplete { _ =>
           res.terminate()
-        }(ExecutionContext.parasitic)
+        }(using ExecutionContext.parasitic)
         res
       } else system
     val bindHandler = TestProbe()
@@ -39,13 +39,13 @@ trait TcpIntegrationSpecSupport { this: AkkaSpec =>
     }
 
     def establishNewClientConnection(): (TestProbe, ActorRef, TestProbe, ActorRef) = {
-      val connectCommander = TestProbe()(clientSystem)
-      connectCommander.send(IO(Tcp)(clientSystem), Connect(endpoint, options = connectOptions))
+      val connectCommander = TestProbe()(using clientSystem)
+      connectCommander.send(IO(Tcp)(using clientSystem), Connect(endpoint, options = connectOptions))
       val localAddress = connectCommander.expectMsgType[Connected] match {
         case Connected(`endpoint`, localAddress) => localAddress
         case Connected(other, _)                 => fail(s"No match: $other")
       }
-      val clientHandler = TestProbe()(clientSystem)
+      val clientHandler = TestProbe()(using clientSystem)
       connectCommander.sender() ! Register(clientHandler.ref)
 
       bindHandler.expectMsgType[Connected] match {

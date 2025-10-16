@@ -96,7 +96,7 @@ import akka.cluster.sharding.internal.ClusterShardAllocationMixin.ShardSuitabili
       // one rebalance at a time
       emptyRebalanceResult
     } else {
-      val sortedRegionEntries = regionEntriesFor(currentShardAllocations).toVector.sorted(ShardSuitabilityOrdering)
+      val sortedRegionEntries = regionEntriesFor(currentShardAllocations).toVector.sorted(using ShardSuitabilityOrdering)
       if (!isAGoodTimeToRebalance(sortedRegionEntries)) {
         emptyRebalanceResult
       } else {

@@ -90,11 +90,11 @@ import akka.util.OptionVal
 
     val task = mode match {
       case SingleMode =>
-        ctx.system.scheduler.scheduleOnce(timeout, ctx.self, timerMsg)(ctx.dispatcher)
+        ctx.system.scheduler.scheduleOnce(timeout, ctx.self, timerMsg)(using ctx.dispatcher)
       case m: FixedDelayMode =>
-        ctx.system.scheduler.scheduleWithFixedDelay(m.initialDelay, timeout, ctx.self, timerMsg)(ctx.dispatcher)
+        ctx.system.scheduler.scheduleWithFixedDelay(m.initialDelay, timeout, ctx.self, timerMsg)(using ctx.dispatcher)
       case m: FixedRateMode =>
-        ctx.system.scheduler.scheduleAtFixedRate(m.initialDelay, timeout, ctx.self, timerMsg)(ctx.dispatcher)
+        ctx.system.scheduler.scheduleAtFixedRate(m.initialDelay, timeout, ctx.self, timerMsg)(using ctx.dispatcher)
     }
 
     val nextTimer = Timer(key, msg, mode.repeat, nextGen, task)

@@ -35,7 +35,7 @@ object InstanceCountingExtension extends ExtensionId[InstanceCountingExtension] 
   override def createExtension(system: ExtendedActorSystem): InstanceCountingExtension = {
     new InstanceCountingExtension
   }
-  override def lookup: ExtensionId[_ <: Extension] = this
+  override def lookup: ExtensionId[? <: Extension] = this
 }
 
 class InstanceCountingExtension extends Extension {
@@ -104,7 +104,7 @@ class ExtensionSpec extends AnyWordSpec with Matchers {
         ConfigFactory.parseString("""
           akka.extensions = ["akka.actor.MissingExtension"]
         """))
-      EventFilter.error("While trying to load extension [akka.actor.MissingExtension], skipping.").intercept(())(system)
+      EventFilter.error("While trying to load extension [akka.actor.MissingExtension], skipping.").intercept(())(using system)
       shutdownActorSystem(system)
     }
 

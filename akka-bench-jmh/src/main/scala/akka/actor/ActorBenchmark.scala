@@ -48,7 +48,7 @@ class ActorBenchmark {
   @Param(Array("fjp-dispatcher", "vt-dispatcher")) //  @Param(Array("fjp-dispatcher", "affinity-dispatcher"))
   var dispatcher = ""
 
-  implicit var system: ActorSystem = _
+  implicit var system: ActorSystem = scala.compiletime.uninitialized
 
   @Setup(Level.Trial)
   def setup(): Unit = {

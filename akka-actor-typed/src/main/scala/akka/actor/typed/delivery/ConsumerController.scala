@@ -193,7 +193,7 @@ object ConsumerController {
      * Scala API: Factory method from config `akka.reliable-delivery.consumer-controller`
      * of the `ActorSystem`.
      */
-    def apply(system: ActorSystem[_]): Settings =
+    def apply(system: ActorSystem[?]): Settings =
       apply(system.settings.config.getConfig("akka.reliable-delivery.consumer-controller"))
 
     /**
@@ -212,7 +212,7 @@ object ConsumerController {
      * Java API: Factory method from config `akka.reliable-delivery.producer-controller`
      * of the `ActorSystem`.
      */
-    def create(system: ActorSystem[_]): Settings =
+    def create(system: ActorSystem[?]): Settings =
       apply(system)
 
     /**

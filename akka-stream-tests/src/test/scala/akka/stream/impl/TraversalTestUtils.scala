@@ -160,7 +160,7 @@ object TraversalTestUtils {
             val result = compose(first, second)
             matValueStack.addLast(result)
           case PushAttributes(attr) =>
-            attributesStack.addLast(attributesStack.getLast and attr)
+            attributesStack.addLast(attributesStack.getLast `and` attr)
           case PopAttributes =>
             attributesStack.removeLast()
           case Concat(first, next) =>

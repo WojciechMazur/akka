@@ -23,6 +23,6 @@ object TestSink {
    * A Sink that materialized to a [[akka.stream.testkit.TestSubscriber.Probe]].
    */
   def create[T](system: ClassicActorSystemProvider): Sink[T, TestSubscriber.Probe[T]] =
-    new Sink(scaladsl.TestSink[T]()(system))
+    new Sink(scaladsl.TestSink[T]()(using system))
 
 }

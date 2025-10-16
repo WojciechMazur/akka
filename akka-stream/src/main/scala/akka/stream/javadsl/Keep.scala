@@ -20,6 +20,6 @@ object Keep {
 
   def left[L, R]: function.Function2[L, R, L] = _left.asInstanceOf[function.Function2[L, R, L]]
   def right[L, R]: function.Function2[L, R, R] = _right.asInstanceOf[function.Function2[L, R, R]]
-  def both[L, R]: function.Function2[L, R, L Pair R] = _both.asInstanceOf[function.Function2[L, R, L Pair R]]
+  def both[L, R]: function.Function2[L, R, L `Pair` R] = _both.asInstanceOf[function.Function2[L, R, L `Pair` R]]
   def none[L, R]: function.Function2[L, R, NotUsed] = _none.asInstanceOf[function.Function2[L, R, NotUsed]]
 }

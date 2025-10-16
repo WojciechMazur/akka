@@ -327,7 +327,7 @@ class UnfoldResourceAsyncSourceSpec extends StreamSpec(UnboundedMailboxConfig) {
         .asInstanceOf[PhasedFusingActorMaterializer]
         .supervisor
         .tell(StreamSupervisor.GetChildren, testActor)
-      val ref = expectMsgType[Children].children.find(_.path.toString contains "unfoldResourceSourceAsync").get
+      val ref = expectMsgType[Children].children.find(_.path.toString `contains` "unfoldResourceSourceAsync").get
       assertDispatcher(ref, ActorAttributes.IODispatcher.dispatcher)
     }
 
@@ -345,7 +345,7 @@ class UnfoldResourceAsyncSourceSpec extends StreamSpec(UnboundedMailboxConfig) {
               closeLatch.countDown()
               Done
             })
-        .runWith(Sink.asPublisher(false))(mat)
+        .runWith(Sink.asPublisher(false))(using mat)
       val c = TestSubscriber.manualProbe[String]()
       p.subscribe(c)
 

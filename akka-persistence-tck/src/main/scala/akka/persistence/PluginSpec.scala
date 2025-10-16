@@ -25,9 +25,9 @@ abstract class PluginSpec(val config: Config)
     with BeforeAndAfterEach {
   private val counter = new AtomicInteger(0)
 
-  private var _extension: Persistence = _
-  private var _pid: String = _
-  private var _writerUuid: String = _
+  private var _extension: Persistence = scala.compiletime.uninitialized
+  private var _pid: String = scala.compiletime.uninitialized
+  private var _writerUuid: String = scala.compiletime.uninitialized
 
   // used to avoid messages be delivered to a restarted actor,
   // this is akka-persistence internals and journals themselves don't really care

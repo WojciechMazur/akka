@@ -172,7 +172,7 @@ private[remote] class Association(
   private val queueSize = advancedSettings.OutboundMessageQueueSize
   private val largeQueueSize = advancedSettings.OutboundLargeMessageQueueSize
 
-  private[this] val queues: Array[SendQueue.ProducerApi[OutboundEnvelope]] = new Array(2 + outboundLanes)
+  private val queues: Array[SendQueue.ProducerApi[OutboundEnvelope]] = new Array(2 + outboundLanes)
   queues(ControlQueueIndex) = QueueWrapperImpl(createQueue(controlQueueSize, ControlQueueIndex)) // control stream
   queues(LargeQueueIndex) =
     if (transport.largeMessageChannelEnabled) // large messages stream
@@ -183,19 +183,19 @@ private[remote] class Association(
   (0 until outboundLanes).foreach { i =>
     queues(OrdinaryQueueIndex + i) = QueueWrapperImpl(createQueue(queueSize, OrdinaryQueueIndex + i)) // ordinary messages stream
   }
-  @volatile private[this] var queuesVisibility = false
+  @volatile private var queuesVisibility = false
 
   private def controlQueue: SendQueue.ProducerApi[OutboundEnvelope] = queues(ControlQueueIndex)
 
-  @volatile private[this] var _outboundControlIngress: OptionVal[OutboundControlIngress] = OptionVal.None
-  @volatile private[this] var materializing = new CountDownLatch(1)
-  @volatile private[this] var outboundCompressionAccess: Vector[OutboundCompressionAccess] = Vector.empty
+  @volatile private var _outboundControlIngress: OptionVal[OutboundControlIngress] = OptionVal.None
+  @volatile private var materializing = new CountDownLatch(1)
+  @volatile private var outboundCompressionAccess: Vector[OutboundCompressionAccess] = Vector.empty
 
   // keyed by stream queue index
-  private[this] val streamMatValues = new AtomicReference(Map.empty[Int, OutboundStreamMatValues])
+  private val streamMatValues = new AtomicReference(Map.empty[Int, OutboundStreamMatValues])
 
-  private[this] val idleTimer = new AtomicReference[Option[Cancellable]](None)
-  private[this] val stopQuarantinedTimer = new AtomicReference[Option[Cancellable]](None)
+  private val idleTimer = new AtomicReference[Option[Cancellable]](None)
+  private val stopQuarantinedTimer = new AtomicReference[Option[Cancellable]](None)
 
   private[remote] def changeActorRefCompression(table: CompressionTable[ActorRef]): Future[Done] =
     updateOutboundCompression(c => c.changeActorRefCompression(table))
@@ -410,7 +410,7 @@ private[remote] class Association(
             flushingPromise.future.onComplete { _ =>
               log.debug("Sending death watch notification as flush is complete. {}", d)
               sendSystemMessage(outboundEnvelope)
-            }(materializer.executionContext)
+            }(using materializer.executionContext)
           case _: SystemMessage =>
             sendSystemMessage(outboundEnvelope)
           case ActorSelectionMessage(_: PriorityMessage, _, _) | _: ControlMessage | _: ClearSystemMessageDelivery =>
@@ -629,7 +629,7 @@ private[remote] class Association(
     stopQuarantinedTimer.set(Some(transport.system.scheduler.scheduleOnce(advancedSettings.StopQuarantinedAfterIdle) {
       if (associationState.isQuarantined())
         abortQuarantined()
-    }(transport.system.dispatchers.internalDispatcher)))
+    }(using transport.system.dispatchers.internalDispatcher)))
   }
 
   private def abortQuarantined(): Unit = {
@@ -705,7 +705,7 @@ private[remote] class Association(
                 }
             }
           }
-        }(transport.system.dispatcher)
+        }(using transport.system.dispatcher)
 
       if (!idleTimer.compareAndSet(None, Some(task))) {
         // another thread did same thing and won
@@ -770,7 +770,7 @@ private[remote] class Association(
         .fromGraph(new SendQueue[OutboundEnvelope](sendQueuePostStop))
         .via(streamKillSwitch.flow)
         .toMat(transport.outboundControl(this))(Keep.both)
-        .run()(materializer)
+        .run()(using materializer)
 
     queueValue.inject(wrapper.queue)
     // replace with the materialized value, still same underlying queue
@@ -818,7 +818,7 @@ private[remote] class Association(
           .via(streamKillSwitch.flow)
           .viaMat(transport.outboundTestFlow(this))(Keep.both)
           .toMat(transport.outbound(this))({ case ((a, b), (c, d)) => (a, b, c, d) }) // "keep all, exploded"
-          .run()(materializer)
+          .run()(using materializer)
 
       queueValue.inject(wrapper.queue)
       // replace with the materialized value, still same underlying queue
@@ -859,12 +859,12 @@ private[remote] class Association(
         .source[EnvelopeBuffer]
         .via(streamKillSwitch.flow)
         .toMat(transport.outboundTransportSink(this))(Keep.both)
-        .run()(materializer)
+        .run()(using materializer)
 
       val values: Vector[(SendQueue.QueueValue[OutboundEnvelope], Encoder.OutboundCompressionAccess, Future[Done])] =
         (0 until outboundLanes).iterator
           .map { _ =>
-            lane.to(mergeHub).run()(materializer)
+            lane.to(mergeHub).run()(using materializer)
           }
           .to(Vector)
 
@@ -914,7 +914,7 @@ private[remote] class Association(
       .via(streamKillSwitch.flow)
       .via(transport.outboundTestFlow(this))
       .toMat(transport.outboundLarge(this))(Keep.both)
-      .run()(materializer)
+      .run()(using materializer)
 
     queueValue.inject(wrapper.queue)
     // replace with the materialized value, still same underlying queue
@@ -1119,8 +1119,8 @@ private[remote] class Association(
  * INTERNAL API
  */
 private[remote] class AssociationRegistry(createAssociation: Address => Association) {
-  private[this] val associationsByAddress = new AtomicReference[Map[Address, Association]](Map.empty)
-  private[this] val associationsByUid = new AtomicReference[ImmutableLongMap[Association]](ImmutableLongMap.empty)
+  private val associationsByAddress = new AtomicReference[Map[Address, Association]](Map.empty)
+  private val associationsByUid = new AtomicReference[ImmutableLongMap[Association]](ImmutableLongMap.empty)
 
   /**
    * @throws ShuttingDown if called while the transport is shutting down

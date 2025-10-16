@@ -26,7 +26,7 @@ import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 object ActorSystemSpec {
 
   class Waves extends Actor {
-    var master: ActorRef = _
+    var master: ActorRef = scala.compiletime.uninitialized
     var terminaters = Set[ActorRef]()
 
     def receive = {
@@ -151,7 +151,7 @@ class ActorSystemSpec extends AkkaSpec(ActorSystemSpec.config) with ImplicitSend
       val sys =
         ActorSystem("LogDeadLetters", ConfigFactory.parseString("akka.loglevel=INFO").withFallback(AkkaSpec.testConf))
       try {
-        val probe = TestProbe()(sys)
+        val probe = TestProbe()(using sys)
         val a = sys.actorOf(Props[ActorSystemSpec.Terminater]())
         probe.watch(a)
         a.tell("run", probe.ref)
@@ -165,8 +165,8 @@ class ActorSystemSpec extends AkkaSpec(ActorSystemSpec.config) with ImplicitSend
                 occurrences = 1)
               .intercept {
                 a.tell("boom", probe.ref)
-              }(sys)
-          }(sys)
+              }(using sys)
+          }(using sys)
 
       } finally shutdown(sys)
     }
@@ -175,7 +175,7 @@ class ActorSystemSpec extends AkkaSpec(ActorSystemSpec.config) with ImplicitSend
       val sys =
         ActorSystem("LogDeadLetters", ConfigFactory.parseString("akka.loglevel=INFO").withFallback(AkkaSpec.testConf))
       try {
-        val probe = TestProbe()(sys)
+        val probe = TestProbe()(using sys)
         val a = sys.actorOf(Props[ActorSystemSpec.Terminater]())
         probe.watch(a)
         a.tell("run", probe.ref)
@@ -189,8 +189,8 @@ class ActorSystemSpec extends AkkaSpec(ActorSystemSpec.config) with ImplicitSend
               .warning(pattern = "received dead letter: boom", occurrences = 1)
               .intercept {
                 a.tell("boom", ActorRef.noSender)
-              }(sys)
-          }(sys)
+              }(using sys)
+          }(using sys)
 
       } finally shutdown(sys)
     }

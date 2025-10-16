@@ -93,7 +93,7 @@ class HeadSinkSpec extends StreamSpec("""
     "fail on abrupt termination" in {
       val mat = Materializer(system)
       val source = TestPublisher.probe()
-      val f = Source.fromPublisher(source).runWith(Sink.headOption)(mat)
+      val f = Source.fromPublisher(source).runWith(Sink.headOption)(using mat)
       mat.shutdown()
 
       // this one always fails with the AbruptTerminationException rather than the

@@ -136,7 +136,7 @@ object TypedBenchmarkActors {
           Behaviors.same
 
         case Stop =>
-          ctx.children.foreach(ctx.stop _)
+          ctx.children.foreach(ctx.stop)
           Behaviors.same
       }
     }
@@ -151,7 +151,7 @@ object TypedBenchmarkActors {
   }
 
   private def startPingPongActorPairs(
-      ctx: ActorContext[_],
+      ctx: ActorContext[?],
       messagesPerPair: Int,
       numPairs: Int,
       dispatcher: String): (Vector[(ActorRef[Message], ActorRef[Message])], CountDownLatch) = {

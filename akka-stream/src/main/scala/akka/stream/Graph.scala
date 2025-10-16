@@ -58,7 +58,7 @@ trait Graph[+S <: Shape, +M] {
    * @param dispatcher Run the graph on this dispatcher
    */
   def async(dispatcher: String): Graph[S, M] =
-    addAttributes(Attributes.asyncBoundary and ActorAttributes.dispatcher(dispatcher))
+    addAttributes(Attributes.asyncBoundary `and` ActorAttributes.dispatcher(dispatcher))
 
   /**
    * Put an asynchronous boundary around this `Graph`
@@ -68,8 +68,8 @@ trait Graph[+S <: Shape, +M] {
    */
   def async(dispatcher: String, inputBufferSize: Int): Graph[S, M] =
     addAttributes(
-      Attributes.asyncBoundary and ActorAttributes.dispatcher(dispatcher)
-      and Attributes.inputBuffer(inputBufferSize, inputBufferSize))
+      Attributes.asyncBoundary `and` ActorAttributes.dispatcher(dispatcher)
+      `and` Attributes.inputBuffer(inputBufferSize, inputBufferSize))
 
   /**
    * Add the given attributes to this [[Graph]]. If the specific attribute was already present
@@ -77,7 +77,7 @@ trait Graph[+S <: Shape, +M] {
    * If this Source is a composite of multiple graphs, new attributes on the composite will be
    * less specific than attributes set directly on the individual graphs of the composite.
    */
-  def addAttributes(attr: Attributes): Graph[S, M] = withAttributes(traversalBuilder.attributes and attr)
+  def addAttributes(attr: Attributes): Graph[S, M] = withAttributes(traversalBuilder.attributes `and` attr)
 
   def getAttributes: Attributes = traversalBuilder.attributes
 

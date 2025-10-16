@@ -66,7 +66,7 @@ object Sink {
    * result container, optionally transformed into a final representation after all input elements have been processed.
    * The ``Collector`` can also do reduction at the end. Reduction processing is performed sequentially.
    */
-  def collect[U, In](collector: Collector[In, _ <: Any, U]): Sink[In, CompletionStage[U]] =
+  def collect[U, In](collector: Collector[In, ? <: Any, U]): Sink[In, CompletionStage[U]] =
     StreamConverters.javaCollector(() => collector)
 
   /**
@@ -141,7 +141,7 @@ object Sink {
       f: function.Function[T, CompletionStage[Void]]): Sink[T, CompletionStage[Done]] =
     new Sink(
       scaladsl.Sink
-        .foreachAsync(parallelism)((x: T) => f(x).asScala.map(_ => ())(ExecutionContext.parasitic))
+        .foreachAsync(parallelism)((x: T) => f(x).asScala.map(_ => ())(using ExecutionContext.parasitic))
         .toCompletionStage())
 
   /**
@@ -170,7 +170,7 @@ object Sink {
    * See also [[head]].
    */
   def headOption[In](): Sink[In, CompletionStage[Optional[In]]] =
-    new Sink(scaladsl.Sink.headOption[In].mapMaterializedValue(_.map(_.toJava)(ExecutionContext.parasitic).asJava))
+    new Sink(scaladsl.Sink.headOption[In].mapMaterializedValue(_.map(_.toJava)(using ExecutionContext.parasitic).asJava))
 
   /**
    * A `Sink` that materializes into a `CompletionStage` of the last value received.
@@ -190,7 +190,7 @@ object Sink {
    * See also [[head]], [[takeLast]].
    */
   def lastOption[In](): Sink[In, CompletionStage[Optional[In]]] =
-    new Sink(scaladsl.Sink.lastOption[In].mapMaterializedValue(_.map(_.toJava)(ExecutionContext.parasitic).asJava))
+    new Sink(scaladsl.Sink.lastOption[In].mapMaterializedValue(_.map(_.toJava)(using ExecutionContext.parasitic).asJava))
 
   /**
    * A `Sink` that materializes into a a `CompletionStage` of `List<In>` containing the last `n` collected elements.
@@ -204,7 +204,7 @@ object Sink {
     new Sink(
       scaladsl.Sink
         .takeLast[In](n)
-        .mapMaterializedValue(fut => fut.map(sq => sq.asJava)(ExecutionContext.parasitic).asJava))
+        .mapMaterializedValue(fut => fut.map(sq => sq.asJava)(using ExecutionContext.parasitic).asJava))
   }
 
   /**
@@ -220,7 +220,7 @@ object Sink {
   def seq[In]: Sink[In, CompletionStage[java.util.List[In]]] = {
     import scala.jdk.CollectionConverters._
     new Sink(
-      scaladsl.Sink.seq[In].mapMaterializedValue(fut => fut.map(sq => sq.asJava)(ExecutionContext.parasitic).asJava))
+      scaladsl.Sink.seq[In].mapMaterializedValue(fut => fut.map(sq => sq.asJava)(using ExecutionContext.parasitic).asJava))
   }
 
   /**
@@ -344,16 +344,16 @@ object Sink {
    * Combine several sinks with fan-out strategy like `Broadcast` or `Balance` and returns `Sink`.
    */
   def combine[T, U](
-      output1: Sink[U, _],
-      output2: Sink[U, _],
-      rest: java.util.List[Sink[U, _]],
+      output1: Sink[U, ?],
+      output2: Sink[U, ?],
+      rest: java.util.List[Sink[U, ?]],
       @nowarn
       @deprecatedName(Symbol("strategy"))
       fanOutStrategy: function.Function[java.lang.Integer, Graph[UniformFanOutShape[T, U], NotUsed]])
       : Sink[T, NotUsed] = {
     import scala.jdk.CollectionConverters._
     val seq = if (rest != null) rest.asScala.map(_.asScala).toSeq else immutable.Seq()
-    new Sink(scaladsl.Sink.combine(output1.asScala, output2.asScala, seq: _*)(num => fanOutStrategy.apply(num)))
+    new Sink(scaladsl.Sink.combine(output1.asScala, output2.asScala, seq*)(num => fanOutStrategy.apply(num)))
   }
 
   /**
@@ -373,7 +373,7 @@ object Sink {
    * The fanoutGraph's outlets size must match the provides sinks'.
    */
   def combine[T, U, M](
-      sinks: java.util.List[_ <: Graph[SinkShape[U], M]],
+      sinks: java.util.List[? <: Graph[SinkShape[U], M]],
       fanOutStrategy: function.Function[java.lang.Integer, Graph[UniformFanOutShape[T, U], NotUsed]])
       : Sink[T, java.util.List[M]] = {
     val seq = if (sinks != null) sinks.asScala.collect {
@@ -441,7 +441,7 @@ object Sink {
     new Sink(
       scaladsl.Sink
         .lazyInit[T, M](
-          t => sinkFactory.apply(t).asScala.map(_.asScala)(ExecutionContext.parasitic),
+          t => sinkFactory.apply(t).asScala.map(_.asScala)(using ExecutionContext.parasitic),
           () => fallback.create())
         .mapMaterializedValue(_.asJava))
 
@@ -458,9 +458,9 @@ object Sink {
   def lazyInitAsync[T, M](
       sinkFactory: function.Creator[CompletionStage[Sink[T, M]]]): Sink[T, CompletionStage[Optional[M]]] = {
     val sSink = scaladsl.Sink
-      .lazyInitAsync[T, M](() => sinkFactory.create().asScala.map(_.asScala)(ExecutionContext.parasitic))
+      .lazyInitAsync[T, M](() => sinkFactory.create().asScala.map(_.asScala)(using ExecutionContext.parasitic))
       .mapMaterializedValue(fut =>
-        fut.map(_.fold(Optional.empty[M]())(m => Optional.ofNullable(m)))(ExecutionContext.parasitic).asJava)
+        fut.map(_.fold(Optional.empty[M]())(m => Optional.ofNullable(m)))(using ExecutionContext.parasitic).asJava)
     new Sink(sSink)
   }
 
@@ -497,7 +497,7 @@ object Sink {
    */
   def lazyCompletionStageSink[T, M](create: Creator[CompletionStage[Sink[T, M]]]): Sink[T, CompletionStage[M]] =
     new Sink(scaladsl.Sink.lazyFutureSink { () =>
-      create.create().asScala.map(_.asScala)((ExecutionContext.parasitic))
+      create.create().asScala.map(_.asScala)(using (ExecutionContext.parasitic))
     }).mapMaterializedValue(_.asJava)
 }
 
@@ -525,13 +525,13 @@ final class Sink[In, Mat](delegate: scaladsl.Sink[In, Mat]) extends Graph[SinkSh
    * Note that the `ActorSystem` can be used as the `systemProvider` parameter.
    */
   def runWith[M](source: Graph[SourceShape[In], M], systemProvider: ClassicActorSystemProvider): M =
-    asScala.runWith(source)(SystemMaterializer(systemProvider.classicSystem).materializer)
+    asScala.runWith(source)(using SystemMaterializer(systemProvider.classicSystem).materializer)
 
   /**
    * Connect this `Sink` to a `Source` and run it.
    */
   def runWith[M](source: Graph[SourceShape[In], M], materializer: Materializer): M =
-    asScala.runWith(source)(materializer)
+    asScala.runWith(source)(using materializer)
 
   /**
    * Transform this Sink by applying a function to each *incoming* upstream element before
@@ -548,7 +548,7 @@ final class Sink[In, Mat](delegate: scaladsl.Sink[In, Mat]) extends Graph[SinkSh
    * Transform only the materialized value of this Sink, leaving all other properties as they were.
    */
   def mapMaterializedValue[Mat2](f: function.Function[Mat, Mat2]): Sink[In, Mat2] =
-    new Sink(delegate.mapMaterializedValue(f.apply _))
+    new Sink(delegate.mapMaterializedValue(f.apply))
 
   /**
    * Materializes this Sink, immediately returning (1) its materialized value, and (2) a new Sink
@@ -563,7 +563,7 @@ final class Sink[In, Mat](delegate: scaladsl.Sink[In, Mat]) extends Graph[SinkSh
    */
   def preMaterialize(systemProvider: ClassicActorSystemProvider)
       : japi.Pair[Mat @uncheckedVariance, Sink[In @uncheckedVariance, NotUsed]] = {
-    val (mat, sink) = delegate.preMaterialize()(SystemMaterializer(systemProvider.classicSystem).materializer)
+    val (mat, sink) = delegate.preMaterialize()(using SystemMaterializer(systemProvider.classicSystem).materializer)
     akka.japi.Pair(mat, sink.asJava)
   }
 
@@ -577,7 +577,7 @@ final class Sink[In, Mat](delegate: scaladsl.Sink[In, Mat]) extends Graph[SinkSh
    */
   def preMaterialize(
       materializer: Materializer): japi.Pair[Mat @uncheckedVariance, Sink[In @uncheckedVariance, NotUsed]] = {
-    val (mat, sink) = delegate.preMaterialize()(materializer)
+    val (mat, sink) = delegate.preMaterialize()(using materializer)
     akka.japi.Pair(mat, sink.asJava)
   }
 

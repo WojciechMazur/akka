@@ -208,7 +208,7 @@ class ReliableDeliveryBenchmark {
   @Param(Array("50"))
   var window = 0
 
-  implicit var system: ActorSystem[Guardian.Command] = _
+  implicit var system: ActorSystem[Guardian.Command] = scala.compiletime.uninitialized
 
   implicit val askTimeout: akka.util.Timeout = akka.util.Timeout(timeout)
 

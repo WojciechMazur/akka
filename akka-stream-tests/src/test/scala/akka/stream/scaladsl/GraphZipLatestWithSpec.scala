@@ -18,7 +18,7 @@ class GraphZipLatestWithSpec extends TwoStreamsSetup {
 
   override type Outputs = Int
 
-  override def fixture(b: GraphDSL.Builder[_]): Fixture = new Fixture {
+  override def fixture(b: GraphDSL.Builder[?]): Fixture = new Fixture {
     val zip = b.add(ZipWith((_: Int) + (_: Int)))
     override def left: Inlet[Int] = zip.in0
     override def right: Inlet[Int] = zip.in1
@@ -219,7 +219,7 @@ class GraphZipLatestWithSpec extends TwoStreamsSetup {
 
       RunnableGraph
         .fromGraph(GraphDSL.create() { implicit b =>
-          val zip = b.add(ZipLatestWith(Person.apply _))
+          val zip = b.add(ZipLatestWith(Person.apply))
 
           Source.single("Caplin") ~> zip.in0
           Source.single("Capybara") ~> zip.in1

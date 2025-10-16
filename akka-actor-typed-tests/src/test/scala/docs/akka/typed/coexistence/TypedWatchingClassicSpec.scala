@@ -77,7 +77,7 @@ class TypedWatchingClassicSpec extends AnyWordSpec with LogCapturing {
       val system = classic.ActorSystem("TypedWatchingClassic")
       val typed = system.spawn(Typed.behavior, "Typed")
       //#create
-      val probe = TestProbe()(system)
+      val probe = TestProbe()(using system)
       probe.watch(typed.toClassic)
       probe.expectTerminated(typed.toClassic, 200.millis)
       TestKit.shutdownActorSystem(system)

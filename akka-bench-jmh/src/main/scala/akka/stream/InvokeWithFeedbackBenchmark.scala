@@ -20,8 +20,8 @@ import akka.stream.scaladsl._
 class InvokeWithFeedbackBenchmark {
   implicit val system: ActorSystem = ActorSystem("InvokeWithFeedbackBenchmark")
 
-  var sourceQueue: SourceQueueWithComplete[Int] = _
-  var sinkQueue: SinkQueueWithCancel[Int] = _
+  var sourceQueue: SourceQueueWithComplete[Int] = scala.compiletime.uninitialized
+  var sinkQueue: SinkQueueWithCancel[Int] = scala.compiletime.uninitialized
 
   val waitForResult = 100.millis
 

@@ -129,7 +129,7 @@ class FlowMapAsyncPartitionedSpec extends StreamSpec with WithLogCapturing {
           case (n, _) =>
             val promise = Promise[Done]()
             processingProbe.ref ! Elem(n, promise)
-            promise.future.map(_ => n)(ExecutionContext.parasitic)
+            promise.future.map(_ => n)(using ExecutionContext.parasitic)
         })(Keep.left)
         .toMat(Sink.seq[Int])(Keep.both)
         .run()

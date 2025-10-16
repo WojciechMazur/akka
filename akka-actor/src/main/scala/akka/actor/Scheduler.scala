@@ -143,7 +143,7 @@ trait Scheduler {
       delay: java.time.Duration,
       runnable: Runnable,
       executor: ExecutionContext): Cancellable = {
-    scheduleWithFixedDelay(initialDelay.toScala, delay.toScala)(runnable)(executor)
+    scheduleWithFixedDelay(initialDelay.toScala, delay.toScala)(runnable)(using executor)
   }
 
   /**
@@ -200,7 +200,7 @@ trait Scheduler {
       message: Any,
       executor: ExecutionContext,
       sender: ActorRef): Cancellable = {
-    scheduleWithFixedDelay(initialDelay.toScala, delay.toScala, receiver, message)(executor, sender)
+    scheduleWithFixedDelay(initialDelay.toScala, delay.toScala, receiver, message)(using executor, sender)
   }
 
   /**
@@ -239,7 +239,7 @@ trait Scheduler {
       implicit executor: ExecutionContext): Cancellable = {
     if (interval.length <= 0L)
       throw new IllegalArgumentException(s"Scheduling must use a positive interval (was $interval)")
-    schedule(initialDelay, interval, runnable)(executor)
+    schedule(initialDelay, interval, runnable)(using executor)
   }
 
   /**
@@ -278,7 +278,7 @@ trait Scheduler {
       interval: java.time.Duration,
       runnable: Runnable,
       executor: ExecutionContext): Cancellable = {
-    scheduleAtFixedRate(initialDelay.toScala, interval.toScala)(runnable)(executor)
+    scheduleAtFixedRate(initialDelay.toScala, interval.toScala)(runnable)(using executor)
   }
 
   /**
@@ -347,7 +347,7 @@ trait Scheduler {
       message: Any,
       executor: ExecutionContext,
       sender: ActorRef): Cancellable = {
-    scheduleAtFixedRate(initialDelay.toScala, interval.toScala, receiver, message)(executor, sender)
+    scheduleAtFixedRate(initialDelay.toScala, interval.toScala, receiver, message)(using executor, sender)
   }
 
   /**
@@ -386,7 +386,7 @@ trait Scheduler {
       message: Any,
       executor: ExecutionContext,
       sender: ActorRef): Cancellable = {
-    schedule(initialDelay.toScala, interval.toScala, receiver, message)(executor, sender)
+    schedule(initialDelay.toScala, interval.toScala, receiver, message)(using executor, sender)
   }
 
   /**
@@ -455,7 +455,7 @@ trait Scheduler {
       message: Any,
       executor: ExecutionContext,
       sender: ActorRef): Cancellable = {
-    scheduleOnce(delay.toScala, receiver, message)(executor, sender)
+    scheduleOnce(delay.toScala, receiver, message)(using executor, sender)
   }
 
   /**
@@ -493,7 +493,7 @@ trait Scheduler {
    * Note: For scheduling within actors `AbstractActorWithTimers` should be preferred.
    */
   def scheduleOnce(delay: java.time.Duration, runnable: Runnable)(implicit executor: ExecutionContext): Cancellable = {
-    scheduleOnce(delay.toScala, runnable)(executor)
+    scheduleOnce(delay.toScala, runnable)(using executor)
   }
 
   /**

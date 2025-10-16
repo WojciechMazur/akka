@@ -156,7 +156,7 @@ class ReceiveTimeoutSpec extends AkkaSpec() {
       val ticks = system.scheduler.scheduleWithFixedDelay(100.millis, 100.millis) { () =>
         timeoutActor ! TransparentTick
         timeoutActor ! Identify(None)
-      }(system.dispatcher)
+      }(using system.dispatcher)
 
       Await.ready(timeoutLatch, TestLatch.DefaultTimeout)
       ticks.cancel()

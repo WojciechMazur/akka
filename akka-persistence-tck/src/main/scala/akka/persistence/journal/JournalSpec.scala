@@ -48,8 +48,8 @@ abstract class JournalSpec(config: Config)
 
   implicit lazy val system: ActorSystem = ActorSystem("JournalSpec", config.withFallback(JournalSpec.config))
 
-  private var senderProbe: TestProbe = _
-  private var receiverProbe: TestProbe = _
+  private var senderProbe: TestProbe = scala.compiletime.uninitialized
+  private var receiverProbe: TestProbe = scala.compiletime.uninitialized
 
   override protected def supportsSerialization: CapabilityFlag = true
 

@@ -247,7 +247,7 @@ class LazyFlowSpec extends StreamSpec("""
           .maybe[Int]
           .viaMat(Flow.lazyFutureFlow(() => promise.future))(Keep.right)
           .toMat(Sink.seq)(Keep.both)
-          .run()(expendableMaterializer)
+          .run()(using expendableMaterializer)
 
       val deferredMatVal = result._1
       val list = result._2

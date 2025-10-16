@@ -128,13 +128,13 @@ private[akka] class Recovering[C, S](
 
   // FIXME remove instrumentation hook method in 2.10.0
   @InternalStableApi
-  def onRecoveryStart(context: ActorContext[_]): Unit = ()
+  def onRecoveryStart(context: ActorContext[?]): Unit = ()
   // FIXME remove instrumentation hook method in 2.10.0
   @InternalStableApi
-  def onRecoveryComplete(context: ActorContext[_]): Unit = ()
+  def onRecoveryComplete(context: ActorContext[?]): Unit = ()
   // FIXME remove instrumentation hook method in 2.10.0
   @InternalStableApi
-  def onRecoveryFailed(context: ActorContext[_], reason: Throwable): Unit = ()
+  def onRecoveryFailed(context: ActorContext[?], reason: Throwable): Unit = ()
 
   private def onRecoveryTimeout(): Behavior[InternalProtocol] = {
     val ex = new RecoveryTimedOut(s"Recovery timed out, didn't get state within ${setup.settings.recoveryTimeout}")

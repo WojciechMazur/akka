@@ -23,7 +23,7 @@ import akka.testkit.TestEvent
 
 trait ActorSystemLifecycle {
 
-  protected var _system: ActorSystem = _
+  protected var _system: ActorSystem = scala.compiletime.uninitialized
 
   implicit final def system: ActorSystem = _system
 

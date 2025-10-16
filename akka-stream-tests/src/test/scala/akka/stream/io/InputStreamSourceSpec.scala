@@ -99,7 +99,7 @@ class InputStreamSourceSpec extends StreamSpec(UnboundedMailboxConfig) {
       val mat = ActorMaterializer()
       val source = StreamConverters.fromInputStream(() => inputStreamFor(Array(1, 2, 3)))
       val pubSink = Sink.asPublisher[ByteString](false)
-      val (f, neverPub) = source.toMat(pubSink)(Keep.both).run()(mat)
+      val (f, neverPub) = source.toMat(pubSink)(Keep.both).run()(using mat)
       val c = TestSubscriber.manualProbe[ByteString]()
       neverPub.subscribe(c)
       c.expectSubscription()

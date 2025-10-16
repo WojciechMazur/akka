@@ -24,7 +24,7 @@ import akka.util.OptionVal
   val out = Outlet[Out]("FutureFlow.out")
 
   override protected def initialAttributes: Attributes =
-    DefaultAttributes.futureFlow and SourceLocation.forLambda(futureFlow)
+    DefaultAttributes.futureFlow `and` SourceLocation.forLambda(futureFlow)
 
   override val shape: FlowShape[In, Out] = FlowShape(in, out)
 
@@ -45,7 +45,7 @@ import akka.util.OptionVal
             Initializing.onFuture(tryFlow)
           case None =>
             val cb = getAsyncCallback(Initializing.onFuture)
-            futureFlow.onComplete(cb.invoke)(ExecutionContext.parasitic)
+            futureFlow.onComplete(cb.invoke)(using ExecutionContext.parasitic)
             //in case both ports are closed before future completion
             setKeepGoing(true)
         }

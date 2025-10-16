@@ -168,7 +168,7 @@ class RetrySpec extends AkkaSpec with RetrySupport {
     within(3 seconds) {
       Await.ready(retried, remaining)
       failCount shouldBe 3
-      retried.value.get shouldBe a[scala.util.Failure[_]]
+      retried.value.get shouldBe a[scala.util.Failure[?]]
       retried.failed.value.get.get shouldBe an[IllegalArgumentException]
     }
   }

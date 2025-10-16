@@ -293,7 +293,7 @@ object ShardCoordinator {
         currentShardAllocations: Map[ActorRef, immutable.IndexedSeq[ShardId]],
         rebalanceInProgress: Set[ShardId]): Future[Set[ShardId]] = {
       if (rebalanceInProgress.size < maxSimultaneousRebalance) {
-        val sortedRegionEntries = regionEntriesFor(currentShardAllocations).toVector.sorted(ShardSuitabilityOrdering)
+        val sortedRegionEntries = regionEntriesFor(currentShardAllocations).toVector.sorted(using ShardSuitabilityOrdering)
         if (isAGoodTimeToRebalance(sortedRegionEntries)) {
           val (_, leastShards) = mostSuitableRegion(sortedRegionEntries)
           // even if it is to another new node.

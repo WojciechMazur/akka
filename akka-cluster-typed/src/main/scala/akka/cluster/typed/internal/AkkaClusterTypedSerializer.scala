@@ -53,7 +53,7 @@ private[akka] final class AkkaClusterTypedSerializer(override val system: Extend
         s"Unimplemented deserialization of message with manifest [$manifest] in [${getClass.getName}]")
   }
 
-  private def pubSubPublishToBinary(m: TopicImpl.MessagePublished[_]): Array[Byte] = {
+  private def pubSubPublishToBinary(m: TopicImpl.MessagePublished[?]): Array[Byte] = {
     ClusterMessages.PubSubMessagePublished
       .newBuilder()
       .setMessage(payloadSupport.payloadBuilder(m.message))
@@ -73,7 +73,7 @@ private[akka] final class AkkaClusterTypedSerializer(override val system: Extend
     b.build().toByteArray
   }
 
-  private def pubSubMessageFromBinary(bytes: Array[Byte]): TopicImpl.MessagePublished[_] = {
+  private def pubSubMessageFromBinary(bytes: Array[Byte]): TopicImpl.MessagePublished[?] = {
     val parsed = ClusterMessages.PubSubMessagePublished.parseFrom(bytes)
     val userMessage = payloadSupport.deserializePayload(parsed.getMessage)
     TopicImpl.MessagePublished(userMessage)

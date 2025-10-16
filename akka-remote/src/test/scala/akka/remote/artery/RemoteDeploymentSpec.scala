@@ -115,7 +115,7 @@ class RemoteDeploymentSpec
   "Remoting" must {
 
     "create and supervise children on remote node" in {
-      val senderProbe = TestProbe()(masterSystem)
+      val senderProbe = TestProbe()(using masterSystem)
       val r = masterSystem.actorOf(Props[Echo1](), "blub")
       r.path.toString should ===(
         s"akka://${system.name}@localhost:${port}/remote/akka/${masterSystem.name}@localhost:${masterPort}/user/blub")
@@ -124,7 +124,7 @@ class RemoteDeploymentSpec
       senderProbe.expectMsg(42)
       EventFilter[Exception]("wrong name", occurrences = 1).intercept {
         r ! "throwInvalidActorNameException"
-      }(masterSystem)
+      }(using masterSystem)
       senderProbe.expectMsg("preRestart")
       r.tell(43, senderProbe.ref)
       senderProbe.expectMsg(43)
@@ -133,7 +133,7 @@ class RemoteDeploymentSpec
     }
 
     "create and supervise children on remote node for unknown exception" in {
-      val senderProbe = TestProbe()(masterSystem)
+      val senderProbe = TestProbe()(using masterSystem)
       val r = masterSystem.actorOf(Props[Echo1](), "blub2")
       r.path.toString should ===(
         s"akka://${system.name}@localhost:${port}/remote/akka/${masterSystem.name}@localhost:${masterPort}/user/blub2")
@@ -142,7 +142,7 @@ class RemoteDeploymentSpec
       senderProbe.expectMsg(42)
       EventFilter[Exception]("Serialization of [java.lang.Exception] failed. crash", occurrences = 1).intercept {
         r ! "throwException"
-      }(masterSystem)
+      }(using masterSystem)
       senderProbe.expectMsg("preRestart")
       r.tell(43, senderProbe.ref)
       senderProbe.expectMsg(43)
@@ -159,7 +159,7 @@ class RemoteDeploymentSpec
 
         watch(child)
         expectTerminated(child)
-      }(masterSystem)
+      }(using masterSystem)
     }
 
     "deliver all messages" in {
@@ -171,7 +171,7 @@ class RemoteDeploymentSpec
         masterSystem.actorOf(parentProps(testActor), s"parent-$i")
       }.toVector
 
-      val probes = Vector.fill(numParents, numChildren)(TestProbe()(masterSystem))
+      val probes = Vector.fill(numParents, numChildren)(TestProbe()(using masterSystem))
       val childProps = Props[Echo1]()
       for (p <- (0 until numParents); c <- (0 until numChildren)) {
         parents(p).tell((childProps, numMessages), probes(p)(c).ref)
@@ -191,7 +191,7 @@ class RemoteDeploymentSpec
     }
 
     "not deploy actor not listed in allow list" in {
-      val senderProbe = TestProbe()(masterSystem)
+      val senderProbe = TestProbe()(using masterSystem)
       EventFilter[NotAllowedClassRemoteDeploymentAttemptException](occurrences = 1).intercept {
         val r = masterSystem.actorOf(Props[NotAllowed](), "danger-mouse")
         r.path.toString should ===(

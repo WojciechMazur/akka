@@ -183,7 +183,7 @@ import akka.remote.artery.ThisActorSystemQuarantinedEvent
 
   // overridden in tests
   protected def newStableDeadline(): Deadline = Deadline.now + stableAfter
-  var stableDeadline: Deadline = _
+  var stableDeadline: Deadline = scala.compiletime.uninitialized
   def resetStableDeadline(): Unit = {
     stableDeadline = newStableDeadline()
   }

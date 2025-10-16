@@ -20,8 +20,8 @@ import java.util.function.Consumer
 
   override def createLogic(inheritedAttributes: Attributes): GraphStageLogic =
     new GraphStageLogic(shape) with OutHandler with Consumer[T] {
-      private[this] var stream: java.util.stream.BaseStream[T, S] = _
-      private[this] var iter: java.util.Spliterator[T] = _
+      private var stream: java.util.stream.BaseStream[T, S] = scala.compiletime.uninitialized
+      private var iter: java.util.Spliterator[T] = scala.compiletime.uninitialized
 
       setHandler(out, this)
 

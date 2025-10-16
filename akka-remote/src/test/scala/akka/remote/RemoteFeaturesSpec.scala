@@ -145,12 +145,12 @@ class RemoteFeaturesDisabledSpec extends RemoteFeaturesSpec(RemoteFeaturesSpec.d
       expectMsgType[ActorIdentity].ref
         .forall(_.path == RootActorPath(address(masterSystem)) / "user" / actorName) shouldBe true
 
-      val senderProbe = TestProbe()(masterSystem)
+      val senderProbe = TestProbe()(using masterSystem)
       masterRef.tell(42, senderProbe.ref)
       senderProbe.expectMsg(42)
       EventFilter[Exception]("crash", occurrences = 1).intercept {
         masterRef ! "throwException"
-      }(masterSystem)
+      }(using masterSystem)
       senderProbe.expectMsg("preRestart")
       masterRef.tell(43, senderProbe.ref)
       senderProbe.expectMsg(43)

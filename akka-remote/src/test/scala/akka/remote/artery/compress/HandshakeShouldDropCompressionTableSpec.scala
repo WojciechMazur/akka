@@ -60,7 +60,7 @@ class HandshakeShouldDropCompressionTableSpec
       // listen for compression table events
       val aProbe = TestProbe()
       val a1Probe = TestProbe()
-      val b1Probe = TestProbe()(systemB)
+      val b1Probe = TestProbe()(using systemB)
       system.eventStream.subscribe(aProbe.ref, classOf[Event])
       systemB.eventStream.subscribe(b1Probe.ref, classOf[Event])
 

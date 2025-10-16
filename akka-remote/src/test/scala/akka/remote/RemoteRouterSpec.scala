@@ -103,7 +103,7 @@ class RemoteRouterSpec extends AkkaSpec("""
   "A Remote Router" must {
 
     "deploy its children on remote host driven by configuration" in {
-      val probe = TestProbe()(masterSystem)
+      val probe = TestProbe()(using masterSystem)
       val router = masterSystem.actorOf(RoundRobinPool(2).props(echoActorProps), "blub")
       val replies = collectRouteePaths(probe, router, 5)
       val children = replies.toSet
@@ -114,7 +114,7 @@ class RemoteRouterSpec extends AkkaSpec("""
     }
 
     "deploy its children on remote host driven by programmatic definition" in {
-      val probe = TestProbe()(masterSystem)
+      val probe = TestProbe()(using masterSystem)
       val router = masterSystem.actorOf(
         new RemoteRouterConfig(RoundRobinPool(2), Seq(Address(protocol, sysName, "localhost", port)))
           .props(echoActorProps),
@@ -128,7 +128,7 @@ class RemoteRouterSpec extends AkkaSpec("""
     }
 
     "deploy dynamic resizable number of children on remote host driven by configuration" in {
-      val probe = TestProbe()(masterSystem)
+      val probe = TestProbe()(using masterSystem)
       val router = masterSystem.actorOf(FromConfig.props(echoActorProps), "elastic-blub")
       val replies = collectRouteePaths(probe, router, 5000)
       val children = replies.toSet
@@ -139,7 +139,7 @@ class RemoteRouterSpec extends AkkaSpec("""
     }
 
     "deploy remote routers based on configuration" in {
-      val probe = TestProbe()(masterSystem)
+      val probe = TestProbe()(using masterSystem)
       val router = masterSystem.actorOf(FromConfig.props(echoActorProps), "remote-blub")
       router.path.address.toString should ===(s"$protocol://${sysName}@localhost:${port}")
       val replies = collectRouteePaths(probe, router, 5)
@@ -153,7 +153,7 @@ class RemoteRouterSpec extends AkkaSpec("""
     }
 
     "deploy remote routers based on explicit deployment" in {
-      val probe = TestProbe()(masterSystem)
+      val probe = TestProbe()(using masterSystem)
       val router = masterSystem.actorOf(
         RoundRobinPool(2)
           .props(echoActorProps)
@@ -171,7 +171,7 @@ class RemoteRouterSpec extends AkkaSpec("""
     }
 
     "let remote deployment be overridden by local configuration" in {
-      val probe = TestProbe()(masterSystem)
+      val probe = TestProbe()(using masterSystem)
       val router = masterSystem.actorOf(
         RoundRobinPool(2)
           .props(echoActorProps)
@@ -189,7 +189,7 @@ class RemoteRouterSpec extends AkkaSpec("""
     }
 
     "let remote deployment router be overridden by local configuration" in {
-      val probe = TestProbe()(masterSystem)
+      val probe = TestProbe()(using masterSystem)
       val router = masterSystem.actorOf(
         RoundRobinPool(2)
           .props(echoActorProps)
@@ -207,7 +207,7 @@ class RemoteRouterSpec extends AkkaSpec("""
     }
 
     "let remote deployment be overridden by remote configuration" in {
-      val probe = TestProbe()(masterSystem)
+      val probe = TestProbe()(using masterSystem)
       val router = masterSystem.actorOf(
         RoundRobinPool(2)
           .props(echoActorProps)
@@ -225,7 +225,7 @@ class RemoteRouterSpec extends AkkaSpec("""
     }
 
     "set supplied supervisorStrategy" in {
-      val probe = TestProbe()(masterSystem)
+      val probe = TestProbe()(using masterSystem)
       val escalator = OneForOneStrategy() {
         case e => probe.ref ! e; SupervisorStrategy.Escalate
       }
@@ -238,12 +238,12 @@ class RemoteRouterSpec extends AkkaSpec("""
       router.tell(GetRoutees, probe.ref)
       EventFilter[ActorKilledException](occurrences = 1).intercept {
         probe.expectMsgType[Routees].routees.head.send(Kill, testActor)
-      }(masterSystem)
+      }(using masterSystem)
       probe.expectMsgType[ActorKilledException]
     }
 
     "load settings from config for local router" in {
-      val probe = TestProbe()(masterSystem)
+      val probe = TestProbe()(using masterSystem)
       val router = masterSystem.actorOf(FromConfig.props(echoActorProps), "round")
       val replies = collectRouteePaths(probe, router, 10)
       val children = replies.toSet
@@ -254,7 +254,7 @@ class RemoteRouterSpec extends AkkaSpec("""
     "load settings from config for local child router of system actor" in {
       // we don't really support deployment configuration of system actors, but
       // it's used for the pool of the SimpleDnsManager "/IO-DNS/inet-address"
-      val probe = TestProbe()(masterSystem)
+      val probe = TestProbe()(using masterSystem)
       val parent = masterSystem.asInstanceOf[ExtendedActorSystem].systemActorOf(Props[Parent](), "sys-parent")
       parent.tell((FromConfig.props(echoActorProps), "round"), probe.ref)
       val router = probe.expectMsgType[ActorRef]

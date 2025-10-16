@@ -215,7 +215,7 @@ class MapWithResourceSpec extends StreamSpec(UnboundedMailboxConfig) {
         .asInstanceOf[PhasedFusingActorMaterializer]
         .supervisor
         .tell(StreamSupervisor.GetChildren, testActor)
-      val ref = expectMsgType[Children].children.find(_.path.toString contains "mapWithResource").get
+      val ref = expectMsgType[Children].children.find(_.path.toString `contains` "mapWithResource").get
       try assertDispatcher(ref, ActorAttributes.IODispatcher.dispatcher)
       finally p.cancel()
     }
@@ -382,7 +382,7 @@ class MapWithResourceSpec extends StreamSpec(UnboundedMailboxConfig) {
           Some(List("End"))
         })
         .mapConcat(identity)
-        .runWith(Sink.never)(mat)
+        .runWith(Sink.never)(using mat)
       mat.shutdown()
       matVal.failed.futureValue shouldBe an[AbruptTerminationException]
       Await.result(promise.future, 3.seconds) shouldBe Done

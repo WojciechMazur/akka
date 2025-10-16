@@ -35,7 +35,7 @@ object CircuitBreakersRegistry extends ExtensionId[CircuitBreakersRegistry] with
   /**
    * Returns the canonical ExtensionId for this Extension
    */
-  override def lookup: ExtensionId[_ <: Extension] = CircuitBreakersRegistry
+  override def lookup: ExtensionId[? <: Extension] = CircuitBreakersRegistry
 
   /**
    * Returns an instance of the extension identified by this ExtensionId instance.
@@ -96,6 +96,6 @@ final class CircuitBreakersRegistry(system: ExtendedActorSystem) extends Extensi
       exponentialBackoffFactor,
       randomFactor,
       allowExceptions,
-      telemetry)(system.dispatcher)
+      telemetry)(using system.dispatcher)
   }
 }

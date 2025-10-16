@@ -98,10 +98,10 @@ object Adapter {
   def toTyped(sys: akka.actor.ActorSystem): ActorSystem[Void] =
     sys.toTyped.asInstanceOf[ActorSystem[Void]]
 
-  def toClassic(sys: ActorSystem[_]): akka.actor.ActorSystem =
+  def toClassic(sys: ActorSystem[?]): akka.actor.ActorSystem =
     sys.toClassic
 
-  def toClassic(ctx: ActorContext[_]): actor.ActorContext =
+  def toClassic(ctx: ActorContext[?]): actor.ActorContext =
     ActorContextAdapter.toClassic(ctx)
 
   def watch[U](ctx: akka.actor.ActorContext, other: ActorRef[U]): Unit =
@@ -110,25 +110,25 @@ object Adapter {
   def unwatch[U](ctx: akka.actor.ActorContext, other: ActorRef[U]): Unit =
     ctx.unwatch(other)
 
-  def stop(ctx: akka.actor.ActorContext, child: ActorRef[_]): Unit =
+  def stop(ctx: akka.actor.ActorContext, child: ActorRef[?]): Unit =
     ctx.stop(child)
 
-  def watch[U](ctx: ActorContext[_], other: akka.actor.ActorRef): Unit =
+  def watch[U](ctx: ActorContext[?], other: akka.actor.ActorRef): Unit =
     ctx.watch(other)
 
-  def unwatch[U](ctx: ActorContext[_], other: akka.actor.ActorRef): Unit =
+  def unwatch[U](ctx: ActorContext[?], other: akka.actor.ActorRef): Unit =
     ctx.unwatch(other)
 
-  def stop(ctx: ActorContext[_], child: akka.actor.ActorRef): Unit =
+  def stop(ctx: ActorContext[?], child: akka.actor.ActorRef): Unit =
     ctx.stop(child)
 
-  def actorOf(ctx: ActorContext[_], props: akka.actor.Props): akka.actor.ActorRef =
+  def actorOf(ctx: ActorContext[?], props: akka.actor.Props): akka.actor.ActorRef =
     ActorContextAdapter.toClassic(ctx).actorOf(props)
 
-  def actorOf(ctx: ActorContext[_], props: akka.actor.Props, name: String): akka.actor.ActorRef =
+  def actorOf(ctx: ActorContext[?], props: akka.actor.Props, name: String): akka.actor.ActorRef =
     ActorContextAdapter.toClassic(ctx).actorOf(props, name)
 
-  def toClassic(ref: ActorRef[_]): akka.actor.ActorRef =
+  def toClassic(ref: ActorRef[?]): akka.actor.ActorRef =
     ref.toClassic
 
   def toTyped[T](ref: akka.actor.ActorRef): ActorRef[T] =

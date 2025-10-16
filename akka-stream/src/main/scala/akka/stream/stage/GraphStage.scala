@@ -59,7 +59,7 @@ abstract class GraphStageWithMaterializedValue[+S <: Shape, +M] extends Graph[S,
 
   protected def initialAttributes: Attributes = Attributes.none
 
-  private var _traversalBuilder: TraversalBuilder = _
+  private var _traversalBuilder: TraversalBuilder = scala.compiletime.uninitialized
 
   /**
    * INTERNAL API
@@ -233,7 +233,7 @@ object GraphStageLogic {
     def ref: ActorRef = functionRef
 
     @volatile
-    private[this] var behavior = initialReceive
+    private var behavior = initialReceive
 
     /** INTERNAL API */
     private[akka] def internalReceive(pack: (ActorRef, Any)): Unit = {
@@ -332,7 +332,7 @@ abstract class GraphStageLogic private[stream] (val inCount: Int, val outCount: 
    *
    * If possible a link back to the operator that the logic was created with, used for debugging.
    */
-  private[stream] var originalStage: OptionVal[GraphStageWithMaterializedValue[_ <: Shape, _]] = OptionVal.None
+  private[stream] var originalStage: OptionVal[GraphStageWithMaterializedValue[? <: Shape, ?]] = OptionVal.None
 
   /**
    * INTERNAL API
@@ -368,7 +368,7 @@ abstract class GraphStageLogic private[stream] (val inCount: Int, val outCount: 
   /**
    * INTERNAL API
    */
-  private[this] var _interpreter: GraphInterpreter = _
+  private var _interpreter: GraphInterpreter = scala.compiletime.uninitialized
 
   /**
    * INTERNAL API
@@ -446,7 +446,7 @@ abstract class GraphStageLogic private[stream] (val inCount: Int, val outCount: 
   /**
    * Assigns callbacks for the events for an [[Inlet]]
    */
-  final protected def setHandler(in: Inlet[_], handler: InHandler): Unit = {
+  final protected def setHandler(in: Inlet[?], handler: InHandler): Unit = {
     handlers(in.id) = handler
     if (_interpreter != null) _interpreter.setHandler(conn(in), handler)
   }
@@ -454,7 +454,7 @@ abstract class GraphStageLogic private[stream] (val inCount: Int, val outCount: 
   /**
    * Assign callbacks for linear operator for both [[Inlet]] and [[Outlet]]
    */
-  final protected def setHandlers(in: Inlet[_], out: Outlet[_], handler: InHandler with OutHandler): Unit = {
+  final protected def setHandlers(in: Inlet[?], out: Outlet[?], handler: InHandler & OutHandler): Unit = {
     setHandler(in, handler)
     setHandler(out, handler)
   }
@@ -462,29 +462,29 @@ abstract class GraphStageLogic private[stream] (val inCount: Int, val outCount: 
   /**
    * Retrieves the current callback for the events on the given [[Inlet]]
    */
-  final protected def getHandler(in: Inlet[_]): InHandler = {
+  final protected def getHandler(in: Inlet[?]): InHandler = {
     handlers(in.id).asInstanceOf[InHandler]
   }
 
   /**
    * Assigns callbacks for the events for an [[Outlet]]
    */
-  final protected def setHandler(out: Outlet[_], handler: OutHandler): Unit = {
+  final protected def setHandler(out: Outlet[?], handler: OutHandler): Unit = {
     handlers(out.id + inCount) = handler
     if (_interpreter != null) _interpreter.setHandler(conn(out), handler)
   }
 
-  private def conn(in: Inlet[_]): Connection = portToConn(in.id)
-  private def conn(out: Outlet[_]): Connection = portToConn(out.id + inCount)
+  private def conn(in: Inlet[?]): Connection = portToConn(in.id)
+  private def conn(out: Outlet[?]): Connection = portToConn(out.id + inCount)
 
   /**
    * Retrieves the current callback for the events on the given [[Outlet]]
    */
-  final protected def getHandler(out: Outlet[_]): OutHandler = {
+  final protected def getHandler(out: Outlet[?]): OutHandler = {
     handlers(out.id + inCount).asInstanceOf[OutHandler]
   }
 
-  private def getNonEmittingHandler(out: Outlet[_]): OutHandler =
+  private def getNonEmittingHandler(out: Outlet[?]): OutHandler =
     getHandler(out) match {
       case e: Emitting[_] => e.previous
       case other          => other
@@ -691,7 +691,7 @@ abstract class GraphStageLogic private[stream] (val inCount: Int, val outCount: 
   /**
    * INTERNAL API
    */
-  @InternalApi private[stream] var lastCancellationCause: Throwable = _
+  @InternalApi private[stream] var lastCancellationCause: Throwable = scala.compiletime.uninitialized
 
   /**
    * Automatically invokes [[cancel]] or [[complete]] on all the input or output ports that have been called,
@@ -749,13 +749,13 @@ abstract class GraphStageLogic private[stream] (val inCount: Int, val outCount: 
   private def cleanUpSubstreams(optionalFailureCause: OptionVal[Throwable]): Unit = {
     _subInletsAndOutlets.foreach {
       case inlet: SubSinkInlet[_] =>
-        val subSink = inlet.sink.asInstanceOf[SubSink[_]]
+        val subSink = inlet.sink.asInstanceOf[SubSink[?]]
         optionalFailureCause match {
           case OptionVal.Some(cause) => subSink.cancelSubstream(cause)
           case _                     => subSink.cancelSubstream()
         }
       case outlet: SubSourceOutlet[_] =>
-        val subSource = outlet.source.asInstanceOf[SubSource[_]]
+        val subSource = outlet.source.asInstanceOf[SubSource[?]]
         optionalFailureCause match {
           case OptionVal.Some(cause) => subSource.failSubstream(cause)
           case _                     => subSource.completeSubstream()
@@ -853,7 +853,7 @@ abstract class GraphStageLogic private[stream] (val inCount: Int, val outCount: 
    * handler upon receiving the `onPush()` signal (before invoking the `andThen` function).
    */
   final protected def read[T](in: Inlet[T], andThen: Procedure[T], onClose: Effect): Unit = {
-    read(in)(andThen.apply, onClose.apply _)
+    read(in)(andThen.apply, (() => onClose.apply()))
   }
 
   /**
@@ -861,15 +861,15 @@ abstract class GraphStageLogic private[stream] (val inCount: Int, val outCount: 
    * This will reinstall the replaced handler that was in effect before the `read`
    * call.
    */
-  final protected def abortReading(in: Inlet[_]): Unit =
+  final protected def abortReading(in: Inlet[?]): Unit =
     getHandler(in) match {
       case r: Reading[_] =>
         setHandler(in, r.previous)
       case _ =>
     }
 
-  private def requireNotReading(in: Inlet[_]): Unit =
-    if (getHandler(in).isInstanceOf[Reading[_]])
+  private def requireNotReading(in: Inlet[?]): Unit =
+    if (getHandler(in).isInstanceOf[Reading[?]])
       throw new IllegalStateException("already reading on inlet " + in)
 
   /**
@@ -947,7 +947,7 @@ abstract class GraphStageLogic private[stream] (val inCount: Int, val outCount: 
    */
   final protected def emitMultiple[T](out: Outlet[T], elems: java.util.Iterator[T], andThen: Effect): Unit = {
     import scala.jdk.CollectionConverters._
-    emitMultiple(out, elems.asScala, andThen.apply _)
+    emitMultiple(out, elems.asScala, (() => andThen.apply()))
   }
 
   /**
@@ -1001,7 +1001,7 @@ abstract class GraphStageLogic private[stream] (val inCount: Int, val outCount: 
   final protected def emit[T](out: Outlet[T], elem: T): Unit = emit(out, elem, DoNothing)
 
   final protected def emit[T](out: Outlet[T], elem: T, andThen: Effect): Unit = {
-    emit(out, elem, andThen.apply _)
+    emit(out, elem, (() => andThen.apply()))
   }
 
   /**
@@ -1009,7 +1009,7 @@ abstract class GraphStageLogic private[stream] (val inCount: Int, val outCount: 
    * This will reinstall the replaced handler that was in effect before the `emit`
    * call.
    */
-  final protected def abortEmitting(out: Outlet[_]): Unit =
+  final protected def abortEmitting(out: Outlet[?]): Unit =
     getHandler(out) match {
       case e: Emitting[_] => setHandler(out, e.previous)
       case _              =>
@@ -1023,8 +1023,8 @@ abstract class GraphStageLogic private[stream] (val inCount: Int, val outCount: 
 
   private abstract class Emitting[T](val out: Outlet[T], val previous: OutHandler, andThen: () => Unit)
       extends OutHandler {
-    private var followUps: Emitting[T] = _
-    private var followUpsTail: Emitting[T] = _
+    private var followUps: Emitting[T] = scala.compiletime.uninitialized
+    private var followUpsTail: Emitting[T] = scala.compiletime.uninitialized
 
     protected def followUp(): Unit = {
       setHandler(out, previous)
@@ -1036,11 +1036,11 @@ abstract class GraphStageLogic private[stream] (val inCount: Int, val outCount: 
          * we should add it to the end of emission queue
          */
         val currentHandler = getHandler(out)
-        if (currentHandler.isInstanceOf[Emitting[_]])
+        if (currentHandler.isInstanceOf[Emitting[?]])
           addFollowUp(currentHandler.asInstanceOf[Emitting[T]])
 
         val next = dequeue()
-        if (next.isInstanceOf[EmittingCompletion[_]]) {
+        if (next.isInstanceOf[EmittingCompletion[?]]) {
 
           /*
            * If next element is emitting completion and there are some elements after it,
@@ -1277,13 +1277,13 @@ abstract class GraphStageLogic private[stream] (val inCount: Int, val outCount: 
   final protected def createAsyncCallback[T](handler: Procedure[T]): AsyncCallback[T] =
     getAsyncCallback(handler.apply)
 
-  private var callbacksWaitingForInterpreter: List[ConcurrentAsyncCallback[_]] = Nil
+  private var callbacksWaitingForInterpreter: List[ConcurrentAsyncCallback[?]] = Nil
   // is used for two purposes: keep track of running callbacks and signal that the
   // stage has stopped to fail incoming async callback invocations by being set to null
   private val asyncCallbacksInProgress: AtomicReference[java.util.Set[Promise[Done]]] =
     new AtomicReference(ConcurrentHashMap.newKeySet[Promise[Done]]())
 
-  private var _stageActor: StageActor = _
+  private var _stageActor: StageActor = scala.compiletime.uninitialized
   final def stageActor: StageActor = _stageActor match {
     case null => throw StageActorRefNotInitializedException()
     case ref  => ref
@@ -1293,16 +1293,16 @@ abstract class GraphStageLogic private[stream] (val inCount: Int, val outCount: 
   // when this stage completes/fails, not threadsafe only accessed from stream machinery callbacks etc.
   private var _subInletsAndOutlets: Set[AnyRef] = Set.empty
 
-  private def created(inlet: SubSinkInlet[_]): Unit =
+  private def created(inlet: SubSinkInlet[?]): Unit =
     _subInletsAndOutlets += inlet
 
-  private def completedOrFailed(inlet: SubSinkInlet[_]): Unit =
+  private def completedOrFailed(inlet: SubSinkInlet[?]): Unit =
     _subInletsAndOutlets -= inlet
 
-  private def created(outlet: SubSourceOutlet[_]): Unit =
+  private def created(outlet: SubSourceOutlet[?]): Unit =
     _subInletsAndOutlets += outlet
 
-  private def completedOrFailed(outlet: SubSourceOutlet[_]): Unit =
+  private def completedOrFailed(outlet: SubSourceOutlet[?]): Unit =
     _subInletsAndOutlets -= outlet
 
   /**
@@ -1339,7 +1339,7 @@ abstract class GraphStageLogic private[stream] (val inCount: Int, val outCount: 
       receive: ((ActorRef, Any)) => Unit): StageActor =
     _stageActor match {
       case null =>
-        _stageActor = new StageActor(eagerMaterializer, getAsyncCallback _, receive, stageActorName)
+        _stageActor = new StageActor(eagerMaterializer, getAsyncCallback, receive, stageActorName)
         _stageActor
       case existing =>
         existing.become(receive)
@@ -1422,7 +1422,7 @@ abstract class GraphStageLogic private[stream] (val inCount: Int, val outCount: 
   class SubSinkInlet[T](name: String) {
     import ActorSubscriberMessage._
 
-    private var handler: InHandler = _
+    private var handler: InHandler = scala.compiletime.uninitialized
     private var elem: T = null.asInstanceOf[T]
     private var closed = false
     private var pulled = false
@@ -1442,7 +1442,7 @@ abstract class GraphStageLogic private[stream] (val inCount: Int, val outCount: 
           handler.onUpstreamFailure(ex)
           GraphStageLogic.this.completedOrFailed(this)
       }
-    }.invoke _)
+    }.invoke)
 
     GraphStageLogic.this.created(this)
 
@@ -1501,7 +1501,7 @@ abstract class GraphStageLogic private[stream] (val inCount: Int, val outCount: 
    */
   class SubSourceOutlet[T](name: String) {
 
-    private var handler: OutHandler = _
+    private var handler: OutHandler = scala.compiletime.uninitialized
     private var available = false
     private var closed = false
 
@@ -1664,7 +1664,7 @@ abstract class TimerGraphStageLogic(_shape: Shape) extends GraphStageLogic(_shap
   private val keyToTimers = mutable.Map[Any, Timer]()
   private val timerIdGen = Iterator.from(1)
 
-  private var _timerAsyncCallback: AsyncCallback[Scheduled] = _
+  private var _timerAsyncCallback: AsyncCallback[Scheduled] = scala.compiletime.uninitialized
   private def getTimerAsyncCallback: AsyncCallback[Scheduled] = {
     if (_timerAsyncCallback eq null)
       _timerAsyncCallback = getAsyncCallback(onInternalTimer)

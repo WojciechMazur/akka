@@ -168,7 +168,7 @@ abstract class JournalPerfSpec(config: Config)
   /** Number of measurement iterations each test will be run. */
   def measurementIterations: Int = 10
 
-  private val commands = Vector(1 to eventsCount: _*)
+  private val commands = Vector(1 to eventsCount*)
 
   "A PersistentActor's performance" must {
     s"measure: persistAsync()-ing $eventsCount events" in {

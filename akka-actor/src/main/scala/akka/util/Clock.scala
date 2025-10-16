@@ -78,7 +78,7 @@ import akka.annotation.InternalStableApi
 
   scheduler.scheduleWithFixedDelay(updateInterval, updateInterval) { () =>
     update()
-  }(executionContext)
+  }(using executionContext)
 
   @tailrec private def update(): Unit = {
     val current = time.get()

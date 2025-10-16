@@ -59,7 +59,7 @@ import akka.util.ByteString
       implicit def self: ActorRef = stageActor.ref
 
       val connectionFlowsAwaitingInitialization = new AtomicLong()
-      var listener: ActorRef = _
+      var listener: ActorRef = scala.compiletime.uninitialized
       val unbindPromise = Promise[Unit]()
       var unbindStarted = false
 
@@ -86,7 +86,7 @@ import akka.util.ByteString
                 thisStage.tell(Unbind, thisStage)
               }
               unbindPromise.future
-            }, unbindPromise.future.map(_ => Done)(ExecutionContext.parasitic)))
+            }, unbindPromise.future.map(_ => Done)(using ExecutionContext.parasitic)))
           case f: CommandFailed =>
             val ex = new BindFailedException {
               // cannot modify the actual exception class for compatibility reasons
@@ -250,7 +250,7 @@ private[stream] object ConnectionSourceStage {
 
     // Set once (in preStart for inbound connections, in 'connecting' for outbound connections)
     // After that remains immutable
-    private var connection: ActorRef = _
+    private var connection: ActorRef = scala.compiletime.uninitialized
 
     @nowarn("msg=deprecated")
     private val writeBufferSize = inheritedAttributes
@@ -578,7 +578,7 @@ private[stream] object ConnectionSourceStage {
       remoteAddress,
       eagerMaterializer)
 
-    (logic, localAddressPromise.future.map(OutgoingConnection(remoteAddress, _))(ExecutionContext.parasitic))
+    (logic, localAddressPromise.future.map(OutgoingConnection(remoteAddress, _))(using ExecutionContext.parasitic))
   }
 
   override def toString = s"TCP-to($remoteAddress)"

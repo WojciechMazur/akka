@@ -43,10 +43,10 @@ private[akka] final class InputStreamSource(factory: () => InputStream, chunkSiz
     val logic = new GraphStageLogicWithLogging(shape) with OutHandler {
       private val buffer = new Array[Byte](chunkSize)
       private var readBytesTotal = 0L
-      private var inputStream: InputStream = _
+      private var inputStream: InputStream = scala.compiletime.uninitialized
       private def isClosed = mat.isCompleted
 
-      override protected def logSource: Class[_] = classOf[InputStreamSource]
+      override protected def logSource: Class[?] = classOf[InputStreamSource]
 
       override def preStart(): Unit = {
         try {

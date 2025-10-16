@@ -38,7 +38,7 @@ class SubInletOutletSpec extends StreamSpec {
       val in = Inlet[String]("in")
       val out = Outlet[String]("out")
 
-      @volatile var subCompletion: AnyRef = _
+      @volatile var subCompletion: AnyRef = scala.compiletime.uninitialized
 
       override val shape = FlowShape(in, out)
 
@@ -52,7 +52,7 @@ class SubInletOutletSpec extends StreamSpec {
         override def preStart(): Unit = {
           sideChannel
             .watchTermination() { (_, done) =>
-              done.onComplete(c => subCompletion = c)(ExecutionContext.parasitic)
+              done.onComplete(c => subCompletion = c)(using ExecutionContext.parasitic)
               NotUsed
             }
             .runWith(Sink.fromGraph(subIn.sink))
@@ -149,7 +149,7 @@ class SubInletOutletSpec extends StreamSpec {
 
       override val shape = SinkShape(in)
 
-      @volatile var subCompletion: AnyRef = _
+      @volatile var subCompletion: AnyRef = scala.compiletime.uninitialized
 
       override def createLogic(inheritedAttributes: Attributes): GraphStageLogic = new GraphStageLogic(shape) {
         val subOut = new SubSourceOutlet[String]("subout")
@@ -158,7 +158,7 @@ class SubInletOutletSpec extends StreamSpec {
           Source
             .fromGraph(subOut.source)
             .runWith(Sink.ignore)
-            .onComplete(t => subCompletion = t)(ExecutionContext.parasitic)
+            .onComplete(t => subCompletion = t)(using ExecutionContext.parasitic)
           subOut.setHandler(new OutHandler {
             override def onPull(): Unit = pull(in)
           })

@@ -167,7 +167,7 @@ class MemberOrderingSpec extends AnyWordSpec with Matchers {
       val m8 = m(address.copy(port = Some(9000)), Up)
       val expected = IndexedSeq(m7, m8, m1, m2, m3, m4, m5, m6)
       val shuffled = Random.shuffle(expected)
-      shuffled.sorted(Member.leaderStatusOrdering) should ===(expected)
+      shuffled.sorted(using Member.leaderStatusOrdering) should ===(expected)
     }
   }
 }

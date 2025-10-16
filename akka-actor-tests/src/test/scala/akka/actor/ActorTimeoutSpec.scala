@@ -30,7 +30,7 @@ class ActorTimeoutSpec extends AkkaSpec {
 
     "use explicitly supplied timeout" in {
       val echo = system.actorOf(Props.empty)
-      val f = echo.?("hallo")(testTimeout)
+      val f = echo.?("hallo")(using testTimeout)
       intercept[AskTimeoutException] { Await.result(f, testTimeout + leeway) }
     }
   }

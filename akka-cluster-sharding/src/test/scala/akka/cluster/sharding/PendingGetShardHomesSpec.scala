@@ -17,7 +17,7 @@ import akka.actor.ActorSystem
 
 class PendingGetShardHomesSpec extends AnyWordSpec with BeforeAndAfterAll with Matchers {
   val Empty = new PendingGetShardHomes(Map.empty)
-  var testKit: TestKit = _
+  var testKit: TestKit = scala.compiletime.uninitialized
   implicit def system: ActorSystem = testKit.system
 
   override def beforeAll(): Unit = {

@@ -155,7 +155,7 @@ class FlowAskSpec extends StreamSpec {
       val c = TestSubscriber.manualProbe[Reply]()
       Source(1 to 5)
         .map(s => s"$s + nope")
-        .ask[Reply](4)(dontReply)(akka.util.Timeout(10.millis), implicitly[ClassTag[Reply]])
+        .ask[Reply](4)(dontReply)(using akka.util.Timeout(10.millis), implicitly[ClassTag[Reply]])
         .to(Sink.fromSubscriber(c))
         .run()
       c.expectSubscription().request(10)

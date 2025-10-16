@@ -49,7 +49,7 @@ import scala.jdk.CollectionConverters._
 
       // To be able to optimize for SingleSource without materializing them the queue may hold either
       // SubSinkInlet[T] or SingleSource
-      var queue: BufferImpl[AnyRef] = _
+      var queue: BufferImpl[AnyRef] = scala.compiletime.uninitialized
 
       override def preStart(): Unit = queue = BufferImpl(breadth, enclosingAttributes)
 
@@ -491,7 +491,7 @@ import scala.jdk.CollectionConverters._
     case SubstreamCancelStrategies.Drain     => false
   }
 
-  override protected def initialAttributes: Attributes = DefaultAttributes.split and SourceLocation.forLambda(p)
+  override protected def initialAttributes: Attributes = DefaultAttributes.split `and` SourceLocation.forLambda(p)
 
   override def createLogic(inheritedAttributes: Attributes): GraphStageLogic =
     new TimerGraphStageLogic(shape) with InHandler with OutHandler { parent =>
@@ -715,8 +715,8 @@ import scala.jdk.CollectionConverters._
 
   override def createLogic(attr: Attributes) = new GraphStageLogic(shape) with InHandler {
     // check for previous materialization eagerly so we fail with a more useful stacktrace
-    private[this] val materializationException: OptionVal[IllegalStateException] =
-      if (status.get.isInstanceOf[AsyncCallback[_]])
+    private val materializationException: OptionVal[IllegalStateException] =
+      if (status.get.isInstanceOf[AsyncCallback[?]])
         OptionVal.Some(createMaterializedTwiceException())
       else
         OptionVal.None
@@ -810,8 +810,8 @@ import scala.jdk.CollectionConverters._
 
   override def createLogic(inheritedAttributes: Attributes) = new GraphStageLogic(shape) with OutHandler {
     // check for previous materialization eagerly so we fail with a more useful stacktrace
-    private[this] val materializationException: OptionVal[IllegalStateException] =
-      if (status.get.isInstanceOf[AsyncCallback[_]])
+    private val materializationException: OptionVal[IllegalStateException] =
+      if (status.get.isInstanceOf[AsyncCallback[?]])
         OptionVal.Some(createMaterializedTwiceException())
       else
         OptionVal.None

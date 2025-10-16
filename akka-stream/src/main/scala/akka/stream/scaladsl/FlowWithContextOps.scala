@@ -100,7 +100,7 @@ trait FlowWithContextOps[+Out, +Ctx, +Mat] {
    */
   def mapAsync[Out2](parallelism: Int)(f: Out => Future[Out2]): Repr[Out2, Ctx] =
     via(flow.mapAsync(parallelism) {
-      case (e, ctx) => f(e).map(o => (o, ctx))(ExecutionContext.parasitic)
+      case (e, ctx) => f(e).map(o => (o, ctx))(using ExecutionContext.parasitic)
     })
 
   /**
@@ -115,7 +115,7 @@ trait FlowWithContextOps[+Out, +Ctx, +Mat] {
     }
     val pairF = { (pair: (Out, Ctx), partition: P) =>
       val (elem, context) = pair
-      f(elem, partition).map(_ -> context)(ExecutionContext.parasitic)
+      f(elem, partition).map(_ -> context)(using ExecutionContext.parasitic)
     }
 
     via(flow.mapAsyncPartitioned(parallelism, perPartition)(pairPartitioner)(pairF))
@@ -226,7 +226,7 @@ trait FlowWithContextOps[+Out, +Ctx, +Mat] {
   def log(name: String, extract: Out => Any = ConstantFun.scalaIdentityFunction)(
       implicit log: LoggingAdapter = null): Repr[Out, Ctx] = {
     val extractWithContext: ((Out, Ctx)) => Any = { case (e, _) => extract(e) }
-    via(flow.log(name, extractWithContext)(log))
+    via(flow.log(name, extractWithContext)(using log))
   }
 
   /**
@@ -240,7 +240,7 @@ trait FlowWithContextOps[+Out, +Ctx, +Mat] {
       extract: Out => Any = ConstantFun.scalaIdentityFunction)(
       implicit log: MarkerLoggingAdapter = null): Repr[Out, Ctx] = {
     val extractWithContext: ((Out, Ctx)) => Any = { case (e, _) => extract(e) }
-    via(flow.logWithMarker(name, marker.tupled, extractWithContext)(log))
+    via(flow.logWithMarker(name, marker.tupled, extractWithContext)(using log))
   }
 
   /**

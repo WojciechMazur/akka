@@ -33,7 +33,7 @@ import akka.stream.stage._
   override def createLogic(inheritedAttributes: Attributes): GraphStageLogic =
     new TimerGraphStageLogic(shape) with InHandler with OutHandler {
       private val control = controlFactory()
-      private var currentElement: T = _
+      private var currentElement: T = scala.compiletime.uninitialized
 
       override def preStart(): Unit = control.initIfNotShared()
 

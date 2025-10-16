@@ -48,7 +48,7 @@ class MaterializerWithAttributesSpec
       Source
         .fromGraph(attributesSource)
         .to(Sink.ignore)
-        .run()(Materializer(system))
+        .run()(using Materializer(system))
         .get[Attributes.Name]
         .map(_.n) shouldNot contain("foo")
     }
@@ -60,7 +60,7 @@ class MaterializerWithAttributesSpec
         implicit val materializer = Materializer(context, Attributes.name("bar"))
 
         val firstAttributes = Source.fromGraph(attributesSource).to(Sink.ignore).run()
-        val secondAttributes = Source.fromGraph(attributesSource).to(Sink.ignore).run()(Materializer(context))
+        val secondAttributes = Source.fromGraph(attributesSource).to(Sink.ignore).run()(using Materializer(context))
 
         sender() ! firstAttributes
         sender() ! secondAttributes

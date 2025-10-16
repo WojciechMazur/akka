@@ -55,7 +55,7 @@ class FramingBenchmark {
   implicit val system: ActorSystem = ActorSystem("test", config)
 
   // Safe to be benchmark scoped because the flows we construct in this bench are stateless
-  var flow: Source[ByteString, NotUsed] = _
+  var flow: Source[ByteString, NotUsed] = scala.compiletime.uninitialized
 
   @Param(Array("32", "64", "128", "256", "512", "1024"))
   var messageSize = 0

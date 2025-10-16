@@ -51,9 +51,9 @@ class FileSourcesBenchmark {
   @Param(Array("2048"))
   var bufSize = 0
 
-  var fileChannelSource: Source[ByteString, Future[IOResult]] = _
-  var fileInputStreamSource: Source[ByteString, Future[IOResult]] = _
-  var ioSourceLinesIterator: Source[ByteString, NotUsed] = _
+  var fileChannelSource: Source[ByteString, Future[IOResult]] = scala.compiletime.uninitialized
+  var fileInputStreamSource: Source[ByteString, Future[IOResult]] = scala.compiletime.uninitialized
+  var ioSourceLinesIterator: Source[ByteString, NotUsed] = scala.compiletime.uninitialized
 
   @Setup
   def setup(): Unit = {

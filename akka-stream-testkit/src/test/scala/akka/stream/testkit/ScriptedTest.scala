@@ -28,8 +28,8 @@ trait ScriptedTest extends Matchers {
 
   class ScriptException(msg: String) extends RuntimeException(msg)
 
-  def toPublisher[In, Out]: (Source[Out, _], Materializer) => Publisher[Out] =
-    (f, m) => f.runWith(Sink.asPublisher(false))(m)
+  def toPublisher[In, Out]: (Source[Out, ?], Materializer) => Publisher[Out] =
+    (f, m) => f.runWith(Sink.asPublisher(false))(using m)
 
   object Script {
     def apply[In, Out](phases: (Seq[In], Seq[Out])*): Script[In, Out] = {
@@ -238,7 +238,7 @@ trait ScriptedTest extends Matchers {
   @nowarn("msg=deprecated")
   def runScript[In, Out, M](script: Script[In, Out])(op: Flow[In, In, NotUsed] => Flow[In, Out, M])(
       implicit system: ActorSystem): Unit =
-    runScript(script, SystemMaterializer(system).materializer.settings)(op)(system)
+    runScript(script, SystemMaterializer(system).materializer.settings)(op)(using system)
 
   def runScript[In, Out, M](
       script: Script[In, Out],

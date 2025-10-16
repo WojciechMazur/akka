@@ -61,7 +61,7 @@ class SliceRangeShardAllocationStrategySpec extends AkkaSpec {
       relativeLimit: Double = 0.1) = {
     new SliceRangeShardAllocationStrategy(absoluteLimit, relativeLimit) {
       override protected def clusterState: CurrentClusterState =
-        CurrentClusterState(SortedSet(members: _*))
+        CurrentClusterState(SortedSet(members*))
 
       override protected def selfMember: Member = members.head
     }

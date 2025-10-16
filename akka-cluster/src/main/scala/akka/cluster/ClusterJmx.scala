@@ -157,7 +157,7 @@ private[akka] class ClusterJmx(cluster: Cluster, log: LoggingAdapter) {
 
       def getClusterStatus: String = {
         val members = clusterView.members.toSeq
-          .sorted(Member.ordering)
+          .sorted(using Member.ordering)
           .map { m =>
             s"""{
               |      "address": "${m.address}",

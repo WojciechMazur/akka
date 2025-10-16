@@ -22,7 +22,7 @@ class FlowPrefixAndTailSpec extends StreamSpec("""
 
     val testException = new Exception("test") with NoStackTrace
 
-    def newHeadSink = Sink.head[(immutable.Seq[Int], Source[Int, _])]
+    def newHeadSink = Sink.head[(immutable.Seq[Int], Source[Int, ?])]
 
     "work on empty input" in {
       val futureSink = newHeadSink
@@ -106,7 +106,7 @@ class FlowPrefixAndTailSpec extends StreamSpec("""
       tail.to(Sink.fromSubscriber(subscriber2)).run()
       val ex = subscriber2.expectSubscriptionAndError()
       ex.getMessage should ===("Substream Source(TailSource) cannot be materialized more than once")
-      ex.getStackTrace.exists(_.getClassName contains "FlowPrefixAndTailSpec") shouldBe true
+      ex.getStackTrace.exists(_.getClassName `contains` "FlowPrefixAndTailSpec") shouldBe true
 
       subscriber1.requestNext(3).expectComplete()
     }
@@ -121,14 +121,14 @@ class FlowPrefixAndTailSpec extends StreamSpec("""
             StreamSubscriptionTimeoutSettings(StreamSubscriptionTimeoutTerminationMode.cancel, ms.millisecond)))
 
       val futureSink = newHeadSink
-      val fut = Source(1 to 2).prefixAndTail(1).runWith(futureSink)(tightTimeoutMaterializer)
+      val fut = Source(1 to 2).prefixAndTail(1).runWith(futureSink)(using tightTimeoutMaterializer)
       val (takes, tail) = Await.result(fut, 3.seconds)
       takes should be(Seq(1))
 
       val subscriber = TestSubscriber.probe[Int]()
       Thread.sleep(1000)
 
-      tail.to(Sink.fromSubscriber(subscriber)).run()(tightTimeoutMaterializer)
+      tail.to(Sink.fromSubscriber(subscriber)).run()(using tightTimeoutMaterializer)
       subscriber.expectSubscriptionAndError().getMessage should ===(
         s"Substream Source(TailSource) has not been materialized in ${ms} milliseconds")
     }
@@ -140,14 +140,14 @@ class FlowPrefixAndTailSpec extends StreamSpec("""
             StreamSubscriptionTimeoutSettings(StreamSubscriptionTimeoutTerminationMode.noop, 1.millisecond)))
 
       val futureSink = newHeadSink
-      val fut = Source(1 to 2).prefixAndTail(1).runWith(futureSink)(tightTimeoutMaterializer)
+      val fut = Source(1 to 2).prefixAndTail(1).runWith(futureSink)(using tightTimeoutMaterializer)
       val (takes, tail) = Await.result(fut, 3.seconds)
       takes should be(Seq(1))
 
       val subscriber = TestSubscriber.probe[Int]()
       Thread.sleep(200)
 
-      tail.to(Sink.fromSubscriber(subscriber)).run()(tightTimeoutMaterializer)
+      tail.to(Sink.fromSubscriber(subscriber)).run()(using tightTimeoutMaterializer)
       subscriber.expectSubscription().request(2)
       subscriber.expectNext(2).expectComplete()
     }
@@ -161,7 +161,7 @@ class FlowPrefixAndTailSpec extends StreamSpec("""
 
     "handle onError when no substream open" in {
       val publisher = TestPublisher.manualProbe[Int]()
-      val subscriber = TestSubscriber.manualProbe[(immutable.Seq[Int], Source[Int, _])]()
+      val subscriber = TestSubscriber.manualProbe[(immutable.Seq[Int], Source[Int, ?])]()
 
       Source.fromPublisher(publisher).prefixAndTail(3).to(Sink.fromSubscriber(subscriber)).run()
 
@@ -179,7 +179,7 @@ class FlowPrefixAndTailSpec extends StreamSpec("""
 
     "handle onError when substream is open" in {
       val publisher = TestPublisher.manualProbe[Int]()
-      val subscriber = TestSubscriber.manualProbe[(immutable.Seq[Int], Source[Int, _])]()
+      val subscriber = TestSubscriber.manualProbe[(immutable.Seq[Int], Source[Int, ?])]()
 
       Source.fromPublisher(publisher).prefixAndTail(1).to(Sink.fromSubscriber(subscriber)).run()
 
@@ -206,7 +206,7 @@ class FlowPrefixAndTailSpec extends StreamSpec("""
 
     "handle master stream cancellation" in {
       val publisher = TestPublisher.manualProbe[Int]()
-      val subscriber = TestSubscriber.manualProbe[(immutable.Seq[Int], Source[Int, _])]()
+      val subscriber = TestSubscriber.manualProbe[(immutable.Seq[Int], Source[Int, ?])]()
 
       Source.fromPublisher(publisher).prefixAndTail(3).to(Sink.fromSubscriber(subscriber)).run()
 
@@ -224,7 +224,7 @@ class FlowPrefixAndTailSpec extends StreamSpec("""
 
     "handle substream cancellation" in {
       val publisher = TestPublisher.manualProbe[Int]()
-      val subscriber = TestSubscriber.manualProbe[(immutable.Seq[Int], Source[Int, _])]()
+      val subscriber = TestSubscriber.manualProbe[(immutable.Seq[Int], Source[Int, ?])]()
 
       Source.fromPublisher(publisher).prefixAndTail(1).to(Sink.fromSubscriber(subscriber)).run()
 
@@ -250,7 +250,7 @@ class FlowPrefixAndTailSpec extends StreamSpec("""
 
     "pass along early cancellation" in {
       val up = TestPublisher.manualProbe[Int]()
-      val down = TestSubscriber.manualProbe[(immutable.Seq[Int], Source[Int, _])]()
+      val down = TestSubscriber.manualProbe[(immutable.Seq[Int], Source[Int, ?])]()
 
       val flowSubscriber = Source.asSubscriber[Int].prefixAndTail(1).to(Sink.fromSubscriber(down)).run()
 

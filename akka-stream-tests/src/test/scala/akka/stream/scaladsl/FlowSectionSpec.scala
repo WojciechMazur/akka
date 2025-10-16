@@ -73,7 +73,7 @@ class FlowSectionSpec extends StreamSpec(FlowSectionSpec.config) {
       val f2 = Flow[Int]
         .map(sendThreadNameTo(customDispatcher.ref))
         .map(x => x)
-        .withAttributes(dispatcher("my-dispatcher1") and name("separate-disptacher"))
+        .withAttributes(dispatcher("my-dispatcher1") `and` name("separate-disptacher"))
 
       Source(0 to 2).via(f1).via(f2).runWith(Sink.ignore)
 

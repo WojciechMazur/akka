@@ -28,8 +28,8 @@ class StreamAttributeDocSpec extends StreamSpec("my-stream-dispatcher = \"akka.t
           Source(1 to 10)
             .map(_.toString)
             .toMat(Sink.foreach(println))(Keep.right)
-            .withAttributes(Attributes.inputBuffer(4, 4) and
-            ActorAttributes.dispatcher("my-stream-dispatcher") and
+            .withAttributes(Attributes.inputBuffer(4, 4) `and`
+            ActorAttributes.dispatcher("my-stream-dispatcher") `and`
             TcpAttributes.tcpWriteBufferSize(2048))
 
         stream.run()

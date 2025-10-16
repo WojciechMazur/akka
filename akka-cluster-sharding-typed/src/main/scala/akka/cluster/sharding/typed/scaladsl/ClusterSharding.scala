@@ -29,7 +29,7 @@ import akka.util.Timeout
 
 object ClusterSharding extends ExtensionId[ClusterSharding] {
 
-  override def createExtension(system: ActorSystem[_]): ClusterSharding =
+  override def createExtension(system: ActorSystem[?]): ClusterSharding =
     new ClusterShardingImpl(system)
 
   /**
@@ -220,7 +220,7 @@ trait ClusterSharding extends Extension { javadslSelf: javadsl.ClusterSharding =
    * is also available in the [[EntityContext]]. The entity type must first be initialized
    * with the [[ClusterSharding.init]] method.
    */
-  def shard(typeKey: EntityTypeKey[_]): ActorRef[ClusterSharding.ShardCommand]
+  def shard(typeKey: EntityTypeKey[?]): ActorRef[ClusterSharding.ShardCommand]
 
   /**
    * The default `ShardAllocationStrategy` is configured by `least-shard-allocation-strategy` properties.
@@ -531,7 +531,7 @@ object EntityTypeKey {
    * @tparam Res The response protocol, what the other actor sends back
    */
   def ?[Res](message: ActorRef[Res] => M)(implicit timeout: Timeout): Future[Res] =
-    this.ask(message)(timeout)
+    this.ask(message)(using timeout)
 
   /**
    * INTERNAL API
@@ -541,7 +541,7 @@ object EntityTypeKey {
 }
 
 object ClusterShardingSetup {
-  def apply[T <: Extension](createExtension: ActorSystem[_] => ClusterSharding): ClusterShardingSetup =
+  def apply[T <: Extension](createExtension: ActorSystem[?] => ClusterSharding): ClusterShardingSetup =
     new ClusterShardingSetup(createExtension(_))
 
 }
@@ -551,5 +551,5 @@ object ClusterShardingSetup {
  * to replace the default implementation of the [[ClusterSharding]] extension. Intended
  * for tests that need to replace extension with stub/mock implementations.
  */
-final class ClusterShardingSetup(createExtension: java.util.function.Function[ActorSystem[_], ClusterSharding])
+final class ClusterShardingSetup(createExtension: java.util.function.Function[ActorSystem[?], ClusterSharding])
     extends ExtensionSetup[ClusterSharding](ClusterSharding, createExtension)

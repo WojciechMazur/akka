@@ -22,7 +22,7 @@ import akka.util.Helpers.toRootLowerCase
  */
 @InternalApi
 private[akka] object ClusterReceptionistSettings {
-  def apply(system: ActorSystem[_]): ClusterReceptionistSettings =
+  def apply(system: ActorSystem[?]): ClusterReceptionistSettings =
     apply(system.settings.config.getConfig("akka.cluster.typed.receptionist"))
 
   def apply(config: Config): ClusterReceptionistSettings = {

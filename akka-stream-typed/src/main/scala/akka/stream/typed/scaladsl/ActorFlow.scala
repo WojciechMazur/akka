@@ -93,7 +93,7 @@ object ActorFlow {
   @implicitNotFound("Missing an implicit akka.util.Timeout for the ask() stage")
   def ask[I, Q, A](ref: ActorRef[Q])(makeMessage: (I, ActorRef[A]) => Q)(
       implicit timeout: Timeout): Flow[I, A, NotUsed] =
-    ask(parallelism = 2)(ref)(makeMessage)(timeout)
+    ask(parallelism = 2)(ref)(makeMessage)(using timeout)
 
   /**
    * Use the `ask` pattern to send a request-reply message to the target `ref` actor.
@@ -173,7 +173,7 @@ object ActorFlow {
       implicit timeout: Timeout): Flow[(I, Ctx), (A, Ctx), NotUsed] =
     askImpl[(I, Ctx), Q, A, (A, Ctx)](parallelism)(ref)(
       (in, r) => makeMessage(in._1, r),
-      (in, o: Future[A]) => o.map(a => a -> in._2)(ExecutionContext.parasitic))
+      (in, o: Future[A]) => o.map(a => a -> in._2)(using ExecutionContext.parasitic))
 
   /**
    * Use for messages whose response is known to be a [[akka.pattern.StatusReply]]. When a [[akka.pattern.StatusReply#success]] response
@@ -193,7 +193,7 @@ object ActorFlow {
       makeMessage: (I, ActorRef[StatusReply[A]]) => Q)(implicit timeout: Timeout): Flow[(I, Ctx), (A, Ctx), NotUsed] = {
     askImpl[(I, Ctx), Q, StatusReply[A], (StatusReply[A], Ctx)](parallelism)(ref)(
       (in, r) => makeMessage(in._1, r),
-      (in, o: Future[StatusReply[A]]) => o.map(a => a -> in._2)(ExecutionContext.parasitic)).map {
+      (in, o: Future[StatusReply[A]]) => o.map(a => a -> in._2)(using ExecutionContext.parasitic)).map {
       case (StatusReply.Success(a), ctx) => a.asInstanceOf[A] -> ctx
       case (StatusReply.Error(err), _)   => throw err
       case _                             => throw new RuntimeException() // compiler exhaustiveness check pleaser

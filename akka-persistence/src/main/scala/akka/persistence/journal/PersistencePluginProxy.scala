@@ -67,7 +67,7 @@ object PersistencePluginProxyExtension
     with ExtensionIdProvider {
   override def createExtension(system: ExtendedActorSystem): PersistencePluginProxyExtensionImpl =
     new PersistencePluginProxyExtensionImpl(system)
-  override def lookup: ExtensionId[_ <: Extension] = PersistencePluginProxyExtension
+  override def lookup: ExtensionId[? <: Extension] = PersistencePluginProxyExtension
   override def get(system: ActorSystem): PersistencePluginProxyExtensionImpl = super.get(system)
   override def get(system: ClassicActorSystemProvider): PersistencePluginProxyExtensionImpl = super.get(system)
 }
@@ -116,7 +116,7 @@ final class PersistencePluginProxy(config: Config) extends Actor with Stash with
         }
       }
 
-      context.system.scheduler.scheduleOnce(initTimeout, self, InitTimeout)(context.dispatcher)
+      context.system.scheduler.scheduleOnce(initTimeout, self, InitTimeout)(using context.dispatcher)
     }
   }
 

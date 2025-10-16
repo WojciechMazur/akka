@@ -63,7 +63,7 @@ class RemoteContextAskSpec
 
     "work" in {
       val node1 = Cluster(system)
-      val node1Probe = TestProbe[AnyRef]()(system)
+      val node1Probe = TestProbe[AnyRef]()(using system)
       node1.manager ! Join(node1.selfMember.address)
 
       Receptionist(system).ref ! Receptionist.Subscribe(pingPongKey, node1Probe.ref)
@@ -73,7 +73,7 @@ class RemoteContextAskSpec
       val node2 = Cluster(system2)
       node2.manager ! Join(node1.selfMember.address)
 
-      val node2Probe = TestProbe[AnyRef]()(system2)
+      val node2Probe = TestProbe[AnyRef]()(using system2)
       Receptionist(system2).ref ! Receptionist.Register(pingPongKey, system2, node2Probe.ref)
       node2Probe.expectMessageType[Registered]
 

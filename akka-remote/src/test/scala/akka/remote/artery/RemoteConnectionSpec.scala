@@ -74,7 +74,7 @@ class RemoteConnectionSpec extends ArteryMultiNodeSpec with ImplicitSender {
         selectionFromLocalToRemote2.tell("ping2a", localProbe.ref)
         // doesn't get through
         localProbe.expectNoMessage()
-      }(localSystem)
+      }(using localSystem)
       RARP(localSystem).provider.transport
         .asInstanceOf[ArteryTransport]
         .association(RARP(remoteSystem2).provider.getDefaultAddress)
@@ -85,7 +85,7 @@ class RemoteConnectionSpec extends ArteryMultiNodeSpec with ImplicitSender {
         selectionFromRemote2ToLocal.tell("ping2b", remote2Probe.ref)
         // doesn't get through in other direction
         remote2Probe.expectNoMessage()
-      }(localSystem)
+      }(using localSystem)
 
       awaitAssert {
         RARP(remoteSystem2).provider.transport
@@ -159,7 +159,7 @@ class RemoteConnectionSpec extends ArteryMultiNodeSpec with ImplicitSender {
         selectionFromRemote2ToLocal.tell("ping2b", remote2Probe.ref)
         // doesn't get through
         localProbe.expectNoMessage()
-      }(localSystem)
+      }(using localSystem)
       RARP(localSystem).provider.transport
         .asInstanceOf[ArteryTransport]
         .association(RARP(remoteSystem2).provider.getDefaultAddress)
@@ -170,7 +170,7 @@ class RemoteConnectionSpec extends ArteryMultiNodeSpec with ImplicitSender {
         selectionFromLocalToRemote2.tell("ping2a", localProbe.ref)
         // doesn't get through in other direction
         remote2Probe.expectNoMessage()
-      }(localSystem)
+      }(using localSystem)
 
       awaitAssert {
         RARP(remoteSystem2).provider.transport

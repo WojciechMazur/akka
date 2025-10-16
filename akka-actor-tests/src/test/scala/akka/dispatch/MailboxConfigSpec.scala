@@ -83,7 +83,7 @@ abstract class MailboxSpec extends AkkaSpec with BeforeAndAfterAll with BeforeAn
   }
 
   //CANDIDATE FOR TESTKIT
-  def spawn[T <: AnyRef](fun: => T): Future[T] = Future(fun)(ExecutionContext.global)
+  def spawn[T <: AnyRef](fun: => T): Future[T] = Future(fun)(using ExecutionContext.global)
 
   def createMessageInvocation(msg: Any): Envelope = Envelope(msg, system.deadLetters, system)
 

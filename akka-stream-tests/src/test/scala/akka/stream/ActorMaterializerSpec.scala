@@ -35,7 +35,7 @@ object IndirectMaterializerCreation extends ExtensionId[IndirectMaterializerCrea
 @nowarn
 class IndirectMaterializerCreation(ex: ExtendedActorSystem) extends Extension {
   // extension instantiation blocked on materializer (which has Await.result inside)
-  implicit val mat: ActorMaterializer = ActorMaterializer()(ex)
+  implicit val mat: ActorMaterializer = ActorMaterializer()(using ex)
 
   def futureThing(n: Int): Future[Int] = {
     Source.single(n).runWith(Sink.head)
@@ -94,7 +94,7 @@ class ActorMaterializerSpec extends StreamSpec with ImplicitSender {
     "properly shut down actors associated with it" in {
       val m = ActorMaterializer.create(system)
 
-      val f = Source.fromPublisher(TestPublisher.probe[Int]()(system)).runFold(0)(_ + _)(m)
+      val f = Source.fromPublisher(TestPublisher.probe[Int]()(using system)).runFold(0)(_ + _)(using m)
 
       m.shutdown()
 
@@ -105,7 +105,7 @@ class ActorMaterializerSpec extends StreamSpec with ImplicitSender {
       val m = ActorMaterializer.create(system)
       m.shutdown()
       (the[IllegalStateException] thrownBy {
-        Source(1 to 5).runWith(Sink.ignore)(m)
+        Source(1 to 5).runWith(Sink.ignore)(using m)
       } should have).message("Trying to materialize stream after materializer has been shutdown")
     }
 
@@ -119,14 +119,14 @@ class ActorMaterializerSpec extends StreamSpec with ImplicitSender {
             m.shutdown()
             Thread.sleep(100)
           }
-          .runWith(Sink.ignore)(m)
+          .runWith(Sink.ignore)(using m)
       } should have).message("Materializer shutdown while materializing stream")
     }
 
     "shut down the supervisor actor it encapsulates" in {
       val m = ActorMaterializer.create(system).asInstanceOf[PhasedFusingActorMaterializer]
 
-      Source.maybe[Any].to(Sink.ignore).run()(m)
+      Source.maybe[Any].to(Sink.ignore).run()(using m)
       m.supervisor ! StreamSupervisor.GetChildren
       expectMsgType[StreamSupervisor.Children]
       m.shutdown()
@@ -161,7 +161,7 @@ object ActorMaterializerSpec {
   class ActorWithMaterializer(p: TestProbe) extends Actor {
     private val settings: ActorMaterializerSettings =
       ActorMaterializerSettings(context.system).withDispatcher("akka.test.stream-dispatcher")
-    implicit val mat: ActorMaterializer = ActorMaterializer(settings)(context)
+    implicit val mat: ActorMaterializer = ActorMaterializer(settings)(using context)
 
     Source
       .repeat("hello")

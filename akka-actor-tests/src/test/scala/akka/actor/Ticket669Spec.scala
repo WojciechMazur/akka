@@ -31,7 +31,7 @@ class Ticket669Spec extends AkkaSpec with BeforeAndAfterAll with ImplicitSender 
           system.actorOf(Props(new Supervisor(AllForOneStrategy(5, 10 seconds)(List(classOf[Exception])))))
         val supervised = Await.result((supervisor ? Props[Supervised]()).mapTo[ActorRef], timeout.duration)
 
-        supervised.!("test")(testActor)
+        supervised.!("test")(using testActor)
         expectMsg("failure1")
         system.stop(supervisor)
       }
@@ -43,7 +43,7 @@ class Ticket669Spec extends AkkaSpec with BeforeAndAfterAll with ImplicitSender 
           system.actorOf(Props(new Supervisor(AllForOneStrategy(maxNrOfRetries = 0)(List(classOf[Exception])))))
         val supervised = Await.result((supervisor ? Props[Supervised]()).mapTo[ActorRef], timeout.duration)
 
-        supervised.!("test")(testActor)
+        supervised.!("test")(using testActor)
         expectMsg("failure2")
         system.stop(supervisor)
       }

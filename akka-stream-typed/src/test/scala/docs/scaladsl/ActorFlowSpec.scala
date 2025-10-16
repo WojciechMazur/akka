@@ -173,7 +173,7 @@ class ActorFlowSpec extends ScalaTestWithActorTestKit with AnyWordSpecLike {
       import akka.actor.typed.scaladsl.adapter._
       val dontReply = spawn(Behaviors.ignore[Asking])
 
-      val c = TestSubscriber.manualProbe[Reply]()(system.toClassic)
+      val c = TestSubscriber.manualProbe[Reply]()(using system.toClassic)
       implicit val timeout: Timeout = 10.millis
 
       Source(1 to 5)

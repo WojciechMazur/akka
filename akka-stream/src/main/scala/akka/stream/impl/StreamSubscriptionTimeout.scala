@@ -60,7 +60,7 @@ import akka.stream.StreamSubscriptionTimeoutTerminationMode.{ CancelTermination,
  */
 @nowarn("msg=deprecated")
 @InternalApi private[akka] trait StreamSubscriptionTimeoutSupport {
-  this: Actor with ActorLogging =>
+  this: Actor & ActorLogging =>
 
   import StreamSubscriptionTimeoutSupport._
 
@@ -83,7 +83,7 @@ import akka.stream.StreamSubscriptionTimeoutTerminationMode.{ CancelTermination,
         cancellable
     }
 
-  private def cancel(target: Publisher[_], timeout: FiniteDuration): Unit = {
+  private def cancel(target: Publisher[?], timeout: FiniteDuration): Unit = {
     val millis = timeout.toMillis
     target match {
       case p: Processor[_, _] =>
@@ -103,7 +103,7 @@ import akka.stream.StreamSubscriptionTimeoutTerminationMode.{ CancelTermination,
     }
   }
 
-  private def warn(target: Publisher[_], timeout: FiniteDuration): Unit = {
+  private def warn(target: Publisher[?], timeout: FiniteDuration): Unit = {
     log.warning(
       "Timed out {} detected (after {} ms)! You should investigate if you either cancel or consume all {} instances",
       target,
@@ -115,7 +115,7 @@ import akka.stream.StreamSubscriptionTimeoutTerminationMode.{ CancelTermination,
    * Called by the actor when a subscription has timed out. Expects the actual `Publisher` or `Processor` target.
    */
   @nowarn("msg=deprecated")
-  protected def subscriptionTimedOut(target: Publisher[_]): Unit = subscriptionTimeoutSettings.mode match {
+  protected def subscriptionTimedOut(target: Publisher[?]): Unit = subscriptionTimeoutSettings.mode match {
     case NoopTermination   => // ignore...
     case WarnTermination   => warn(target, subscriptionTimeoutSettings.timeout)
     case CancelTermination => cancel(target, subscriptionTimeoutSettings.timeout)
@@ -124,7 +124,7 @@ import akka.stream.StreamSubscriptionTimeoutTerminationMode.{ CancelTermination,
   /**
    * Callback that should ensure that the target is canceled with the given cause.
    */
-  protected def handleSubscriptionTimeout(target: Publisher[_], cause: Exception): Unit
+  protected def handleSubscriptionTimeout(target: Publisher[?], cause: Exception): Unit
 }
 
 /**

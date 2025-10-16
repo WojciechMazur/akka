@@ -225,7 +225,7 @@ object Behaviors {
     def onFailure[Thr <: Throwable](strategy: SupervisorStrategy)(
         implicit tag: ClassTag[Thr] = ThrowableClassTag): Behavior[T] = {
       val effectiveTag = if (tag == ClassTag.Nothing) ThrowableClassTag else tag
-      Supervisor(Behavior.validateAsInitial(wrapped), strategy)(effectiveTag)
+      Supervisor(Behavior.validateAsInitial(wrapped), strategy)(using effectiveTag)
     }
   }
 

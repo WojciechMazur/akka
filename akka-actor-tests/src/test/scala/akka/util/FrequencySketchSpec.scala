@@ -100,7 +100,7 @@ class FrequencySketchSpec extends AnyWordSpec with Matchers {
         actualFrequencies.update(id, actualFrequencies.getOrElse(id, 0) + 1)
       }
       // compare the most popular item frequencies with every other frequency, using order of actual frequency counts
-      val sortedActualFrequencies = actualFrequencies.toIndexedSeq.sortBy(_._2)(Ordering.Int.reverse)
+      val sortedActualFrequencies = actualFrequencies.toIndexedSeq.sortBy(_._2)(using Ordering.Int.reverse)
       var comparisons = 0
       var correct = 0
       for (i <- 0 until mostPopular) {
@@ -345,7 +345,7 @@ class FrequencySketchSpec extends AnyWordSpec with Matchers {
         actualFrequencies.update(id, actualFrequencies.getOrElse(id, 0) + 1)
       }
       // compare the most popular item frequencies with every other frequency, using order of actual frequency counts
-      val sortedActualFrequencies = actualFrequencies.toIndexedSeq.sortBy(_._2)(Ordering.Int.reverse)
+      val sortedActualFrequencies = actualFrequencies.toIndexedSeq.sortBy(_._2)(using Ordering.Int.reverse)
       var comparisons = 0
       var correct = 0
       for (i <- 0 until mostPopular) {

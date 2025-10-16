@@ -133,7 +133,7 @@ class AttributesSpec
 
   "an attributes instance" must {
 
-    val attributes = Attributes.name("a") and Attributes.name("b") and Attributes.inputBuffer(1, 2)
+    val attributes = Attributes.name("a") `and` Attributes.name("b") `and` Attributes.inputBuffer(1, 2)
 
     "give access to the least specific attribute" in {
       val name = attributes.getFirst[Name]
@@ -177,7 +177,7 @@ class AttributesSpec
         Source
           .fromGraph(
             new AttributesSource()
-              .withAttributes(Attributes.name("new-name") and whateverAttribute("other-thing"))
+              .withAttributes(Attributes.name("new-name") `and` whateverAttribute("other-thing"))
               .withAttributes(Attributes.name("re-added")) // we loose all previous attributes for same level
           )
           .toMat(Sink.head)(Keep.left)
@@ -221,7 +221,7 @@ class AttributesSpec
     "make the attributes on fromGraph(single-source-stage) Source behave the same as the stage itself" in {
       val attributes =
         Source
-          .fromGraph(new AttributesSource(Attributes.name("original-name") and whateverAttribute("whatever"))
+          .fromGraph(new AttributesSource(Attributes.name("original-name") `and` whateverAttribute("whatever"))
             .withAttributes(Attributes.name("new-name")))
           .toMat(Sink.head)(Keep.left)
           .run()
@@ -363,7 +363,7 @@ class AttributesSpec
       val materializer = Materializer(system) // for isolation
       try {
         val pub = TestPublisher.probe()
-        Source.fromPublisher(pub).withAttributes(Attributes.inputBuffer(1, 1)).run()(materializer)
+        Source.fromPublisher(pub).withAttributes(Attributes.inputBuffer(1, 1)).run()(using materializer)
 
         val streamSnapshot = awaitAssert {
           val snapshot = MaterializerState.streamSnapshots(materializer).futureValue
@@ -441,7 +441,7 @@ class AttributesSpec
               .async(Dispatchers.DefaultBlockingDispatcherId)
               .addAttributes(Attributes.inputBuffer(1, 1)))(Keep.left)
           .toMat(Sink.ignore)(Keep.both)
-          .run()(materializer)
+          .run()(using materializer)
 
         val snapshot = awaitAssert {
           val snapshot = MaterializerState.streamSnapshots(materializer).futureValue
@@ -476,7 +476,7 @@ class AttributesSpec
             .async(Dispatchers.DefaultBlockingDispatcherId))(Keep.left)
           .addAttributes(Attributes.inputBuffer(1, 1))
           .toMat(Sink.ignore)(Keep.both)
-          .run()(SystemMaterializer(system).materializer)
+          .run()(using SystemMaterializer(system).materializer)
 
         val snapshot = awaitAssert {
           val snapshot = MaterializerState.streamSnapshots(system).futureValue
@@ -510,7 +510,7 @@ class AttributesSpec
             }
             .async(Dispatchers.DefaultBlockingDispatcherId, 1))(Keep.left)
           .toMat(Sink.ignore)(Keep.both)
-          .run()(SystemMaterializer(system).materializer)
+          .run()(using SystemMaterializer(system).materializer)
 
         val snapshot = awaitAssert {
           val snapshot = MaterializerState.streamSnapshots(system).futureValue
@@ -666,7 +666,7 @@ class AttributesSpec
         val dispatcher =
           Source
             .fromGraph(new ThreadNameSnitchingStage(ActorAttributes.IODispatcher.dispatcher))
-            .runWith(Sink.head)(myDispatcherMaterializer)
+            .runWith(Sink.head)(using myDispatcherMaterializer)
             .futureValue
 
         // should not override stage specific dispatcher
@@ -706,9 +706,9 @@ class AttributesSpec
       val system = ActorSystem("AttributesSpec-default-dispatcher-override", config)
       try {
 
-        val mat = ActorMaterializer()(system)
+        val mat = ActorMaterializer()(using system)
         val threadName =
-          Source.fromGraph(new ThreadNameSnitchingStage(None)).runWith(Sink.head)(mat)
+          Source.fromGraph(new ThreadNameSnitchingStage(None)).runWith(Sink.head)(using mat)
 
         threadName.futureValue should startWith("AttributesSpec-default-dispatcher-override-my-dispatcher-")
 
@@ -732,11 +732,11 @@ class AttributesSpec
       val system = ActorSystem("AttributesSpec-io-dispatcher-override", config)
       try {
 
-        val mat = ActorMaterializer()(system)
+        val mat = ActorMaterializer()(using system)
         val threadName =
           Source
             .fromGraph(new ThreadNameSnitchingStage(None).addAttributes(Attributes(IODispatcher)))
-            .runWith(Sink.head)(mat)
+            .runWith(Sink.head)(using mat)
 
         threadName.futureValue should startWith("AttributesSpec-io-dispatcher-override-my-io-dispatcher-")
 

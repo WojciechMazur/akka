@@ -34,7 +34,7 @@ object MaterializerState {
   def streamSnapshots(system: ActorSystem): Future[immutable.Seq[StreamSnapshot]] = {
     SystemMaterializer(system).materializer match {
       case impl: PhasedFusingActorMaterializer =>
-        requestFromSupervisor(impl.supervisor)(impl.system.dispatchers.internalDispatcher)
+        requestFromSupervisor(impl.supervisor)(using impl.system.dispatchers.internalDispatcher)
       case other => throw new IllegalArgumentException(s"Unsupported Materializer type ${other.getClass}")
     }
   }
@@ -45,7 +45,7 @@ object MaterializerState {
   def streamSnapshots(mat: Materializer): Future[immutable.Seq[StreamSnapshot]] = {
     mat match {
       case impl: PhasedFusingActorMaterializer =>
-        requestFromSupervisor(impl.supervisor)(impl.system.dispatchers.internalDispatcher)
+        requestFromSupervisor(impl.supervisor)(using impl.system.dispatchers.internalDispatcher)
       case other => throw new IllegalArgumentException(s"Unsupported Materializer type ${other.getClass}")
     }
   }

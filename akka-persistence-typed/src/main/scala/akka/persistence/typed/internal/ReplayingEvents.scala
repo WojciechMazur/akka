@@ -95,13 +95,13 @@ private[akka] final class ReplayingEvents[C, E, S](
 
   // FIXME remove instrumentation hook method in 2.10.0
   @InternalStableApi
-  def onRecoveryStart(context: ActorContext[_]): Unit = ()
+  def onRecoveryStart(context: ActorContext[?]): Unit = ()
   // FIXME remove instrumentation hook method in 2.10.0
   @InternalStableApi
-  def onRecoveryComplete(context: ActorContext[_]): Unit = ()
+  def onRecoveryComplete(context: ActorContext[?]): Unit = ()
   // FIXME remove instrumentation hook method in 2.10.0
   @InternalStableApi
-  def onRecoveryFailed(context: ActorContext[_], reason: Throwable, event: Option[Any]): Unit =
+  def onRecoveryFailed(context: ActorContext[?], reason: Throwable, event: Option[Any]): Unit =
     ()
 
   override def onMessage(msg: InternalProtocol): Behavior[InternalProtocol] = {

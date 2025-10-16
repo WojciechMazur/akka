@@ -33,8 +33,8 @@ class ScheduleBenchmark {
   @Param(Array("0.1", "0.35", "0.9"))
   var ratio = 0d
 
-  var winner: Int = _
-  var promise: Promise[Any] = _
+  var winner: Int = scala.compiletime.uninitialized
+  var promise: Promise[Any] = scala.compiletime.uninitialized
 
   @Setup(Level.Iteration)
   def setup(): Unit = {

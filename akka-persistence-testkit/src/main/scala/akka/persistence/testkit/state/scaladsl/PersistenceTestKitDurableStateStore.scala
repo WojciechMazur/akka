@@ -286,10 +286,10 @@ class PersistenceTestKitDurableStateStore[A](val system: ExtendedActorSystem)
           throw new UnsupportedOperationException(s"$offset not supported in PersistenceTestKitDurableStateStore.")
       }
 
-      def envOffset(env: EventEnvelope[_]) =
+      def envOffset(env: EventEnvelope[?]) =
         env.offset.asInstanceOf[Sequence].value
 
-      def bySliceFromOffset(env: EventEnvelope[_]) = {
+      def bySliceFromOffset(env: EventEnvelope[?]) = {
         val slice = persistence.sliceForPersistenceId(env.persistenceId)
         PersistenceId.extractEntityType(env.persistenceId) == entityType && slice >= minSlice && slice <= maxSlice && envOffset(
           env) > fromOffset

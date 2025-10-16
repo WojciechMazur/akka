@@ -217,7 +217,7 @@ class ActorRefBackpressureSinkSpec extends StreamSpec {
           (_: Throwable) => failMessage)
         .withAttributes(inputBuffer(1, 1))
 
-      Source.maybe[String].to(sink).run()(mat)
+      Source.maybe[String].to(sink).run()(using mat)
 
       probe.expectMsg(initMessage)
       mat.shutdown()

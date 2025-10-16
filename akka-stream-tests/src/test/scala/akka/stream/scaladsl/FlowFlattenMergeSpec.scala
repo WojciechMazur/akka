@@ -146,7 +146,7 @@ class FlowFlattenMergeSpec extends StreamSpec {
             throw ex
         })
         .toMat(Sink.head)(Keep.right)
-        .withAttributes(ActorAttributes.syncProcessingLimit(1) and Attributes.inputBuffer(1, 1))
+        .withAttributes(ActorAttributes.syncProcessingLimit(1) `and` Attributes.inputBuffer(1, 1))
         .run()
       p.expectRequest()
       latch.countDown()

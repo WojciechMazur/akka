@@ -43,7 +43,7 @@ class LateConnectSpec extends ArteryMultiNodeSpec(LateConnectSpec.config) with I
       // start systemB
       systemB.actorOf(TestActors.echoActorProps, "echoB")
 
-      val probeB = TestProbe()(systemB)
+      val probeB = TestProbe()(using systemB)
       val echoA = systemB.actorSelection(RootActorPath(RARP(system).provider.getDefaultAddress) / "user" / "echoA")
       echoA.tell("ping2", probeB.ref)
       probeB.expectMsg(10.seconds, "ping2")

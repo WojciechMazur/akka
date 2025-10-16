@@ -72,7 +72,7 @@ class TakeLastSinkSpec extends StreamSpec {
       val mat = ActorMaterializer()
       val probe = TestPublisher.probe()
       val future: Future[immutable.Seq[Int]] =
-        Source.fromPublisher(probe).runWith(Sink.takeLast(2))(mat)
+        Source.fromPublisher(probe).runWith(Sink.takeLast(2))(using mat)
       mat.shutdown()
       future.failed.futureValue shouldBe an[AbruptTerminationException]
     }

@@ -24,7 +24,7 @@ class DirectByteBufferPoolBenchmark {
 
   val random = new Random
 
-  private[akka] var arteryPool: DirectByteBufferPool = _
+  private[akka] var arteryPool: DirectByteBufferPool = scala.compiletime.uninitialized
 
   @Setup(Level.Trial)
   def setup(): Unit = {

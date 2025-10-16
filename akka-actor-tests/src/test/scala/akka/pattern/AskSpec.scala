@@ -29,7 +29,7 @@ class AskSpec extends AkkaSpec("""
     }
 
     "return broken promises on DeadLetters" in {
-      val f = system.deadLetters.ask(42)(1 second)
+      val f = system.deadLetters.ask(42)(using 1 second)
       f.isCompleted should ===(true)
       f.value.get match {
         case Failure(_: AskTimeoutException) =>

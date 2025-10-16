@@ -394,7 +394,7 @@ abstract class ActorModelSpec(config: String) extends AkkaSpec(config) with Defa
             def run() =
               Future {
                 keepAliveLatch.await(waitTime, TimeUnit.MILLISECONDS)
-              }(dispatcher)
+              }(using dispatcher)
           }).start()
           boss ! "run"
           assertCountDown(cachedMessage.latch, waitTime, "Counting down from " + num)

@@ -55,17 +55,17 @@ class FlowSplitAfterSpec extends StreamSpec("""
 
     val source = Source(1 to elementCount)
     val groupStream = source.splitAfter(substreamCancelStrategy)(_ == splitAfter).lift.runWith(Sink.asPublisher(false))
-    val masterSubscriber = TestSubscriber.manualProbe[Source[Int, _]]()
+    val masterSubscriber = TestSubscriber.manualProbe[Source[Int, ?]]()
 
     groupStream.subscribe(masterSubscriber)
     val masterSubscription = masterSubscriber.expectSubscription()
 
-    def expectSubFlow(): Source[Int, _] = {
+    def expectSubFlow(): Source[Int, ?] = {
       masterSubscription.request(1)
       expectSubPublisher()
     }
 
-    def expectSubPublisher(): Source[Int, _] = {
+    def expectSubPublisher(): Source[Int, ?] = {
       val substream = masterSubscriber.expectNext()
       substream
     }

@@ -31,11 +31,11 @@ private[akka] object Reflect {
    *
    * Hint: when comparing to Thread.currentThread().getStackTrace, add two levels.
    */
-  val getCallerClass: Option[Int => Class[_]] = {
+  val getCallerClass: Option[Int => Class[?]] = {
     try {
       val c = Class.forName("sun.reflect.Reflection")
-      val m = c.getMethod("getCallerClass", Array(classOf[Int]): _*)
-      Some((i: Int) => m.invoke(null, Array[AnyRef](i.asInstanceOf[java.lang.Integer]): _*).asInstanceOf[Class[_]])
+      val m = c.getMethod("getCallerClass", Array(classOf[Int])*)
+      Some((i: Int) => m.invoke(null, Array[AnyRef](i.asInstanceOf[java.lang.Integer])*).asInstanceOf[Class[?]])
     } catch {
       case NonFatal(_) => None
     }
@@ -70,7 +70,7 @@ private[akka] object Reflect {
    */
   private[akka] def instantiate[T](constructor: Constructor[T], args: immutable.Seq[Any]): T = {
     constructor.setAccessible(true)
-    try constructor.newInstance(args.asInstanceOf[Seq[AnyRef]]: _*)
+    try constructor.newInstance(args.asInstanceOf[Seq[AnyRef]]*)
     catch {
       case e: IllegalArgumentException =>
         val argString = args.map(safeGetClass).mkString("[", ", ", "]")
@@ -114,7 +114,7 @@ private[akka] object Reflect {
     else constructor
   }
 
-  private def safeGetClass(a: Any): Class[_] =
+  private def safeGetClass(a: Any): Class[?] =
     if (a == null) classOf[AnyRef] else a.getClass
 
   /**
@@ -124,17 +124,17 @@ private[akka] object Reflect {
    */
   private[akka] def instantiator[T](clazz: Class[T]): () => T = () => instantiate(clazz)
 
-  def findMarker(root: Class[_], marker: Class[_]): Type = {
-    @tailrec def rec(curr: Class[_]): Type = {
+  def findMarker(root: Class[?], marker: Class[?]): Type = {
+    @tailrec def rec(curr: Class[?]): Type = {
       if (curr.getSuperclass != null && marker.isAssignableFrom(curr.getSuperclass)) rec(curr.getSuperclass)
       else
         curr.getGenericInterfaces.collectFirst {
           case c: Class[_] if marker.isAssignableFrom(c)                                            => c
-          case t: ParameterizedType if marker.isAssignableFrom(t.getRawType.asInstanceOf[Class[_]]) => t
+          case t: ParameterizedType if marker.isAssignableFrom(t.getRawType.asInstanceOf[Class[?]]) => t
         } match {
           case None                       => throw new IllegalArgumentException(s"cannot find [$marker] in ancestors of [$root]")
           case Some(c: Class[_])          => if (c == marker) c else rec(c)
-          case Some(t: ParameterizedType) => if (t.getRawType == marker) t else rec(t.getRawType.asInstanceOf[Class[_]])
+          case Some(t: ParameterizedType) => if (t.getRawType == marker) t else rec(t.getRawType.asInstanceOf[Class[?]])
           case _                          => ??? // cannot happen due to collectFirst
         }
     }
@@ -145,7 +145,7 @@ private[akka] object Reflect {
    * INTERNAL API
    */
   private[akka] def findClassLoader(): ClassLoader = {
-    def findCaller(get: Int => Class[_]): ClassLoader =
+    def findCaller(get: Int => Class[?]): ClassLoader =
       Iterator
         .from(2 /*is the magic number, promise*/ )
         .map(get)

@@ -50,7 +50,7 @@ class RemoteDeployNotAllowedSpec
     "not allow remote deployment" in {
       val node1 = Cluster(system)
       node1.manager ! Join(node1.selfMember.address)
-      val probe = TestProbe[AnyRef]()(system)
+      val probe = TestProbe[AnyRef]()(using system)
 
       trait GuardianProtocol
       case class SpawnChild(name: String) extends GuardianProtocol

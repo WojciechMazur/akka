@@ -24,7 +24,7 @@ class DeadlineFailureDetectorSpec extends AkkaSpec {
     }
 
     def createFailureDetector(acceptableLostDuration: FiniteDuration, clock: Clock) =
-      new DeadlineFailureDetector(acceptableLostDuration, heartbeatInterval = 1.second)(clock = clock)
+      new DeadlineFailureDetector(acceptableLostDuration, heartbeatInterval = 1.second)(using clock = clock)
 
     "mark node as monitored after a series of successful heartbeats" in {
       val timeInterval = List[Long](0, 1000, 100, 100)

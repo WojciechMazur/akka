@@ -600,7 +600,7 @@ class TcpSpec extends StreamSpec("""
           Source.maybe
             .viaMat(Tcp(systemWithBrokenDns).outgoingConnection(unknownHostName, 12345))(Keep.right)
             .to(Sink.ignore)
-            .run()(SystemMaterializer(systemWithBrokenDns).materializer)
+            .run()(using SystemMaterializer(systemWithBrokenDns).materializer)
             .failed
             .futureValue
 
@@ -713,7 +713,7 @@ class TcpSpec extends StreamSpec("""
       try {
 
         val address = temporaryServerAddress()
-        val completeRequest = TestLatch()(serverSystem)
+        val completeRequest = TestLatch()(using serverSystem)
         val serverGotRequest = Promise[Done]()
 
         def portClosed(): Boolean =
@@ -745,7 +745,7 @@ class TcpSpec extends StreamSpec("""
               }
             }
             .to(Sink.ignore)
-            .run()(SystemMaterializer(serverSystem).materializer)
+            .run()(using SystemMaterializer(serverSystem).materializer)
 
         // make sure server is running first
         futureBinding.futureValue
@@ -753,7 +753,7 @@ class TcpSpec extends StreamSpec("""
         // then connect once, which should lead to the server cancelling
         val total = Source(immutable.Iterable.fill(100)(ByteString(0)))
           .via(Tcp(clientSystem).outgoingConnection(address))
-          .runFold(0)(_ + _.size)(SystemMaterializer(clientSystem).materializer)
+          .runFold(0)(_ + _.size)(using SystemMaterializer(clientSystem).materializer)
 
         serverGotRequest.future.futureValue
         // this can take a bit of time worst case but is often swift

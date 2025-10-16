@@ -36,7 +36,7 @@ class PrimitivesSerializationSpec extends AkkaSpec(PrimitivesSerializationSpec.t
   }
 
   def verifySerializationByteBuffer(msg: AnyRef): Unit = {
-    val serializer = serialization.serializerFor(msg.getClass).asInstanceOf[Serializer with ByteBufferSerializer]
+    val serializer = serialization.serializerFor(msg.getClass).asInstanceOf[Serializer & ByteBufferSerializer]
     buffer.clear()
     serializer.toBinary(msg, buffer)
     buffer.flip()

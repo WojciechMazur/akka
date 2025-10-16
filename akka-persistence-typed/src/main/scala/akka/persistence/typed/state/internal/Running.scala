@@ -167,7 +167,7 @@ private[akka] object Running {
         state: RunningState[S],
         effect: Effect[S],
         sideEffects: immutable.Seq[SideEffect[S]] = Nil): (Behavior[InternalProtocol], Boolean) = {
-      if (setup.internalLogger.isDebugEnabled && !effect.isInstanceOf[CompositeEffect[_]])
+      if (setup.internalLogger.isDebugEnabled && !effect.isInstanceOf[CompositeEffect[?]])
         setup.internalLogger.debug(
           s"Handled command [{}], resulting effect: [{}], side effects: [{}]",
           msg.getClass.getName,
@@ -430,9 +430,9 @@ private[akka] object Running {
 
   // FIXME remove instrumentation hook method in 2.10.0
   @InternalStableApi
-  private[akka] def onWriteFailed(ctx: ActorContext[_], reason: Throwable): Unit = ()
+  private[akka] def onWriteFailed(ctx: ActorContext[?], reason: Throwable): Unit = ()
   // FIXME remove instrumentation hook method in 2.10.0
   @InternalStableApi
-  private[akka] def onWriteSuccess(ctx: ActorContext[_]): Unit = ()
+  private[akka] def onWriteSuccess(ctx: ActorContext[?]): Unit = ()
 
 }

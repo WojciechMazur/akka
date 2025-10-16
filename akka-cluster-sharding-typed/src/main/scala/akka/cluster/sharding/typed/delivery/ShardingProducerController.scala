@@ -165,7 +165,7 @@ object ShardingProducerController {
      * Scala API: Factory method from config `akka.reliable-delivery.sharding.producer-controller`
      * of the `ActorSystem`.
      */
-    def apply(system: ActorSystem[_]): Settings =
+    def apply(system: ActorSystem[?]): Settings =
       apply(system.settings.config.getConfig("akka.reliable-delivery.sharding.producer-controller"))
 
     /**
@@ -185,7 +185,7 @@ object ShardingProducerController {
      * Java API: Factory method from config `akka.reliable-delivery.sharding.producer-controller`
      * of the `ActorSystem`.
      */
-    def create(system: ActorSystem[_]): Settings =
+    def create(system: ActorSystem[?]): Settings =
       apply(system)
 
     /**
@@ -287,7 +287,7 @@ object ShardingProducerController {
       producerId: String,
       region: ActorRef[ShardingEnvelope[ConsumerController.SequencedMessage[A]]],
       durableQueueBehavior: Optional[Behavior[DurableProducerQueue.Command[A]]]): Behavior[Command[A]] = {
-    apply(producerId, region, durableQueueBehavior.toScala)(ClassTag(messageClass))
+    apply(producerId, region, durableQueueBehavior.toScala)(using ClassTag(messageClass))
   }
 
   /**
@@ -299,7 +299,7 @@ object ShardingProducerController {
       region: ActorRef[ShardingEnvelope[ConsumerController.SequencedMessage[A]]],
       durableQueueBehavior: Optional[Behavior[DurableProducerQueue.Command[A]]],
       settings: Settings): Behavior[Command[A]] = {
-    apply(producerId, region, durableQueueBehavior.toScala, settings)(ClassTag(messageClass))
+    apply(producerId, region, durableQueueBehavior.toScala, settings)(using ClassTag(messageClass))
   }
 
   // TODO maybe there is a need for variant taking message extractor instead of ShardingEnvelope

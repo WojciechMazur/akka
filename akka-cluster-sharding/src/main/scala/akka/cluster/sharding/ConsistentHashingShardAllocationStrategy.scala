@@ -49,8 +49,8 @@ class ConsistentHashingShardAllocationStrategy(rebalanceLimit: Int)
     with ClusterShardAllocationMixin {
   import ConsistentHashingShardAllocationStrategy.emptyRebalanceResult
 
-  private var cluster: Cluster = _
-  private var _log: LoggingAdapter = _
+  private var cluster: Cluster = scala.compiletime.uninitialized
+  private var _log: LoggingAdapter = scala.compiletime.uninitialized
 
   private val virtualNodesFactor = 10
   private var hashedByNodes: Vector[Address] = Vector.empty
@@ -86,7 +86,7 @@ class ConsistentHashingShardAllocationStrategy(rebalanceLimit: Int)
       currentShardAllocations: Map[ActorRef, immutable.IndexedSeq[ShardId]],
       rebalanceInProgress: Set[ShardId]): Future[Set[ShardId]] = {
 
-    val sortedRegionEntries = regionEntriesFor(currentShardAllocations).toVector.sorted(ShardSuitabilityOrdering)
+    val sortedRegionEntries = regionEntriesFor(currentShardAllocations).toVector.sorted(using ShardSuitabilityOrdering)
     if (!isAGoodTimeToRebalance(sortedRegionEntries)) {
       emptyRebalanceResult
     } else {
@@ -103,7 +103,7 @@ class ConsistentHashingShardAllocationStrategy(rebalanceLimit: Int)
 
       currentShardAllocations
       // deterministic order, at least easier to test
-      .toVector.sortBy { case (region, _) => nodeForRegion(region) }(Address.addressOrdering).foreach {
+      .toVector.sortBy { case (region, _) => nodeForRegion(region) }(using Address.addressOrdering).foreach {
         case (currentRegion, shardIds) =>
           shardIds.foreach { shardId =>
             if (lessThanLimit && !rebalanceInProgress.contains(shardId)) {

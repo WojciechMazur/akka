@@ -270,7 +270,7 @@ private[remote] object Decoder {
   }
 
   private[remote] trait InboundCompressionAccessImpl extends InboundCompressionAccess {
-    this: GraphStageLogic with StageLogging =>
+    this: GraphStageLogic & StageLogging =>
 
     def compressions: InboundCompressions
 

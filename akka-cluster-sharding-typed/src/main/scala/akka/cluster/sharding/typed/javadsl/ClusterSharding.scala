@@ -30,7 +30,7 @@ trait EntityFactory[M] {
 }
 
 object ClusterSharding {
-  def get(system: ActorSystem[_]): ClusterSharding =
+  def get(system: ActorSystem[?]): ClusterSharding =
     scaladsl.ClusterSharding(system).asJava
 
   /**
@@ -219,7 +219,7 @@ abstract class ClusterSharding {
    * is also available in the [[EntityContext]]. The entity type must first be initialized
    * with the [[ClusterSharding.init]] method.
    */
-  def shard(typeKey: EntityTypeKey[_]): ActorRef[ClusterSharding.ShardCommand]
+  def shard(typeKey: EntityTypeKey[?]): ActorRef[ClusterSharding.ShardCommand]
 
   /**
    * The default `ShardAllocationStrategy` is configured by `least-shard-allocation-strategy` properties.
@@ -451,7 +451,7 @@ object EntityTypeKey {
  * Not for user extension.
  */
 @DoNotInherit abstract class EntityRef[-M] extends RecipientRef[M] {
-  scaladslSelf: scaladsl.EntityRef[M] with InternalRecipientRef[M] =>
+  scaladslSelf: scaladsl.EntityRef[M] & InternalRecipientRef[M] =>
 
   /**
    * The identifier for the particular entity referenced by this EntityRef.

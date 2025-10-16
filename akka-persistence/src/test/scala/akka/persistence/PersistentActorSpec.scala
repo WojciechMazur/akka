@@ -359,13 +359,13 @@ object PersistentActorSpec {
   class PersistAllNilPersistentActor(name: String) extends ExamplePersistentActor(name) {
 
     val receiveCommand: Receive = commonBehavior.orElse {
-      case Cmd(data: String) if data contains "defer" =>
+      case Cmd(data: String) if data `contains` "defer" =>
         deferAsync("before-nil")(sender() ! _)
         persistAll(Nil)(_ => sender() ! "Nil")
         deferAsync("after-nil")(sender() ! _)
         sender() ! data
 
-      case Cmd(data: String) if data contains "persist" =>
+      case Cmd(data: String) if data `contains` "persist" =>
         persist("before-nil")(sender() ! _)
         persistAll(Nil)(_ => sender() ! "Nil")
         deferAsync("after-nil")(sender() ! _)
@@ -631,7 +631,7 @@ object PersistentActorSpec {
       with InmemRuntimePluginConfig
 
   class RecoverMessageCausedRestart(name: String) extends NamedPersistentActor(name) {
-    var master: ActorRef = _
+    var master: ActorRef = scala.compiletime.uninitialized
 
     val receiveCommand: Receive = {
       case "Boom" =>
@@ -1351,14 +1351,14 @@ abstract class PersistentActorSpec(config: Config) extends PersistenceSpec(confi
       expectMsg("a-e1-1") // persist, must be before next command
 
       var expectInAnyOrder1 = Set("b", "a-ea2-2")
-      expectInAnyOrder1 -= expectMsgAnyOf(expectInAnyOrder1.toList: _*) // ea2 is persistAsync, b (command) can processed before it
-      expectMsgAnyOf(expectInAnyOrder1.toList: _*)
+      expectInAnyOrder1 -= expectMsgAnyOf(expectInAnyOrder1.toList*) // ea2 is persistAsync, b (command) can processed before it
+      expectMsgAnyOf(expectInAnyOrder1.toList*)
 
       expectMsg("b-e1-3") // persist, must be before next command
 
       var expectInAnyOrder2 = Set("c", "b-ea2-4")
-      expectInAnyOrder2 -= expectMsgAnyOf(expectInAnyOrder2.toList: _*) // ea2 is persistAsync, b (command) can processed before it
-      expectMsgAnyOf(expectInAnyOrder2.toList: _*)
+      expectInAnyOrder2 -= expectMsgAnyOf(expectInAnyOrder2.toList*) // ea2 is persistAsync, b (command) can processed before it
+      expectMsgAnyOf(expectInAnyOrder2.toList*)
 
       expectMsg("c-e1-5")
       expectMsg("c-ea2-6")

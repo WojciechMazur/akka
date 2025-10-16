@@ -37,7 +37,7 @@ private[akka] final class SchedulerAdapter(private[akka] val classicScheduler: a
     classicScheduler.scheduleOnce(delay, runnable)
 
   override def scheduleOnce(delay: Duration, runnable: Runnable, executor: ExecutionContext): Cancellable =
-    classicScheduler.scheduleOnce(delay, runnable)(executor)
+    classicScheduler.scheduleOnce(delay, runnable)(using executor)
 
   override def scheduleWithFixedDelay(initialDelay: FiniteDuration, delay: FiniteDuration)(runnable: Runnable)(
       implicit executor: ExecutionContext): Cancellable =

@@ -119,7 +119,7 @@ class FileSourceSpec extends StreamSpec(UnboundedMailboxConfig) {
         .fromPath(testFile, chunkSize)
         .addAttributes(Attributes.inputBuffer(1, 2))
         .toMat(TestSink())(Keep.both)
-        .run()(mat)
+        .run()(using mat)
       p.request(1)
       p.expectNext().utf8String should ===(TestText.splitAt(chunkSize)._1)
       mat.shutdown()
@@ -258,7 +258,7 @@ class FileSourceSpec extends StreamSpec(UnboundedMailboxConfig) {
         .asInstanceOf[PhasedFusingActorMaterializer]
         .supervisor
         .tell(StreamSupervisor.GetChildren, testActor)
-      val ref = expectMsgType[Children].children.find(_.path.toString contains "fileSource").get
+      val ref = expectMsgType[Children].children.find(_.path.toString `contains` "fileSource").get
       try assertDispatcher(ref, ActorAttributes.IODispatcher.dispatcher)
       finally p.cancel()
     }
@@ -273,7 +273,7 @@ class FileSourceSpec extends StreamSpec(UnboundedMailboxConfig) {
         .asInstanceOf[PhasedFusingActorMaterializer]
         .supervisor
         .tell(StreamSupervisor.GetChildren, testActor)
-      val ref = expectMsgType[Children].children.find(_.path.toString contains "fileSource").get
+      val ref = expectMsgType[Children].children.find(_.path.toString `contains` "fileSource").get
       try assertDispatcher(ref, "akka.actor.default-dispatcher")
       finally p.cancel()
     }

@@ -102,8 +102,8 @@ final class EventEnvelope(
   /**
    * Java API: Drop metadata of the given type if present
    */
-  def removeMetadata(metadataType: Class[_]): EventEnvelope =
-    removeMetadata(ClassTag(metadataType))
+  def removeMetadata(metadataType: Class[?]): EventEnvelope =
+    removeMetadata(using ClassTag(metadataType))
 
   /**
    * Scala API: Drop metadata of the given type if present

@@ -74,7 +74,7 @@ class PhiAccrualFailureDetector(
       minStdDeviation: FiniteDuration,
       acceptableHeartbeatPause: FiniteDuration,
       firstHeartbeatEstimate: FiniteDuration)(implicit clock: Clock) =
-    this(threshold, maxSampleSize, minStdDeviation, acceptableHeartbeatPause, firstHeartbeatEstimate, None)(clock)
+    this(threshold, maxSampleSize, minStdDeviation, acceptableHeartbeatPause, firstHeartbeatEstimate, None)(using clock)
 
   /**
    * Constructor that reads parameters from config.

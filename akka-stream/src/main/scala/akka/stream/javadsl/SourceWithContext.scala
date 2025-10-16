@@ -98,7 +98,7 @@ final class SourceWithContext[Out, Ctx, +Mat](delegate: scaladsl.SourceWithConte
    * @see [[akka.stream.javadsl.Flow.mapMaterializedValue]]
    */
   def mapMaterializedValue[Mat2](f: function.Function[Mat, Mat2]): SourceWithContext[Out, Ctx, Mat2] =
-    viaScala(_.mapMaterializedValue(f.apply _))
+    viaScala(_.mapMaterializedValue(f.apply))
 
   /**
    * Stops automatic context propagation from here and converts this to a regular
@@ -210,7 +210,7 @@ final class SourceWithContext[Out, Ctx, +Mat](delegate: scaladsl.SourceWithConte
    *
    * @see [[akka.stream.javadsl.Source.mapConcat]]
    */
-  def mapConcat[Out2](f: function.Function[Out, _ <: java.lang.Iterable[Out2]]): SourceWithContext[Out2, Ctx, Mat] =
+  def mapConcat[Out2](f: function.Function[Out, ? <: java.lang.Iterable[Out2]]): SourceWithContext[Out2, Ctx, Mat] =
     viaScala(_.mapConcat(elem => f.apply(elem).asScala))
 
   /**
@@ -236,7 +236,7 @@ final class SourceWithContext[Out, Ctx, +Mat](delegate: scaladsl.SourceWithConte
    * @see [[akka.stream.javadsl.Source.log]]
    */
   def log(name: String, extract: function.Function[Out, Any], log: LoggingAdapter): SourceWithContext[Out, Ctx, Mat] =
-    viaScala(_.log(name, e => extract.apply(e))(log))
+    viaScala(_.log(name, e => extract.apply(e))(using log))
 
   /**
    * Context-preserving variant of [[akka.stream.javadsl.Flow.log]].
@@ -272,7 +272,7 @@ final class SourceWithContext[Out, Ctx, +Mat](delegate: scaladsl.SourceWithConte
       marker: function.Function2[Out, Ctx, LogMarker],
       extract: function.Function[Out, Any],
       log: MarkerLoggingAdapter): SourceWithContext[Out, Ctx, Mat] =
-    viaScala(_.logWithMarker(name, (e, c) => marker.apply(e, c), e => extract.apply(e))(log))
+    viaScala(_.logWithMarker(name, (e, c) => marker.apply(e, c), e => extract.apply(e))(using log))
 
   /**
    * Context-preserving variant of [[akka.stream.javadsl.Flow.logWithMarker]].,
@@ -405,7 +405,7 @@ final class SourceWithContext[Out, Ctx, +Mat](delegate: scaladsl.SourceWithConte
 
   def asScala: scaladsl.SourceWithContext[Out, Ctx, Mat] = delegate
 
-  private[this] def viaScala[Out2, Ctx2, Mat2](
+  private def viaScala[Out2, Ctx2, Mat2](
       f: scaladsl.SourceWithContext[Out, Ctx, Mat] => scaladsl.SourceWithContext[Out2, Ctx2, Mat2])
       : SourceWithContext[Out2, Ctx2, Mat2] =
     new SourceWithContext(f(delegate))

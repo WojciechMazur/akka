@@ -38,7 +38,7 @@ class PipeToSpec extends AkkaSpec {
 
     "work in Java form" in {
       val p = TestProbe()
-      pipe(Future(42)) to p.ref
+      pipe(Future(42)) `to` p.ref
       p.expectMsg(42)
     }
 
@@ -79,7 +79,7 @@ class PipeToSpec extends AkkaSpec {
     "work in Java form" in {
       val p = TestProbe()
       val sel = system.actorSelection(p.ref.path)
-      pipe(Future(42)) to sel
+      pipe(Future(42)) `to` sel
       p.expectMsg(42)
     }
 

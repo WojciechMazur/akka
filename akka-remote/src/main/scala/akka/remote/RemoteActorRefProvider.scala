@@ -118,7 +118,7 @@ private[akka] object RemoteActorRefProvider {
             unwrapSystemMessageEnvelope(env.message),
             env.sender.getOrElse(_provider.deadLetters),
             env.recipient.getOrElse(_provider.deadLetters)))
-      case _ => super.!(message)(sender)
+      case _ => super.!(message)(using sender)
     }
 
     private def unwrapSystemMessageEnvelope(msg: AnyRef): AnyRef = msg match {
@@ -195,20 +195,20 @@ private[akka] class RemoteActorRefProvider(
   override def tempPath(prefix: String): ActorPath = local.tempPath(prefix)
   override def tempContainer: VirtualPathContainer = local.tempContainer
 
-  @volatile private var _internals: Internals = _
+  @volatile private var _internals: Internals = scala.compiletime.uninitialized
 
   def transport: RemoteTransport = _internals.transport
   def remoteDaemon: InternalActorRef = _internals.remoteDaemon
 
   // This actor ensures the ordering of shutdown between remoteDaemon and the transport
-  @volatile private var remotingTerminator: ActorRef = _
+  @volatile private var remotingTerminator: ActorRef = scala.compiletime.uninitialized
 
   @volatile private var _remoteWatcher: Option[ActorRef] = None
   private[akka] def remoteWatcher: Option[ActorRef] = _remoteWatcher
 
   @volatile private var remoteDeploymentWatcher: Option[ActorRef] = None
 
-  @volatile private var actorRefResolveThreadLocalCache: ActorRefResolveThreadLocalCache = _
+  @volatile private var actorRefResolveThreadLocalCache: ActorRefResolveThreadLocalCache = scala.compiletime.uninitialized
 
   def init(system: ActorSystemImpl): Unit = {
     local.init(system)

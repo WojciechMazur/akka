@@ -28,14 +28,14 @@ class PersistentActorThroughputBenchmark {
       "akka.persistence.journal.leveldb-shared.store.dir",
       "akka.persistence.snapshot-store.local.dir").map(s => new File(system.settings.config.getString(s)))
 
-  var system: ActorSystem = _
+  var system: ActorSystem = scala.compiletime.uninitialized
 
-  var probe: TestProbe = _
-  var actor: ActorRef = _
-  var persistPersistentActor: ActorRef = _
-  var persistAsync1PersistentActor: ActorRef = _
-  var noPersistPersistentActor: ActorRef = _
-  var persistAsyncQuickReplyPersistentActor: ActorRef = _
+  var probe: TestProbe = scala.compiletime.uninitialized
+  var actor: ActorRef = scala.compiletime.uninitialized
+  var persistPersistentActor: ActorRef = scala.compiletime.uninitialized
+  var persistAsync1PersistentActor: ActorRef = scala.compiletime.uninitialized
+  var noPersistPersistentActor: ActorRef = scala.compiletime.uninitialized
+  var persistAsyncQuickReplyPersistentActor: ActorRef = scala.compiletime.uninitialized
 
   val data10k = (1 to 10000).toArray
 
@@ -43,7 +43,7 @@ class PersistentActorThroughputBenchmark {
   def setup(): Unit = {
     system = ActorSystem("test", config)
 
-    probe = TestProbe()(system)
+    probe = TestProbe()(using system)
 
     storageLocations.foreach(FileUtils.deleteDirectory)
 

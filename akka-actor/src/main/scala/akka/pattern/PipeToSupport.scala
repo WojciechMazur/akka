@@ -33,12 +33,12 @@ trait PipeToSupport {
     }
     def to(recipient: ActorRef): PipeableFuture[T] = to(recipient, Actor.noSender)
     def to(recipient: ActorRef, sender: ActorRef): PipeableFuture[T] = {
-      pipeTo(recipient)(sender)
+      pipeTo(recipient)(using sender)
       this
     }
     def to(recipient: ActorSelection): PipeableFuture[T] = to(recipient, Actor.noSender)
     def to(recipient: ActorSelection, sender: ActorRef): PipeableFuture[T] = {
-      pipeToSelection(recipient)(sender)
+      pipeToSelection(recipient)(using sender)
       this
     }
   }
@@ -63,12 +63,12 @@ trait PipeToSupport {
     }
     def to(recipient: ActorRef): PipeableCompletionStage[T] = to(recipient, Actor.noSender)
     def to(recipient: ActorRef, sender: ActorRef): PipeableCompletionStage[T] = {
-      pipeTo(recipient)(sender)
+      pipeTo(recipient)(using sender)
       this
     }
     def to(recipient: ActorSelection): PipeableCompletionStage[T] = to(recipient, Actor.noSender)
     def to(recipient: ActorSelection, sender: ActorRef): PipeableCompletionStage[T] = {
-      pipeToSelection(recipient)(sender)
+      pipeToSelection(recipient)(using sender)
       this
     }
   }

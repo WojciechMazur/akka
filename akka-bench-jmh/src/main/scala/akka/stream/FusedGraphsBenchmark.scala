@@ -22,7 +22,7 @@ import akka.stream.stage._
 object FusedGraphsBenchmark {
   val ElementCount = 100 * 1000
 
-  @volatile var blackhole: org.openjdk.jmh.infra.Blackhole = _
+  @volatile var blackhole: org.openjdk.jmh.infra.Blackhole = scala.compiletime.uninitialized
 }
 
 // Just to avoid allocations and still have a way to do some work in stages. The value itself does not matter
@@ -35,7 +35,7 @@ class TestSource(elems: Array[MutableElement]) extends GraphStage[SourceShape[Mu
 
   override def createLogic(inheritedAttributes: Attributes): GraphStageLogic =
     new GraphStageLogic(shape) with OutHandler {
-      private[this] var left = FusedGraphsBenchmark.ElementCount - 1
+      private var left = FusedGraphsBenchmark.ElementCount - 1
 
       override def onPull(): Unit = {
         if (left >= 0) {
@@ -55,7 +55,7 @@ class JitSafeCompletionLatch extends GraphStageWithMaterializedValue[SinkShape[M
   override def createLogicAndMaterializedValue(inheritedAttributes: Attributes): (GraphStageLogic, CountDownLatch) = {
     val latch = new CountDownLatch(1)
     val logic = new GraphStageLogic(shape) with InHandler {
-      private[this] var sum = 0
+      private var sum = 0
 
       override def preStart(): Unit = pull(in)
       override def onPush(): Unit = {
@@ -102,18 +102,18 @@ class FusedGraphsBenchmark {
     ConfigFactory.parseString(s"""
       akka.stream.materializer.sync-processing-limit = ${Int.MaxValue}
     """))
-  var testElements: Array[MutableElement] = _
+  var testElements: Array[MutableElement] = scala.compiletime.uninitialized
 
-  var singleIdentity: RunnableGraph[CountDownLatch] = _
-  var chainOfIdentities: RunnableGraph[CountDownLatch] = _
-  var singleMap: RunnableGraph[CountDownLatch] = _
-  var chainOfMaps: RunnableGraph[CountDownLatch] = _
-  var repeatTakeMapAndFold: RunnableGraph[CountDownLatch] = _
-  var singleBuffer: RunnableGraph[CountDownLatch] = _
-  var chainOfBuffers: RunnableGraph[CountDownLatch] = _
-  var broadcastZip: RunnableGraph[CountDownLatch] = _
-  var balanceMerge: RunnableGraph[CountDownLatch] = _
-  var broadcastZipBalanceMerge: RunnableGraph[CountDownLatch] = _
+  var singleIdentity: RunnableGraph[CountDownLatch] = scala.compiletime.uninitialized
+  var chainOfIdentities: RunnableGraph[CountDownLatch] = scala.compiletime.uninitialized
+  var singleMap: RunnableGraph[CountDownLatch] = scala.compiletime.uninitialized
+  var chainOfMaps: RunnableGraph[CountDownLatch] = scala.compiletime.uninitialized
+  var repeatTakeMapAndFold: RunnableGraph[CountDownLatch] = scala.compiletime.uninitialized
+  var singleBuffer: RunnableGraph[CountDownLatch] = scala.compiletime.uninitialized
+  var chainOfBuffers: RunnableGraph[CountDownLatch] = scala.compiletime.uninitialized
+  var broadcastZip: RunnableGraph[CountDownLatch] = scala.compiletime.uninitialized
+  var balanceMerge: RunnableGraph[CountDownLatch] = scala.compiletime.uninitialized
+  var broadcastZipBalanceMerge: RunnableGraph[CountDownLatch] = scala.compiletime.uninitialized
 
   @Setup
   def setup(): Unit = {

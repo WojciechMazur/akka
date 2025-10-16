@@ -13,9 +13,9 @@ import org.openjdk.jmh.infra.Blackhole
 @Measurement(timeUnit = TimeUnit.MILLISECONDS)
 class ByteString_toArray_Benchmark {
 
-  var bs: ByteString = _
+  var bs: ByteString = scala.compiletime.uninitialized
 
-  var composed: ByteString = _
+  var composed: ByteString = scala.compiletime.uninitialized
 
   @Param(Array("10", "100", "1000"))
   var kb = 0

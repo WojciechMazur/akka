@@ -128,13 +128,13 @@ class NativeImageUtils(
     val scanResult = new ClassGraph()
     // .verbose() // Log to stderr
       .enableAllInfo() // Scan classes, methods, fields, annotations
-      .acceptPackages(packageNames: _*)
+      .acceptPackages(packageNames*)
       .scan()
 
     // FIXME dispatcher types?
 
     // extensions are actually the ExtensionIds accessed reflectively
-    val extensions = concreteClassesToJsonAdt(scanResult.getClassesImplementing(classOf[ExtensionId[_]])) {
+    val extensions = concreteClassesToJsonAdt(scanResult.getClassesImplementing(classOf[ExtensionId[?]])) {
       extensionClass =>
         if (extensionClass.hasMethod("getInstance")) {
           // Java extension

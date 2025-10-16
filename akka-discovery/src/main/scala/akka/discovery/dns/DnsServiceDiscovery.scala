@@ -78,7 +78,7 @@ private[akka] class DnsServiceDiscovery(system: ExtendedActorSystem) extends Ser
   private[dns] def initializeDns(): ActorRef = {
     if (system.settings.config.getString("akka.io.dns.resolver") == "async-dns") {
       log.debug("using system resolver as it is set to async-dns")
-      IO(Dns)(system)
+      IO(Dns)(using system)
     } else {
       log.debug("system resolver is not async-dns. Loading isolated resolver")
       Dns(system).loadAsyncDns("SD-DNS")
@@ -91,7 +91,7 @@ private[akka] class DnsServiceDiscovery(system: ExtendedActorSystem) extends Ser
 
   private implicit val ec: MessageDispatcher = system.dispatchers.internalDispatcher
 
-  dns.ask(AsyncDnsManager.GetCache)(Timeout(30.seconds)).onComplete {
+  dns.ask(AsyncDnsManager.GetCache)(using Timeout(30.seconds)).onComplete {
     case Success(cache: SimpleDnsCache) =>
       asyncDnsCache = OptionVal.Some(cache)
     case Success(other) =>
@@ -117,7 +117,7 @@ private[akka] class DnsServiceDiscovery(system: ExtendedActorSystem) extends Ser
 
     def askResolve(): Future[Resolved] = {
       dns
-        .ask(DnsProtocol.Resolve(srvRequest, mode))(resolveTimeout)
+        .ask(DnsProtocol.Resolve(srvRequest, mode))(using resolveTimeout)
         .map {
           case resolved: DnsProtocol.Resolved =>
             log.debug("{} lookup result: {}", mode, resolved)
@@ -168,7 +168,7 @@ private[akka] class DnsServiceDiscovery(system: ExtendedActorSystem) extends Ser
 
     def askResolve(): Future[Resolved] = {
       dns
-        .ask(DnsProtocol.Resolve(lookup.serviceName, mode))(resolveTimeout)
+        .ask(DnsProtocol.Resolve(lookup.serviceName, mode))(using resolveTimeout)
         .map {
           case resolved: DnsProtocol.Resolved =>
             log.debug("{} lookup result: {}", mode, resolved)

@@ -55,7 +55,7 @@ class FileSourcesScaleBenchmark {
   @Param(Array("2048"))
   var bufSize = 0
 
-  var fileChannelSource: Seq[Source[ByteString, Future[IOResult]]] = _
+  var fileChannelSource: Seq[Source[ByteString, Future[IOResult]]] = scala.compiletime.uninitialized
 
   @Setup
   def setup(): Unit = {

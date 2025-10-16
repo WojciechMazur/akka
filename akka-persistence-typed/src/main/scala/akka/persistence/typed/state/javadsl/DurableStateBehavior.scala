@@ -105,7 +105,7 @@ abstract class DurableStateBehavior[Command, State] private[akka] (
    * when the state is updated or deleted. The event can be used in Projections.
    */
   @ApiMayChange
-  protected def changeEventHandler(): ChangeEventHandler[Command, State, _] =
+  protected def changeEventHandler(): ChangeEventHandler[Command, State, ?] =
     ChangeEventHandler.undefined[Command, State, Any]
 
   /**
@@ -173,7 +173,7 @@ abstract class DurableStateBehavior[Command, State] private[akka] (
   /**
    * The last sequence number that was persisted, can only be called from inside the handlers of a `DurableStateBehavior`
    */
-  final def lastSequenceNumber(ctx: ActorContext[_]): Long = {
+  final def lastSequenceNumber(ctx: ActorContext[?]): Long = {
     scaladsl.DurableStateBehavior.lastSequenceNumber(ctx.asScala)
   }
 

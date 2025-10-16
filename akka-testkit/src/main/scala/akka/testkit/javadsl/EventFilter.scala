@@ -10,26 +10,26 @@ import akka.actor.ActorSystem
 import akka.event.Logging
 import akka.testkit.{ DebugFilter, ErrorFilter, InfoFilter, WarningFilter }
 
-class EventFilter(clazz: Class[_], system: ActorSystem) {
+class EventFilter(clazz: Class[?], system: ActorSystem) {
 
   require(
     classOf[Throwable].isAssignableFrom(clazz) || classOf[Logging.LogEvent].isAssignableFrom(clazz),
     "supplied class must either be LogEvent or Throwable")
 
-  private val _clazz: Class[_ <: Logging.LogEvent] =
+  private val _clazz: Class[? <: Logging.LogEvent] =
     if (classOf[Throwable].isAssignableFrom(clazz))
       classOf[Logging.Error]
     else
-      clazz.asInstanceOf[Class[_ <: Logging.LogEvent]]
+      clazz.asInstanceOf[Class[? <: Logging.LogEvent]]
 
-  private var exceptionType: Class[_ <: Throwable] =
+  private var exceptionType: Class[? <: Throwable] =
     if (classOf[Throwable].isAssignableFrom(clazz))
-      clazz.asInstanceOf[Class[_ <: Throwable]]
+      clazz.asInstanceOf[Class[? <: Throwable]]
     else
       null
 
-  private var source: String = _
-  private var message: String = _
+  private var source: String = scala.compiletime.uninitialized
+  private var message: String = scala.compiletime.uninitialized
   private var pattern: Boolean = false
   private var complete: Boolean = false
   private var occurrences: Int = Integer.MAX_VALUE
@@ -47,7 +47,7 @@ class EventFilter(clazz: Class[_], system: ActorSystem) {
         new DebugFilter(source, message, pattern, complete, occurrences)
       } else throw new IllegalArgumentException("unknown LogLevel " + clazz)
 
-    filter.intercept(code.get)(system)
+    filter.intercept(code.get)(using system)
   }
 
   def message(msg: String): EventFilter = {

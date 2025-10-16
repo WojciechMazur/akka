@@ -64,7 +64,7 @@ object ActorTestKit {
    * Config loaded from the provided actor if that exists, otherwise
    * using default configuration from the reference.conf resources that ship with the Akka libraries.
    */
-  def apply(system: ActorSystem[_]): ActorTestKit = {
+  def apply(system: ActorSystem[?]): ActorTestKit = {
     val name = testKitGuardianCounter.incrementAndGet() match {
       case 1 => "test"
       case n => s"test-$n"
@@ -149,7 +149,7 @@ object ActorTestKit {
    * Shutdown the given [[akka.actor.typed.ActorSystem]] and block until it shuts down,
    * if more time than `TestKitSettings.DefaultActorSystemShutdownTimeout` passes an exception is thrown
    */
-  def shutdown(system: ActorSystem[_]): Unit = {
+  def shutdown(system: ActorSystem[?]): Unit = {
     val settings = TestKitSettings(system)
     TestKitUtils.shutdown(system, settings.DefaultActorSystemShutdownTimeout, settings.ThrowOnShutdownTimeout)
   }
@@ -158,7 +158,7 @@ object ActorTestKit {
    * Shutdown the given [[akka.actor.typed.ActorSystem]] and block until it shuts down
    * or the `duration` hits. If the timeout hits `verifySystemShutdown` decides
    */
-  def shutdown(system: ActorSystem[_], timeout: Duration, throwIfShutdownFails: Boolean = false): Unit =
+  def shutdown(system: ActorSystem[?], timeout: Duration, throwIfShutdownFails: Boolean = false): Unit =
     TestKitUtils.shutdown(system, timeout, throwIfShutdownFails)
 
   /**
@@ -182,7 +182,7 @@ object ActorTestKit {
  * For synchronous testing of a `Behavior` see [[BehaviorTestKit]]
  */
 final class ActorTestKit private[akka] (
-    val internalSystem: ActorSystem[_],
+    val internalSystem: ActorSystem[?],
     internalTestKitGuardian: ActorRef[ActorTestKitGuardian.TestKitCommand],
     settings: Option[TestKitSettings]) {
 
@@ -255,7 +255,7 @@ final class ActorTestKit private[akka] (
     try {
       Await.result(internalTestKitGuardian.ask { (x: ActorRef[ActorTestKitGuardian.Ack.type]) =>
         ActorTestKitGuardian.StopActor(ref, x)
-      }(Timeout(max), scheduler), max)
+      }(using Timeout(max), scheduler), max)
     } catch {
       case _: TimeoutException =>
         assert(false, s"timeout ($max) during stop() waiting for actor [${ref.path}] to stop")
@@ -265,13 +265,13 @@ final class ActorTestKit private[akka] (
    * Shortcut for creating a new test probe for the testkit actor system
    * @tparam M the type of messages the probe should accept
    */
-  def createTestProbe[M](): TestProbe[M] = TestProbe()(system)
+  def createTestProbe[M](): TestProbe[M] = TestProbe()(using system)
 
   /**
    * Shortcut for creating a new named test probe for the testkit actor system
    * @tparam M the type of messages the probe should accept
    */
-  def createTestProbe[M](name: String): TestProbe[M] = TestProbe(name)(system)
+  def createTestProbe[M](name: String): TestProbe[M] = TestProbe(name)(using system)
 
   /**
    * @return A test probe that is subscribed to unhandled messages from the system event bus. Subscription

@@ -71,7 +71,7 @@ class SliceRangeShardAllocationStrategy(absoluteLimit: Int, relativeLimit: Doubl
     with ClusterShardAllocationMixin {
   import SliceRangeShardAllocationStrategy._
 
-  private var cluster: Cluster = _
+  private var cluster: Cluster = scala.compiletime.uninitialized
   private var numberOfSlices = 1024 // initialized for real in start
 
   private val shardSuitabilityOrdering =
@@ -95,7 +95,7 @@ class SliceRangeShardAllocationStrategy(absoluteLimit: Int, relativeLimit: Doubl
     if (slice >= numberOfSlices)
       throw new IllegalArgumentException("slice must be between 0 and 1023. Use `ShardBySliceMessageExtractor`.")
 
-    val sortedRegionEntries = regionEntriesFor(currentShardAllocations).toVector.sorted(shardSuitabilityOrdering)
+    val sortedRegionEntries = regionEntriesFor(currentShardAllocations).toVector.sorted(using shardSuitabilityOrdering)
 
     findRegionWithNeighbor(slice, sortedRegionEntries) match {
       case Some(regionWithNeighbor) =>
@@ -106,7 +106,7 @@ class SliceRangeShardAllocationStrategy(absoluteLimit: Int, relativeLimit: Doubl
   }
 
   private def allocateWithoutNeighbor(sortedRegionEntries: Vector[RegionEntry]): ActorRef = {
-    val sortedByLeastShards = sortedRegionEntries.sorted(ClusterShardAllocationMixin.ShardSuitabilityOrdering)
+    val sortedByLeastShards = sortedRegionEntries.sorted(using ClusterShardAllocationMixin.ShardSuitabilityOrdering)
     sortedByLeastShards.head.region
   }
 
@@ -123,7 +123,7 @@ class SliceRangeShardAllocationStrategy(absoluteLimit: Int, relativeLimit: Doubl
       // one rebalance at a time
       emptyRebalanceResult
     } else {
-      val sortedRegionEntries = regionEntriesFor(currentShardAllocations).toVector.sorted(shardSuitabilityOrdering)
+      val sortedRegionEntries = regionEntriesFor(currentShardAllocations).toVector.sorted(using shardSuitabilityOrdering)
       if (!isAGoodTimeToRebalance(sortedRegionEntries)) {
         emptyRebalanceResult
       } else {

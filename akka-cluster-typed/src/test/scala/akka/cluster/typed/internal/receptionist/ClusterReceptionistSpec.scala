@@ -90,8 +90,8 @@ class ClusterReceptionistSpec extends AnyWordSpec with Matchers with LogCapturin
         val clusterNode2 = Cluster(system2)
         clusterNode2.manager ! Join(clusterNode1.selfMember.address)
 
-        val regProbe1 = TestProbe[Any]()(system1)
-        val regProbe2 = TestProbe[Any]()(system2)
+        val regProbe1 = TestProbe[Any]()(using system1)
+        val regProbe2 = TestProbe[Any]()(using system2)
         regProbe1.awaitAssert(clusterNode1.state.members.count(_.status == MemberStatus.Up) should ===(2), 10.seconds)
 
         system2.receptionist ! Subscribe(PingKey, regProbe2.ref)
@@ -123,8 +123,8 @@ class ClusterReceptionistSpec extends AnyWordSpec with Matchers with LogCapturin
       val testKit2 = ActorTestKit(system1.name, system1.settings.config)
       val system2 = testKit2.system
       try {
-        val regProbe1 = TestProbe[Any]()(system1)
-        val regProbe2 = TestProbe[Any]()(system2)
+        val regProbe1 = TestProbe[Any]()(using system1)
+        val regProbe2 = TestProbe[Any]()(using system2)
         val service = testKit1.spawn(pingPongBehavior)
         testKit1.system.receptionist ! Register(PingKey, service, regProbe1.ref)
         regProbe1.expectMessage(Registered(PingKey, service))
@@ -167,8 +167,8 @@ class ClusterReceptionistSpec extends AnyWordSpec with Matchers with LogCapturin
         val clusterNode2 = Cluster(system2)
         clusterNode2.manager ! Join(clusterNode1.selfMember.address)
 
-        val regProbe1 = TestProbe[Any]()(system1)
-        val regProbe2 = TestProbe[Any]()(system2)
+        val regProbe1 = TestProbe[Any]()(using system1)
+        val regProbe2 = TestProbe[Any]()(using system2)
 
         regProbe1.awaitAssert(clusterNode1.state.members.count(_.status == MemberStatus.Up) should ===(2), 10.seconds)
 
@@ -226,8 +226,8 @@ class ClusterReceptionistSpec extends AnyWordSpec with Matchers with LogCapturin
         val clusterNode2 = Cluster(system2)
         clusterNode2.manager ! Join(clusterNode1.selfMember.address)
 
-        val regProbe1 = TestProbe[Any]()(system1)
-        val regProbe2 = TestProbe[Any]()(system2)
+        val regProbe1 = TestProbe[Any]()(using system1)
+        val regProbe2 = TestProbe[Any]()(using system2)
 
         regProbe1.awaitAssert(clusterNode1.state.members.count(_.status == MemberStatus.Up) should ===(2), 10.seconds)
 
@@ -273,8 +273,8 @@ class ClusterReceptionistSpec extends AnyWordSpec with Matchers with LogCapturin
         val clusterNode1 = Cluster(system1)
         clusterNode1.manager ! Join(clusterNode1.selfMember.address)
 
-        val regProbe1 = TestProbe[Any]()(system1)
-        val regProbe2 = TestProbe[Any]()(system2)
+        val regProbe1 = TestProbe[Any]()(using system1)
+        val regProbe2 = TestProbe[Any]()(using system2)
 
         system1.receptionist ! Subscribe(PingKey, regProbe1.ref)
         regProbe1.expectMessage(Listing(PingKey, Set.empty[ActorRef[PingProtocol]]))
@@ -283,7 +283,7 @@ class ClusterReceptionistSpec extends AnyWordSpec with Matchers with LogCapturin
         system2.receptionist ! Register(PingKey, service2, regProbe2.ref)
         regProbe2.expectMessage(Registered(PingKey, service2))
 
-        val reply2 = TestProbe[Listing]()(system2)
+        val reply2 = TestProbe[Listing]()(using system2)
         // awaitAssert because it is not immediately included in the registry (round trip to ddata)
         reply2.awaitAssert {
           system2.receptionist ! Find(PingKey, reply2.ref)
@@ -333,8 +333,8 @@ class ClusterReceptionistSpec extends AnyWordSpec with Matchers with LogCapturin
         val clusterNode2 = Cluster(system2)
         clusterNode2.manager ! Join(clusterNode1.selfMember.address)
 
-        val regProbe1 = TestProbe[Any]()(system1)
-        val regProbe2 = TestProbe[Any]()(system2)
+        val regProbe1 = TestProbe[Any]()(using system1)
+        val regProbe2 = TestProbe[Any]()(using system2)
 
         regProbe1.awaitAssert(clusterNode1.state.members.count(_.status == MemberStatus.Up) should ===(2), 10.seconds)
 
@@ -371,7 +371,7 @@ class ClusterReceptionistSpec extends AnyWordSpec with Matchers with LogCapturin
             .debug("Starting system3 at same hostname port as system2: [{}]", clusterNode3.selfMember.uniqueAddress)
           // using JoinSeedNodes instead of Join to retry the join when existing member removed
           clusterNode3.manager ! JoinSeedNodes(List(clusterNode1.selfMember.address))
-          val regProbe3 = TestProbe[Any]()(system3)
+          val regProbe3 = TestProbe[Any]()(using system3)
 
           // and registers the same service key
           val service3 = testKit3.spawn(pingPongBehavior, "instance")
@@ -445,9 +445,9 @@ class ClusterReceptionistSpec extends AnyWordSpec with Matchers with LogCapturin
         val clusterNode2 = Cluster(system2)
         clusterNode2.manager ! Join(clusterNode1.selfMember.address)
 
-        val regProbe1 = TestProbe[Any]()(system1)
-        val regProbe2 = TestProbe[Any]()(system2)
-        val reply1 = TestProbe[Listing]()(system1)
+        val regProbe1 = TestProbe[Any]()(using system1)
+        val regProbe2 = TestProbe[Any]()(using system2)
+        val reply1 = TestProbe[Listing]()(using system1)
 
         regProbe1.awaitAssert(clusterNode1.state.members.count(_.status == MemberStatus.Up) should ===(2), 10.seconds)
 
@@ -479,7 +479,7 @@ class ClusterReceptionistSpec extends AnyWordSpec with Matchers with LogCapturin
 
         try {
           val system3 = testKit3.system
-          val regProbe3 = TestProbe[Any]()(system3)
+          val regProbe3 = TestProbe[Any]()(using system3)
           val clusterNode3 = Cluster(system3)
           system1.log
             .debug("Starting system3 at same hostname port as system2 [{}]", clusterNode3.selfMember.uniqueAddress)
@@ -544,8 +544,8 @@ class ClusterReceptionistSpec extends AnyWordSpec with Matchers with LogCapturin
         clusterNode1.manager ! Join(clusterNode1.selfMember.address)
         clusterNode2.manager ! Join(clusterNode1.selfMember.address)
 
-        val regProbe1 = TestProbe[AnyRef]()(system1)
-        val regProbe2 = TestProbe[AnyRef]()(system2)
+        val regProbe1 = TestProbe[AnyRef]()(using system1)
+        val regProbe2 = TestProbe[AnyRef]()(using system2)
 
         regProbe1.awaitAssert(clusterNode1.state.members.count(_.status == MemberStatus.Up) should ===(2))
 
@@ -618,8 +618,8 @@ class ClusterReceptionistSpec extends AnyWordSpec with Matchers with LogCapturin
         val clusterNode2 = Cluster(system2)
         clusterNode2.manager ! Join(clusterNode1.selfMember.address)
 
-        val regProbe1 = TestProbe[Any]()(system1)
-        val regProbe2 = TestProbe[Any]()(system2)
+        val regProbe1 = TestProbe[Any]()(using system1)
+        val regProbe2 = TestProbe[Any]()(using system2)
 
         regProbe1.awaitAssert(clusterNode1.state.members.count(_.status == MemberStatus.Up) should ===(2), 10.seconds)
 
@@ -676,8 +676,8 @@ class ClusterReceptionistSpec extends AnyWordSpec with Matchers with LogCapturin
         val clusterNode2 = Cluster(system2)
         clusterNode2.manager ! Join(clusterNode1.selfMember.address)
 
-        val regProbe1 = TestProbe[Any]()(system1)
-        val regProbe2 = TestProbe[Any]()(system2)
+        val regProbe1 = TestProbe[Any]()(using system1)
+        val regProbe2 = TestProbe[Any]()(using system2)
 
         regProbe1.awaitAssert(clusterNode1.state.members.count(_.status == MemberStatus.Up) should ===(2), 10.seconds)
 
@@ -729,8 +729,8 @@ class ClusterReceptionistSpec extends AnyWordSpec with Matchers with LogCapturin
         val clusterNode2 = Cluster(system2)
         clusterNode2.manager ! Join(clusterNode1.selfMember.address)
 
-        val regProbe1 = TestProbe[Any]()(system1)
-        val regProbe2 = TestProbe[Any]()(system2)
+        val regProbe1 = TestProbe[Any]()(using system1)
+        val regProbe2 = TestProbe[Any]()(using system2)
 
         regProbe1.awaitAssert(clusterNode1.state.members.count(_.status == MemberStatus.Up) should ===(2), 10.seconds)
 
@@ -788,7 +788,7 @@ class ClusterReceptionistSpec extends AnyWordSpec with Matchers with LogCapturin
       val numberOfNodes = 6 // use 9 or more to stress it more
       val testKits = Vector.fill(numberOfNodes)(ActorTestKit("ClusterReceptionistSpec-13", config))
       try {
-        val probes = testKits.map(t => TestProbe[Any]()(t.system))
+        val probes = testKits.map(t => TestProbe[Any]()(using t.system))
         testKits.zip(probes).foreach { case (t, p) => t.system.receptionist ! Subscribe(PingKey, p.ref) }
 
         val clusterNode1 = Cluster(testKits.head.system)

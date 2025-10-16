@@ -55,16 +55,16 @@ class SinkAsJavaStreamSpec extends StreamSpec(UnboundedMailboxConfig) {
         .asInstanceOf[PhasedFusingActorMaterializer]
         .supervisor
         .tell(StreamSupervisor.GetChildren, testActor)
-      val ref = expectMsgType[Children].children.find(_.path.toString contains "asJavaStream").get
+      val ref = expectMsgType[Children].children.find(_.path.toString `contains` "asJavaStream").get
       assertDispatcher(ref, "akka.actor.default-dispatcher")
       probe.sendComplete()
     }
 
     "work in separate IO dispatcher" in {
       val materializer = Materializer.createMaterializer(system)
-      TestSource[ByteString]().runWith(StreamConverters.asJavaStream())(materializer)
+      TestSource[ByteString]().runWith(StreamConverters.asJavaStream())(using materializer)
       materializer.asInstanceOf[PhasedFusingActorMaterializer].supervisor.tell(StreamSupervisor.GetChildren, testActor)
-      val ref = expectMsgType[Children].children.find(_.path.toString contains "asJavaStream").get
+      val ref = expectMsgType[Children].children.find(_.path.toString `contains` "asJavaStream").get
       assertDispatcher(ref, ActorAttributes.IODispatcher.dispatcher)
     }
   }

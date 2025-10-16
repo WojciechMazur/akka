@@ -142,7 +142,7 @@ object Topic {
    * set of re-usable topics instead of manually creating and managing the topic actors.
    */
   def create[T](messageClass: Class[T], topicName: String): Behavior[Command[T]] =
-    apply[T](topicName)(ClassTag(messageClass))
+    apply[T](topicName)(using ClassTag(messageClass))
 
   /**
    * Java API: Create a topic actor behavior for the given topic name and message class with a TTL
@@ -152,6 +152,6 @@ object Topic {
    * set of re-usable topics instead of manually creating and managing the topic actors.
    */
   def create[T](messageClass: Class[T], topicName: String, ttl: java.time.Duration): Behavior[Command[T]] =
-    apply[T](topicName, ttl.toScala)(ClassTag(messageClass))
+    apply[T](topicName, ttl.toScala)(using ClassTag(messageClass))
 
 }

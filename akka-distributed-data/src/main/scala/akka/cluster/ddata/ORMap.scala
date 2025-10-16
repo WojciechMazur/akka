@@ -247,7 +247,7 @@ final class ORMap[A, B <: ReplicatedData] private[akka] (
    * INTERNAL API
    */
   @InternalApi private[akka] def put(node: UniqueAddress, key: A, value: B): ORMap[A, B] =
-    if (value.isInstanceOf[ORSet[_]] && values.contains(key))
+    if (value.isInstanceOf[ORSet[?]] && values.contains(key))
       throw new IllegalArgumentException(
         "`ORMap.put` must not be used to replace an existing `ORSet` " +
         "value, because important history can be lost when replacing the `ORSet` and " +

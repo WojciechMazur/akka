@@ -20,7 +20,7 @@ import docs.akka.cluster.sharding.typed.ShardingCompileOnlySpec.Basics.Counter
 import scala.concurrent.Future
 
 class ExternalShardAllocationCompileOnlySpec {
-  val system: ActorSystem[_] = ???
+  val system: ActorSystem[?] = ???
 
   val sharding = ClusterSharding(system)
 

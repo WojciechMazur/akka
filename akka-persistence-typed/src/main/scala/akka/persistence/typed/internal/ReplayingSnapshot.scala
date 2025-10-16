@@ -114,10 +114,10 @@ private[akka] class ReplayingSnapshot[C, E, S](override val setup: BehaviorSetup
 
   // FIXME remove instrumentation hook method in 2.10.0
   @InternalStableApi
-  def onRecoveryStart(context: ActorContext[_]): Unit = ()
+  def onRecoveryStart(context: ActorContext[?]): Unit = ()
   // FIXME remove instrumentation hook method in 2.10.0
   @InternalStableApi
-  def onRecoveryFailed(context: ActorContext[_], reason: Throwable): Unit = ()
+  def onRecoveryFailed(context: ActorContext[?], reason: Throwable): Unit = ()
 
   private def onRecoveryTick(snapshot: Boolean): Behavior[InternalProtocol] =
     if (snapshot) {

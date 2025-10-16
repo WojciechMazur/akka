@@ -40,7 +40,7 @@ class HandshakeDenySpec extends ArteryMultiNodeSpec(HandshakeDenySpec.commonConf
           // handshake timeout and Identify message in SendQueue is sent to deadLetters,
           // which generates the ActorIdentity(None)
           expectMsg(5.seconds, ActorIdentity("hi echo", None))
-        }(systemB)
+        }(using systemB)
     }
 
   }

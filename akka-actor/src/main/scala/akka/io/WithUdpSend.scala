@@ -18,7 +18,7 @@ import akka.io.dns.DnsProtocol
  * INTERNAL API
  */
 private[io] trait WithUdpSend {
-  me: Actor with ActorLogging =>
+  me: Actor & ActorLogging =>
 
   private var pendingSend: Send = null
   private var pendingCommander: ActorRef = null

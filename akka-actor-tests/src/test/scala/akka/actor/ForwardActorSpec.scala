@@ -47,7 +47,7 @@ class ForwardActorSpec extends AkkaSpec {
 
     "forward actor reference when invoking forward on ask" in {
       val chain = createForwardingChain(system)
-      chain.ask(ExpectedMessage)(5 seconds).pipeTo(testActor)
+      chain.ask(ExpectedMessage)(using 5 seconds).pipeTo(testActor)
       expectMsg(5 seconds, ExpectedMessage)
     }
   }

@@ -35,17 +35,17 @@ object DurableStateStoreRegistry extends ExtensionId[DurableStateStoreRegistry] 
 
   @InternalApi
   private[akka] val pluginProvider
-      : PluginProvider[DurableStateStoreProvider, DurableStateStore[_], javadsl.DurableStateStore[_]] =
-    new PluginProvider[DurableStateStoreProvider, scaladsl.DurableStateStore[_], javadsl.DurableStateStore[_]] {
-      override def scalaDsl(t: DurableStateStoreProvider): DurableStateStore[_] = t.scaladslDurableStateStore()
-      override def javaDsl(t: DurableStateStoreProvider): javadsl.DurableStateStore[_] = t.javadslDurableStateStore()
+      : PluginProvider[DurableStateStoreProvider, DurableStateStore[?], javadsl.DurableStateStore[?]] =
+    new PluginProvider[DurableStateStoreProvider, scaladsl.DurableStateStore[?], javadsl.DurableStateStore[?]] {
+      override def scalaDsl(t: DurableStateStoreProvider): DurableStateStore[?] = t.scaladslDurableStateStore()
+      override def javaDsl(t: DurableStateStoreProvider): javadsl.DurableStateStore[?] = t.javadslDurableStateStore()
     }
 
 }
 
 class DurableStateStoreRegistry(system: ExtendedActorSystem)
-    extends PersistencePlugin[scaladsl.DurableStateStore[_], javadsl.DurableStateStore[_], DurableStateStoreProvider](
-      system)(ClassTag(classOf[DurableStateStoreProvider]), DurableStateStoreRegistry.pluginProvider)
+    extends PersistencePlugin[scaladsl.DurableStateStore[?], javadsl.DurableStateStore[?], DurableStateStoreProvider](
+      system)(using ClassTag(classOf[DurableStateStoreProvider]), DurableStateStoreRegistry.pluginProvider)
     with Extension {
 
   private val systemConfig = system.settings.config
@@ -77,7 +77,7 @@ class DurableStateStoreRegistry(system: ExtendedActorSystem)
    * Scala API: Returns the [[akka.persistence.state.scaladsl.DurableStateStore]] specified by the given
    * configuration entry.
    */
-  final def durableStateStoreFor[T <: scaladsl.DurableStateStore[_]](pluginId: String): T = {
+  final def durableStateStoreFor[T <: scaladsl.DurableStateStore[?]](pluginId: String): T = {
     pluginFor(pluginIdOrDefault(pluginId), pluginConfig(pluginId)).scaladslPlugin.asInstanceOf[T]
   }
 
@@ -85,7 +85,7 @@ class DurableStateStoreRegistry(system: ExtendedActorSystem)
    * Java API: Returns the [[akka.persistence.state.javadsl.DurableStateStore]] specified by the given
    * configuration entry.
    */
-  final def getDurableStateStoreFor[T <: javadsl.DurableStateStore[_]](
+  final def getDurableStateStoreFor[T <: javadsl.DurableStateStore[?]](
       @nowarn("msg=never used") clazz: Class[T],
       pluginId: String): T = {
     pluginFor(pluginIdOrDefault(pluginId), pluginConfig(pluginId)).javadslPlugin.asInstanceOf[T]

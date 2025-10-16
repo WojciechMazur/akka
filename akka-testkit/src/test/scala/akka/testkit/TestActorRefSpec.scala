@@ -85,7 +85,7 @@ object TestActorRefSpec {
 
   class Logger extends Actor {
     var count = 0
-    var msg: String = _
+    var msg: String = scala.compiletime.uninitialized
     def receive = {
       case Warning(_, _, m: String) => count += 1; msg = m
     }
@@ -179,7 +179,7 @@ class TestActorRefSpec extends AkkaSpec("disp1.type=Dispatcher") with BeforeAndA
             case x             => testActor.forward(x)
           }
         }))
-        a.!(PoisonPill)(testActor)
+        a.!(PoisonPill)(using testActor)
         expectMsgPF(5 seconds) {
           case WrappedTerminated(Terminated(`a`)) => true
         }
@@ -231,7 +231,7 @@ class TestActorRefSpec extends AkkaSpec("disp1.type=Dispatcher") with BeforeAndA
 
     "allow access to internals" in {
       class TA extends TActor {
-        var s: String = _
+        var s: String = scala.compiletime.uninitialized
         def receiveT = {
           case x: String => s = x
         }

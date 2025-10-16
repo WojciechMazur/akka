@@ -70,7 +70,7 @@ class TestKit(system: ActorSystem) {
   /**
    * Java timeouts (durations) during tests with the configured
    */
-  def dilated(duration: java.time.Duration): java.time.Duration = duration.toScala.dilated(getSystem).toJava
+  def dilated(duration: java.time.Duration): java.time.Duration = duration.toScala.dilated(using getSystem).toJava
 
   /**
    * Query queue status.
@@ -374,7 +374,7 @@ class TestKit(system: ActorSystem) {
    * Same as `expectMsgAnyOf(remainingOrDefault, obj...)`, but correctly treating the timeFactor.
    */
   @varargs
-  def expectMsgAnyOf[T](first: T, objs: T*): T = tp.expectMsgAnyOf((first +: objs): _*)
+  def expectMsgAnyOf[T](first: T, objs: T*): T = tp.expectMsgAnyOf((first +: objs)*)
 
   /**
    * Receive one message from the test actor and assert that it equals one of
@@ -382,13 +382,13 @@ class TestKit(system: ActorSystem) {
    * AssertionFailure being thrown in case of timeout.
    */
   @varargs
-  def expectMsgAnyOfWithin[T](max: java.time.Duration, objs: T*): T = tp.expectMsgAnyOf(max.toScala, objs: _*)
+  def expectMsgAnyOfWithin[T](max: java.time.Duration, objs: T*): T = tp.expectMsgAnyOf(max.toScala, objs*)
 
   /**
    * Same as `expectMsgAllOf(remainingOrDefault, obj...)`, but correctly treating the timeFactor.
    */
   @varargs
-  def expectMsgAllOf[T](objs: T*): JList[T] = tp.expectMsgAllOf(objs: _*).asJava
+  def expectMsgAllOf[T](objs: T*): JList[T] = tp.expectMsgAllOf(objs*).asJava
 
   /**
    * Receive a number of messages from the test actor matching the given
@@ -399,13 +399,13 @@ class TestKit(system: ActorSystem) {
    */
   @varargs
   def expectMsgAllOfWithin[T](max: java.time.Duration, objs: T*): JList[T] =
-    tp.expectMsgAllOf(max.toScala, objs: _*).asJava
+    tp.expectMsgAllOf(max.toScala, objs*).asJava
 
   /**
    * Same as `expectMsgAnyClassOf(remainingOrDefault, obj...)`, but correctly treating the timeFactor.
    */
   @varargs
-  def expectMsgAnyClassOf[T](objs: Class[_]*): T = tp.expectMsgAnyClassOf(objs: _*).asInstanceOf[T]
+  def expectMsgAnyClassOf[T](objs: Class[?]*): T = tp.expectMsgAnyClassOf(objs*).asInstanceOf[T]
 
   /**
    * Receive one message from the test actor and assert that it conforms to
@@ -413,8 +413,8 @@ class TestKit(system: ActorSystem) {
    * with an AssertionFailure being thrown in case of timeout.
    */
   @varargs
-  def expectMsgAnyClassOf[T](max: java.time.Duration, objs: Class[_]*): T =
-    tp.expectMsgAnyClassOf(max.toScala, objs: _*).asInstanceOf[T]
+  def expectMsgAnyClassOf[T](max: java.time.Duration, objs: Class[?]*): T =
+    tp.expectMsgAnyClassOf(max.toScala, objs*).asInstanceOf[T]
 
   /**
    * Assert that no message is received. Waits for the default period configured as
@@ -645,7 +645,7 @@ private[akka] abstract class CachingPartialFunction[A, B] extends scala.runtime.
   @throws(classOf[Exception])
   def `match`(x: A): B
 
-  var cache: B = _
+  var cache: B = scala.compiletime.uninitialized
   final def isDefinedAt(x: A): Boolean =
     try {
       cache = `match`(x); true

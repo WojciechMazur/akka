@@ -461,7 +461,7 @@ class UnstashingSpec extends ScalaTestWithActorTestKit with AnyWordSpecLike with
           probe.expectMessage("unstashing-1")
           probe.expectMessage("stash-fail-2")
           probe.expectMessage("post-stop-2")
-        }(system)
+        }(using system)
     }
 
     "signal PostStop to the latest unstashed behavior on failure" in {
@@ -501,7 +501,7 @@ class UnstashingSpec extends ScalaTestWithActorTestKit with AnyWordSpecLike with
 
           ref ! "get-stash-size"
           probe.expectMessage("stash-size-0")
-        }(system)
+        }(using system)
     }
 
     "signal PreRestart to the latest unstashed behavior on failure with restart supervision" in {
@@ -578,7 +578,7 @@ class UnstashingSpec extends ScalaTestWithActorTestKit with AnyWordSpecLike with
           probe.expectMessage("current-2")
           ref ! "get-stash-size"
           probe.expectMessage("stash-size-5")
-        }(system)
+        }(using system)
 
       ref ! "unstash"
       ref ! "get-current"

@@ -287,7 +287,7 @@ final class Flow[-In, +Out, +Mat](
    * If this Flow is a composite of multiple graphs, new attributes on the composite will be
    * less specific than attributes set directly on the individual graphs of the composite.
    */
-  override def addAttributes(attr: Attributes): Repr[Out] = withAttributes(traversalBuilder.attributes and attr)
+  override def addAttributes(attr: Attributes): Repr[Out] = withAttributes(traversalBuilder.attributes `and` attr)
 
   /**
    * Add a ``name`` attribute to this Flow.
@@ -347,7 +347,7 @@ final class Flow[-In, +Out, +Mat](
             override def onSubscribe(s: Subscription): Unit = sub.onSubscribe(s)
             override def onComplete(): Unit = sub.onComplete()
             override def onNext(t: In): Unit = sub.onNext(t)
-            override def subscribe(s: Subscriber[_ >: Out]): Unit = pub.subscribe(s)
+            override def subscribe(s: Subscriber[? >: Out]): Unit = pub.subscribe(s)
           }
       }
 
@@ -377,7 +377,7 @@ object Flow {
   private[stream] val identityTraversalBuilder =
     LinearTraversalBuilder.fromBuilder(GraphStages.identity.traversalBuilder, GraphStages.identity.shape, Keep.right)
 
-  private[this] val identity: Flow[Any, Any, NotUsed] =
+  private val identity: Flow[Any, Any, NotUsed] =
     new Flow[Any, Any, NotUsed](identityTraversalBuilder, GraphStages.identity.shape)
 
   /**
@@ -466,7 +466,7 @@ object Flow {
    *
    * See also [[fromSinkAndSourceMat]] when access to materialized values of the parameters is needed.
    */
-  def fromSinkAndSource[I, O](sink: Graph[SinkShape[I], _], source: Graph[SourceShape[O], _]): Flow[I, O, NotUsed] =
+  def fromSinkAndSource[I, O](sink: Graph[SinkShape[I], ?], source: Graph[SourceShape[O], ?]): Flow[I, O, NotUsed] =
     fromSinkAndSourceMat(sink, source)(Keep.none)
 
   /**
@@ -561,8 +561,8 @@ object Flow {
    * See also [[fromSinkAndSourceCoupledMat]] when access to materialized values of the parameters is needed.
    */
   def fromSinkAndSourceCoupled[I, O](
-      sink: Graph[SinkShape[I], _],
-      source: Graph[SourceShape[O], _]): Flow[I, O, NotUsed] =
+      sink: Graph[SinkShape[I], ?],
+      source: Graph[SourceShape[O], ?]): Flow[I, O, NotUsed] =
     fromSinkAndSourceCoupledMat(sink, source)(Keep.none)
 
   /**
@@ -730,7 +730,7 @@ object Flow {
         case Seq(a) =>
           val f: Flow[I, O, Future[M]] =
             futureFlow(
-              create().map(Flow[I].prepend(Source.single(a)).viaMat(_)(Keep.right))(ExecutionContext.parasitic))
+              create().map(Flow[I].prepend(Source.single(a)).viaMat(_)(Keep.right))(using ExecutionContext.parasitic))
           f
         case Nil =>
           val f: Flow[I, O, Future[M]] = Flow[I]
@@ -778,7 +778,7 @@ final case class RunnableGraph[+Mat](override val traversalBuilder: TraversalBui
   def run()(implicit materializer: Materializer): Mat = materializer.materialize(this)
 
   override def addAttributes(attr: Attributes): RunnableGraph[Mat] =
-    withAttributes(traversalBuilder.attributes and attr)
+    withAttributes(traversalBuilder.attributes `and` attr)
 
   override def withAttributes(attr: Attributes): RunnableGraph[Mat] =
     new RunnableGraph(traversalBuilder.setAttributes(attr))
@@ -932,7 +932,7 @@ trait FlowOps[+Out, +Mat] {
         .recoverWith(pf.andThen({
           case true => Source.empty[Out]
         }: PartialFunction[Boolean, Graph[SourceShape[Out], NotUsed]]))
-        .withAttributes(DefaultAttributes.onErrorComplete and SourceLocation.forLambda(pf)))
+        .withAttributes(DefaultAttributes.onErrorComplete `and` SourceLocation.forLambda(pf)))
 
   /**
    * RecoverWithRetries allows to switch to alternative Source on flow failure. It will stay in effect after
@@ -1082,7 +1082,7 @@ trait FlowOps[+Out, +Mat] {
   def statefulMap[S, T](create: () => S)(f: (S, Out) => (S, T), onComplete: S => Option[T]): Repr[T] =
     via(
       new StatefulMap[S, Out, T](create, f, onComplete)
-        .withAttributes(DefaultAttributes.statefulMap and SourceLocation.forLambda(f)))
+        .withAttributes(DefaultAttributes.statefulMap `and` SourceLocation.forLambda(f)))
 
   /**
    * Transform each stream element with the help of a resource.
@@ -1118,7 +1118,7 @@ trait FlowOps[+Out, +Mat] {
   def mapWithResource[R, T](create: () => R)(f: (R, Out) => T, close: R => Option[T]): Repr[T] =
     via(
       new StatefulMap[R, Out, T](create, (resource, out) => (resource, f(resource, out)), resource => close(resource))
-        .withAttributes(DefaultAttributes.mapWithResource and SourceLocation.forLambda(f)))
+        .withAttributes(DefaultAttributes.mapWithResource `and` SourceLocation.forLambda(f)))
 
   /**
    * Transform each input element into an `Iterable` of output elements that is
@@ -1298,7 +1298,7 @@ trait FlowOps[+Out, +Mat] {
    */
   @implicitNotFound("Missing an implicit akka.util.Timeout for the ask() operator")
   def ask[S](ref: ActorRef)(implicit timeout: Timeout, tag: ClassTag[S]): Repr[S] =
-    ask(2)(ref)(timeout, tag)
+    ask(2)(ref)(using timeout, tag)
 
   /**
    * Use the `ask` pattern to send a request-reply message to the target `ref` actor.
@@ -1336,7 +1336,7 @@ trait FlowOps[+Out, +Mat] {
     val askFlow = Flow[Out]
       .watch(ref)
       .mapAsync(parallelism) { el =>
-        akka.pattern.ask(ref).?(el)(timeout)
+        akka.pattern.ask(ref).?(el)(using timeout)
       }
       .map {
         case e: S => e
@@ -1400,7 +1400,7 @@ trait FlowOps[+Out, +Mat] {
    * '''Cancels when''' downstream cancels
    */
   def filterNot(p: Out => Boolean): Repr[Out] =
-    via(Flow[Out].filter(!p(_)).withAttributes(DefaultAttributes.filterNot and SourceLocation.forLambda(p)))
+    via(Flow[Out].filter(!p(_)).withAttributes(DefaultAttributes.filterNot `and` SourceLocation.forLambda(p)))
 
   /**
    * Terminate processing (and cancel the upstream publisher) after predicate
@@ -2019,7 +2019,7 @@ trait FlowOps[+Out, +Mat] {
   def conflateWithSeed[S](seed: Out => S)(aggregate: (S, Out) => S): Repr[S] =
     via(
       Batch(1L, ConstantFun.zeroLong, seed, aggregate)
-        .withAttributes(DefaultAttributes.conflate and SourceLocation.forLambda(aggregate)))
+        .withAttributes(DefaultAttributes.conflate `and` SourceLocation.forLambda(aggregate)))
 
   /**
    * Allows a faster upstream to progress independently of a slower subscriber by conflating elements into a summary
@@ -2076,7 +2076,7 @@ trait FlowOps[+Out, +Mat] {
   def batch[S](max: Long, seed: Out => S)(aggregate: (S, Out) => S): Repr[S] =
     via(
       Batch(max, ConstantFun.oneLong, seed, aggregate)
-        .withAttributes(DefaultAttributes.batch and SourceLocation.forLambda(aggregate)))
+        .withAttributes(DefaultAttributes.batch `and` SourceLocation.forLambda(aggregate)))
 
   /**
    * Allows a faster upstream to progress independently of a slower subscriber by aggregating elements into batches
@@ -2109,7 +2109,7 @@ trait FlowOps[+Out, +Mat] {
   def batchWeighted[S](max: Long, costFn: Out => Long, seed: Out => S)(aggregate: (S, Out) => S): Repr[S] =
     via(
       Batch(max, costFn, seed, aggregate).withAttributes(
-        DefaultAttributes.batchWeighted and SourceLocation.forLambda(aggregate)))
+        DefaultAttributes.batchWeighted `and` SourceLocation.forLambda(aggregate)))
 
   /**
    * Allows a faster downstream to progress independently of a slower upstream by extrapolating elements from an older
@@ -2309,7 +2309,7 @@ trait FlowOps[+Out, +Mat] {
     }
     val finish: (Sink[Out, NotUsed]) => Closed = s =>
       via(new GroupBy(maxSubstreams, f, allowClosedSubstreamRecreation))
-        .to(Sink.foreach(_.runWith(s)(GraphInterpreter.currentInterpreter.materializer)))
+        .to(Sink.foreach(_.runWith(s)(using GraphInterpreter.currentInterpreter.materializer)))
     new SubFlowImpl(Flow[Out], merge, finish)
   }
 
@@ -2392,7 +2392,7 @@ trait FlowOps[+Out, +Mat] {
 
     val finish: (Sink[Out, NotUsed]) => Closed = s =>
       via(Split.when(p, substreamCancelStrategy))
-        .to(Sink.foreach(_.runWith(s)(GraphInterpreter.currentInterpreter.materializer)))
+        .to(Sink.foreach(_.runWith(s)(using GraphInterpreter.currentInterpreter.materializer)))
 
     new SubFlowImpl(Flow[Out], merge, finish)
   }
@@ -2460,7 +2460,7 @@ trait FlowOps[+Out, +Mat] {
     }
     val finish: (Sink[Out, NotUsed]) => Closed = s =>
       via(Split.after(p, substreamCancelStrategy))
-        .to(Sink.foreach(_.runWith(s)(GraphInterpreter.currentInterpreter.materializer)))
+        .to(Sink.foreach(_.runWith(s)(using GraphInterpreter.currentInterpreter.materializer)))
     new SubFlowImpl(Flow[Out], merge, finish)
   }
 
@@ -2900,7 +2900,7 @@ trait FlowOps[+Out, +Mat] {
    *
    * '''Cancels when''' downstream cancels
    */
-  def zip[U](that: Graph[SourceShape[U], _]): Repr[(Out, U)] = via(zipGraph(that))
+  def zip[U](that: Graph[SourceShape[U], ?]): Repr[(Out, U)] = via(zipGraph(that))
 
   /**
    * Combine the elements of current flow and the given [[Source]] into a stream of tuples.
@@ -2913,7 +2913,7 @@ trait FlowOps[+Out, +Mat] {
    *
    * '''Cancels when''' downstream cancels
    */
-  def zipAll[U, A >: Out](that: Graph[SourceShape[U], _], thisElem: A, thatElem: U): Repr[(A, U)] = {
+  def zipAll[U, A >: Out](that: Graph[SourceShape[U], ?], thisElem: A, thatElem: U): Repr[(A, U)] = {
     via(zipAllFlow(that, thisElem, thatElem))
   }
 
@@ -2962,7 +2962,7 @@ trait FlowOps[+Out, +Mat] {
    *
    * '''Cancels when''' downstream cancels
    */
-  def zipLatest[U](that: Graph[SourceShape[U], _]): Repr[(Out, U)] = via(zipLatestGraph(that))
+  def zipLatest[U](that: Graph[SourceShape[U], ?]): Repr[(Out, U)] = via(zipLatestGraph(that))
 
   protected def zipLatestGraph[U, M](
       that: Graph[SourceShape[U], M]): Graph[FlowShape[Out @uncheckedVariance, (Out, U)], M] =
@@ -2984,7 +2984,7 @@ trait FlowOps[+Out, +Mat] {
    *
    * '''Cancels when''' downstream cancels
    */
-  def zipWith[Out2, Out3](that: Graph[SourceShape[Out2], _])(combine: (Out, Out2) => Out3): Repr[Out3] =
+  def zipWith[Out2, Out3](that: Graph[SourceShape[Out2], ?])(combine: (Out, Out2) => Out3): Repr[Out3] =
     via(zipWithGraph(that)(combine))
 
   protected def zipWithGraph[Out2, Out3, M](that: Graph[SourceShape[Out2], M])(
@@ -3012,7 +3012,7 @@ trait FlowOps[+Out, +Mat] {
    *
    *   '''Cancels when''' downstream cancels
    */
-  def zipLatestWith[Out2, Out3](that: Graph[SourceShape[Out2], _])(combine: (Out, Out2) => Out3): Repr[Out3] =
+  def zipLatestWith[Out2, Out3](that: Graph[SourceShape[Out2], ?])(combine: (Out, Out2) => Out3): Repr[Out3] =
     zipLatestWith(that, eagerComplete = true)(combine)
 
   /**
@@ -3032,7 +3032,7 @@ trait FlowOps[+Out, +Mat] {
    *
    *   '''Cancels when''' downstream cancels
    */
-  def zipLatestWith[Out2, Out3](that: Graph[SourceShape[Out2], _], eagerComplete: Boolean)(
+  def zipLatestWith[Out2, Out3](that: Graph[SourceShape[Out2], ?], eagerComplete: Boolean)(
       combine: (Out, Out2) => Out3): Repr[Out3] =
     via(zipLatestWithGraph(that, eagerComplete)(combine))
 
@@ -3090,7 +3090,7 @@ trait FlowOps[+Out, +Mat] {
    *
    * '''Cancels when''' downstream cancels
    */
-  def interleave[U >: Out](that: Graph[SourceShape[U], _], segmentSize: Int): Repr[U] =
+  def interleave[U >: Out](that: Graph[SourceShape[U], ?], segmentSize: Int): Repr[U] =
     interleave(that, segmentSize, eagerClose = false)
 
   /**
@@ -3113,7 +3113,7 @@ trait FlowOps[+Out, +Mat] {
    *
    * '''Cancels when''' downstream cancels
    */
-  def interleave[U >: Out](that: Graph[SourceShape[U], _], segmentSize: Int, eagerClose: Boolean): Repr[U] =
+  def interleave[U >: Out](that: Graph[SourceShape[U], ?], segmentSize: Int, eagerClose: Boolean): Repr[U] =
     via(interleaveGraph(that, segmentSize, eagerClose))
 
   protected def interleaveGraph[U >: Out, M](
@@ -3147,7 +3147,7 @@ trait FlowOps[+Out, +Mat] {
    * '''Cancels when''' downstream cancels
    */
   def interleaveAll[U >: Out](
-      those: immutable.Seq[Graph[SourceShape[U], _]],
+      those: immutable.Seq[Graph[SourceShape[U], ?]],
       segmentSize: Int,
       eagerClose: Boolean): Repr[U] = those match {
     case those if those.isEmpty => this.asInstanceOf[Repr[U]]
@@ -3197,7 +3197,7 @@ trait FlowOps[+Out, +Mat] {
    *
    * '''Cancels when''' downstream cancels
    */
-  def mergeAll[U >: Out](those: immutable.Seq[Graph[SourceShape[U], _]], eagerComplete: Boolean): Repr[U] =
+  def mergeAll[U >: Out](those: immutable.Seq[Graph[SourceShape[U], ?]], eagerComplete: Boolean): Repr[U] =
     those match {
       case those if those.isEmpty => this.asInstanceOf[Repr[U]]
       case _ =>
@@ -3398,7 +3398,7 @@ trait FlowOps[+Out, +Mat] {
    *
    * '''Cancels when''' downstream cancels
    */
-  def concatAllLazy[U >: Out](those: Graph[SourceShape[U], _]*): Repr[U] =
+  def concatAllLazy[U >: Out](those: Graph[SourceShape[U], ?]*): Repr[U] =
     internalConcatAll(those.toArray, detached = false)
 
   private def internalConcat[U >: Out, Mat2](that: Graph[SourceShape[U], Mat2], detached: Boolean): Repr[U] =
@@ -3412,7 +3412,7 @@ trait FlowOps[+Out, +Mat] {
         }
     }
 
-  private def internalConcatAll[U >: Out](those: Array[Graph[SourceShape[U], _]], detached: Boolean): Repr[U] =
+  private def internalConcatAll[U >: Out](those: Array[Graph[SourceShape[U], ?]], detached: Boolean): Repr[U] =
     those match {
       case those if those.isEmpty     => this.asInstanceOf[Repr[U]]
       case those if those.length == 1 => internalConcat(those.head, detached)
@@ -3563,7 +3563,7 @@ trait FlowOps[+Out, +Mat] {
    *
    * '''Cancels when''' downstream or Sink cancels
    */
-  def alsoTo(that: Graph[SinkShape[Out], _]): Repr[Out] = via(alsoToGraph(that))
+  def alsoTo(that: Graph[SinkShape[Out], ?]): Repr[Out] = via(alsoToGraph(that))
 
   protected def alsoToGraph[M](that: Graph[SinkShape[Out], M]): Graph[FlowShape[Out @uncheckedVariance, Out], M] =
     GraphDSL.createGraph(that) { implicit b => r =>
@@ -3587,7 +3587,7 @@ trait FlowOps[+Out, +Mat] {
    *
    * '''Cancels when''' downstream or any of the [[Sink]]s cancels
    */
-  def alsoToAll(those: Graph[SinkShape[Out], _]*): Repr[Out] = those match {
+  def alsoToAll(those: Graph[SinkShape[Out], ?]*): Repr[Out] = those match {
     case those if those.isEmpty => this.asInstanceOf[Repr[Out]]
     case _ =>
       via(GraphDSL.create() { implicit b =>
@@ -3611,7 +3611,7 @@ trait FlowOps[+Out, +Mat] {
    *
    * '''Cancels when''' any of the downstreams cancel
    */
-  def divertTo(that: Graph[SinkShape[Out], _], when: Out => Boolean): Repr[Out] = via(divertToGraph(that, when))
+  def divertTo(that: Graph[SinkShape[Out], ?], when: Out => Boolean): Repr[Out] = via(divertToGraph(that, when))
 
   protected def divertToGraph[M](
       that: Graph[SinkShape[Out], M],
@@ -3639,7 +3639,7 @@ trait FlowOps[+Out, +Mat] {
    *
    * '''Cancels when''' downstream cancels
    */
-  def wireTap(that: Graph[SinkShape[Out], _]): Repr[Out] = via(wireTapGraph(that))
+  def wireTap(that: Graph[SinkShape[Out], ?]): Repr[Out] = via(wireTapGraph(that))
 
   protected def wireTapGraph[M](that: Graph[SinkShape[Out], M]): Graph[FlowShape[Out @uncheckedVariance, Out], M] =
     GraphDSL.createGraph(that) { implicit b => r =>
@@ -3712,7 +3712,7 @@ trait FlowOpsMat[+Out, +Mat] extends FlowOps[Out, Mat] {
     type Closed = FlowOpsMat.this.ClosedMat[M @uncheckedVariance]
     type ClosedMat[+MM] = FlowOpsMat.this.ClosedMat[MM]
   }
-  type ClosedMat[+M] <: Graph[_, M]
+  type ClosedMat[+M] <: Graph[?, M]
 
   /**
    * Transform this [[Flow]] by appending the given processing steps.

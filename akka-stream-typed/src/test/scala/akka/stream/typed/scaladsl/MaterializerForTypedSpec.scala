@@ -29,7 +29,7 @@ class MaterializerForTypedSpec extends ScalaTestWithActorTestKit with AnyWordSpe
 
     "allow for custom instances for special cases" in {
       val customMaterializer = Materializer(system)
-      val it: Future[String] = Source.single("hello").runWith(Sink.head)(customMaterializer)
+      val it: Future[String] = Source.single("hello").runWith(Sink.head)(using customMaterializer)
 
       it.futureValue should ===("hello")
     }
@@ -41,8 +41,8 @@ class MaterializerForTypedSpec extends ScalaTestWithActorTestKit with AnyWordSpe
 
         Behaviors.receiveMessagePartial[String] {
           case "run" =>
-            val f = Source.single("hello").runWith(Sink.head)(materializerForActor)
-            f.onComplete(probe.ref ! _)(system.executionContext)
+            val f = Source.single("hello").runWith(Sink.head)(using materializerForActor)
+            f.onComplete(probe.ref ! _)(using system.executionContext)
             Behaviors.same
         }
       })

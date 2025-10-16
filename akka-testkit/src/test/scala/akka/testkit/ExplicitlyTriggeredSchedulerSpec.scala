@@ -13,7 +13,7 @@ class ExplicitlyTriggeredSchedulerSpec extends AkkaSpec {
   "ExplicitlyTriggeredScheduler" must {
 
     "execute a scheduled task" in new TestScope {
-      scheduler.schedule(0.seconds, 5.seconds, runnable)(system.dispatcher)
+      scheduler.schedule(0.seconds, 5.seconds, runnable)(using system.dispatcher)
 
       scheduler.timePasses(12.seconds)
 
@@ -21,7 +21,7 @@ class ExplicitlyTriggeredSchedulerSpec extends AkkaSpec {
     }
 
     "execute a scheduled task with initial delay" in new TestScope {
-      scheduler.schedule(5.seconds, 5.seconds, runnable)(system.dispatcher)
+      scheduler.schedule(5.seconds, 5.seconds, runnable)(using system.dispatcher)
 
       scheduler.timePasses(12.seconds)
 
@@ -29,7 +29,7 @@ class ExplicitlyTriggeredSchedulerSpec extends AkkaSpec {
     }
 
     "execute a scheduled task only once" in new TestScope {
-      scheduler.scheduleOnce(5.seconds, runnable)(system.dispatcher)
+      scheduler.scheduleOnce(5.seconds, runnable)(using system.dispatcher)
 
       scheduler.timePasses(100.seconds)
 
@@ -37,9 +37,9 @@ class ExplicitlyTriggeredSchedulerSpec extends AkkaSpec {
     }
 
     "schedule multiple identical tasks" in new TestScope {
-      scheduler.scheduleOnce(1.seconds, runnable)(system.dispatcher)
-      scheduler.scheduleOnce(1.seconds, runnable)(system.dispatcher)
-      scheduler.scheduleOnce(1.seconds, runnable)(system.dispatcher)
+      scheduler.scheduleOnce(1.seconds, runnable)(using system.dispatcher)
+      scheduler.scheduleOnce(1.seconds, runnable)(using system.dispatcher)
+      scheduler.scheduleOnce(1.seconds, runnable)(using system.dispatcher)
 
       scheduler.timePasses(2.seconds)
 
@@ -47,7 +47,7 @@ class ExplicitlyTriggeredSchedulerSpec extends AkkaSpec {
     }
 
     "cancel scheduled task" in new TestScope {
-      val task = scheduler.schedule(5.seconds, 5.seconds, runnable)(system.dispatcher)
+      val task = scheduler.schedule(5.seconds, 5.seconds, runnable)(using system.dispatcher)
 
       scheduler.timePasses(7.seconds) // 7s
       counter.get() shouldBe 1
@@ -60,9 +60,9 @@ class ExplicitlyTriggeredSchedulerSpec extends AkkaSpec {
     }
 
     "cancel one out of many scheduled tasks" in new TestScope {
-      scheduler.schedule(5.seconds, 5.seconds, runnable)(system.dispatcher)
-      val task = scheduler.schedule(5.seconds, 5.seconds, runnable)(system.dispatcher)
-      scheduler.schedule(5.seconds, 5.seconds, runnable)(system.dispatcher)
+      scheduler.schedule(5.seconds, 5.seconds, runnable)(using system.dispatcher)
+      val task = scheduler.schedule(5.seconds, 5.seconds, runnable)(using system.dispatcher)
+      scheduler.schedule(5.seconds, 5.seconds, runnable)(using system.dispatcher)
 
       scheduler.timePasses(7.seconds) // 7s
       counter.get() shouldBe 3
@@ -75,7 +75,7 @@ class ExplicitlyTriggeredSchedulerSpec extends AkkaSpec {
     }
 
     "not execute task if cancelled immediately" in new TestScope {
-      val task = scheduler.schedule(5.seconds, 5.seconds, runnable)(system.dispatcher)
+      val task = scheduler.schedule(5.seconds, 5.seconds, runnable)(using system.dispatcher)
       task.cancel()
 
       scheduler.timePasses(7.seconds)
@@ -84,7 +84,7 @@ class ExplicitlyTriggeredSchedulerSpec extends AkkaSpec {
     }
 
     "allow to move in time many times" in new TestScope {
-      scheduler.schedule(5.seconds, 5.seconds, runnable)(system.dispatcher)
+      scheduler.schedule(5.seconds, 5.seconds, runnable)(using system.dispatcher)
 
       scheduler.timePasses(7.seconds) // 7s
       counter.get() shouldBe 1

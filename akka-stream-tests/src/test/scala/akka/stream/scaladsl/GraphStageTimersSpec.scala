@@ -27,8 +27,8 @@ object GraphStageTimersSpec {
   case class Tick(n: Int)
 
   class SideChannel {
-    @volatile var asyncCallback: AsyncCallback[Any] = _
-    @volatile var stopPromise: Promise[Option[Nothing]] = _
+    @volatile var asyncCallback: AsyncCallback[Any] = scala.compiletime.uninitialized
+    @volatile var stopPromise: Promise[Option[Nothing]] = scala.compiletime.uninitialized
 
     def isReady: Boolean = asyncCallback ne null
     def !(msg: Any) = asyncCallback.invoke(msg)

@@ -21,7 +21,7 @@ class RemoteInstrumentsSerializationSpec extends AkkaSpec("akka.loglevel = DEBUG
   import RemoteInstrumentsSerializationSpec._
 
   def remoteInstruments(instruments: RemoteInstrument*): RemoteInstruments = {
-    val vec = Vector(instruments: _*)
+    val vec = Vector(instruments*)
     new RemoteInstruments(system.asInstanceOf[ExtendedActorSystem], system.log, vec)
   }
 
@@ -30,7 +30,7 @@ class RemoteInstrumentsSerializationSpec extends AkkaSpec("akka.loglevel = DEBUG
       f
     else
       EventFilter.debug(message = messages.head, occurrences = 1).intercept {
-        ensureDebugLog(messages.tail: _*)(f)
+        ensureDebugLog(messages.tail*)(f)
       }
   }
 
@@ -62,7 +62,7 @@ class RemoteInstrumentsSerializationSpec extends AkkaSpec("akka.loglevel = DEBUG
         val p = TestProbe()
         val instruments = Seq(testInstrument(7, "!"), testInstrument(10, ".."), testInstrument(21, "???"))
         val riS = remoteInstruments(instruments(0), instruments(2))
-        val riD = remoteInstruments(instruments: _*)
+        val riD = remoteInstruments(instruments*)
         serializeDeserialize(riS, riD, p.ref, "baz")
         p.expectMsgAllOf("baz-7-!", "baz-21-???")
         p.expectNoMessage(100.millis)
@@ -73,7 +73,7 @@ class RemoteInstrumentsSerializationSpec extends AkkaSpec("akka.loglevel = DEBUG
       ensureDebugLog("Skipping serialized data in message for RemoteInstrument 11 that has no local match") {
         val p = TestProbe()
         val instruments = Seq(testInstrument(6, "!"), testInstrument(11, ".."), testInstrument(19, "???"))
-        val riS = remoteInstruments(instruments: _*)
+        val riS = remoteInstruments(instruments*)
         val riD = remoteInstruments(instruments(0), instruments(2))
         serializeDeserialize(riS, riD, p.ref, "buz")
         p.expectMsgAllOf("buz-6-!", "buz-19-???")
@@ -85,7 +85,7 @@ class RemoteInstrumentsSerializationSpec extends AkkaSpec("akka.loglevel = DEBUG
       ensureDebugLog("Skipping serialized data in message for RemoteInstrument(s) [1, 10, 31] that has no local match") {
         val p = TestProbe()
         val instruments = Seq(testInstrument(1, "!"), testInstrument(10, ".."), testInstrument(31, "???"))
-        val riS = remoteInstruments(instruments: _*)
+        val riS = remoteInstruments(instruments*)
         val riD = remoteInstruments()
         serializeDeserialize(riS, riD, p.ref, "boz")
         p.expectNoMessage(100.millis)
@@ -99,7 +99,7 @@ class RemoteInstrumentsSerializationSpec extends AkkaSpec("akka.loglevel = DEBUG
         val p = TestProbe()
         val instruments =
           Seq(testInstrument(7, "!", sentThrowable = boom), testInstrument(10, ".."), testInstrument(21, "???"))
-        val ri = remoteInstruments(instruments: _*)
+        val ri = remoteInstruments(instruments*)
         serializeDeserialize(ri, ri, p.ref, "woot")
         p.expectMsgAllOf("woot-10-..", "woot-21-???")
         p.expectNoMessage(100.millis)
@@ -115,7 +115,7 @@ class RemoteInstrumentsSerializationSpec extends AkkaSpec("akka.loglevel = DEBUG
           testInstrument(7, "!", receiveThrowable = boom),
           testInstrument(10, ".."),
           testInstrument(21, "???", receiveThrowable = boom))
-        val ri = remoteInstruments(instruments: _*)
+        val ri = remoteInstruments(instruments*)
         serializeDeserialize(ri, ri, p.ref, "waat")
         p.expectMsgAllOf("waat-10-..")
         p.expectNoMessage(100.millis)
@@ -129,13 +129,13 @@ object RemoteInstrumentsSerializationSpec {
   class Filter(@nowarn("msg=never used") settings: ActorSystem.Settings, stream: EventStream) extends LoggingFilter {
     stream.publish(Mute(EventFilter.debug()))
 
-    override def isErrorEnabled(logClass: Class[_], logSource: String): Boolean = true
+    override def isErrorEnabled(logClass: Class[?], logSource: String): Boolean = true
 
-    override def isWarningEnabled(logClass: Class[_], logSource: String): Boolean = true
+    override def isWarningEnabled(logClass: Class[?], logSource: String): Boolean = true
 
-    override def isInfoEnabled(logClass: Class[_], logSource: String): Boolean = true
+    override def isInfoEnabled(logClass: Class[?], logSource: String): Boolean = true
 
-    override def isDebugEnabled(logClass: Class[_], logSource: String): Boolean = logSource == "DebugSource"
+    override def isDebugEnabled(logClass: Class[?], logSource: String): Boolean = logSource == "DebugSource"
   }
 
   def testInstrument(

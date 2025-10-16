@@ -55,7 +55,7 @@ class ClusterDeathWatchNotificationSpec
 
   private def setupSender(sys: ActorSystem, receiverProbe: TestProbe, name: String): Unit = {
     val receiverPath = receiverProbe.ref.path.toStringWithAddress(address(system1))
-    val otherProbe = TestProbe()(sys)
+    val otherProbe = TestProbe()(using sys)
     sys.actorSelection(receiverPath).tell(Identify(None), otherProbe.ref)
     val receiver = otherProbe.expectMsgType[ActorIdentity](5.seconds).ref.get
     receiver.path.address.hasGlobalScope should ===(true) // should be remote

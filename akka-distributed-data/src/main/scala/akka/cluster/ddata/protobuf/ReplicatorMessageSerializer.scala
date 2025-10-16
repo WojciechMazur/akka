@@ -162,7 +162,7 @@ class ReplicatorMessageSerializer(val system: ExtendedActorSystem)
   system.scheduler.scheduleWithFixedDelay(cacheTimeToLive, cacheTimeToLive / 2) { () =>
     readCache.evict()
     writeCache.evict()
-  }(system.dispatchers.internalDispatcher)
+  }(using system.dispatchers.internalDispatcher)
 
   private val writeAckBytes = dm.Empty.getDefaultInstance.toByteArray
   private val dummyAddress = UniqueAddress(Address("a", "b", "c", 2552), 1L)
@@ -352,7 +352,7 @@ class ReplicatorMessageSerializer(val system: ExtendedActorSystem)
       }.toMap)
   }
 
-  private def getToProto(get: Get[_]): dm.Get = {
+  private def getToProto(get: Get[?]): dm.Get = {
     val timoutInMillis = get.consistency.timeout.toMillis
     require(timoutInMillis <= 0XFFFFFFFFL, "Timeouts must fit in a 32-bit unsigned int")
 
@@ -379,7 +379,7 @@ class ReplicatorMessageSerializer(val system: ExtendedActorSystem)
     b.build()
   }
 
-  private def getFromBinary(bytes: Array[Byte]): Get[_] = {
+  private def getFromBinary(bytes: Array[Byte]): Get[?] = {
     val get = dm.Get.parseFrom(bytes)
     val key = otherMessageFromProto(get.getKey).asInstanceOf[KeyR]
     val request = if (get.hasRequest()) Some(otherMessageFromProto(get.getRequest)) else None
@@ -402,7 +402,7 @@ class ReplicatorMessageSerializer(val system: ExtendedActorSystem)
     Get(key, consistency, request)
   }
 
-  private def getSuccessToProto(getSuccess: GetSuccess[_]): dm.GetSuccess = {
+  private def getSuccessToProto(getSuccess: GetSuccess[?]): dm.GetSuccess = {
     val b = dm.GetSuccess
       .newBuilder()
       .setKey(otherMessageToProto(getSuccess.key))
@@ -412,7 +412,7 @@ class ReplicatorMessageSerializer(val system: ExtendedActorSystem)
     b.build()
   }
 
-  private def getSuccessFromBinary(bytes: Array[Byte]): GetSuccess[_] = {
+  private def getSuccessFromBinary(bytes: Array[Byte]): GetSuccess[?] = {
     val getSuccess = dm.GetSuccess.parseFrom(bytes)
     val key = otherMessageFromProto(getSuccess.getKey).asInstanceOf[KeyR]
     val request = if (getSuccess.hasRequest()) Some(otherMessageFromProto(getSuccess.getRequest)) else None
@@ -420,66 +420,66 @@ class ReplicatorMessageSerializer(val system: ExtendedActorSystem)
     GetSuccess(key, request)(data)
   }
 
-  private def notFoundToProto(notFound: NotFound[_]): dm.NotFound = {
+  private def notFoundToProto(notFound: NotFound[?]): dm.NotFound = {
     val b = dm.NotFound.newBuilder().setKey(otherMessageToProto(notFound.key))
     notFound.request.foreach(o => b.setRequest(otherMessageToProto(o)))
     b.build()
   }
 
-  private def notFoundFromBinary(bytes: Array[Byte]): NotFound[_] = {
+  private def notFoundFromBinary(bytes: Array[Byte]): NotFound[?] = {
     val notFound = dm.NotFound.parseFrom(bytes)
     val request = if (notFound.hasRequest()) Some(otherMessageFromProto(notFound.getRequest)) else None
     val key = otherMessageFromProto(notFound.getKey).asInstanceOf[KeyR]
     NotFound(key, request)
   }
 
-  private def getFailureToProto(getFailure: GetFailure[_]): dm.GetFailure = {
+  private def getFailureToProto(getFailure: GetFailure[?]): dm.GetFailure = {
     val b = dm.GetFailure.newBuilder().setKey(otherMessageToProto(getFailure.key))
     getFailure.request.foreach(o => b.setRequest(otherMessageToProto(o)))
     b.build()
   }
 
-  private def getFailureFromBinary(bytes: Array[Byte]): GetFailure[_] = {
+  private def getFailureFromBinary(bytes: Array[Byte]): GetFailure[?] = {
     val getFailure = dm.GetFailure.parseFrom(bytes)
     val request = if (getFailure.hasRequest()) Some(otherMessageFromProto(getFailure.getRequest)) else None
     val key = otherMessageFromProto(getFailure.getKey).asInstanceOf[KeyR]
     GetFailure(key, request)
   }
 
-  private def subscribeToProto(subscribe: Subscribe[_]): dm.Subscribe =
+  private def subscribeToProto(subscribe: Subscribe[?]): dm.Subscribe =
     dm.Subscribe
       .newBuilder()
       .setKey(otherMessageToProto(subscribe.key))
       .setRef(Serialization.serializedActorPath(subscribe.subscriber))
       .build()
 
-  private def subscribeFromBinary(bytes: Array[Byte]): Subscribe[_] = {
+  private def subscribeFromBinary(bytes: Array[Byte]): Subscribe[?] = {
     val subscribe = dm.Subscribe.parseFrom(bytes)
     val key = otherMessageFromProto(subscribe.getKey).asInstanceOf[KeyR]
     Subscribe(key, resolveActorRef(subscribe.getRef))
   }
 
-  private def unsubscribeToProto(unsubscribe: Unsubscribe[_]): dm.Unsubscribe =
+  private def unsubscribeToProto(unsubscribe: Unsubscribe[?]): dm.Unsubscribe =
     dm.Unsubscribe
       .newBuilder()
       .setKey(otherMessageToProto(unsubscribe.key))
       .setRef(Serialization.serializedActorPath(unsubscribe.subscriber))
       .build()
 
-  private def unsubscribeFromBinary(bytes: Array[Byte]): Unsubscribe[_] = {
+  private def unsubscribeFromBinary(bytes: Array[Byte]): Unsubscribe[?] = {
     val unsubscribe = dm.Unsubscribe.parseFrom(bytes)
     val key = otherMessageFromProto(unsubscribe.getKey).asInstanceOf[KeyR]
     Unsubscribe(key, resolveActorRef(unsubscribe.getRef))
   }
 
-  private def changedToProto(changed: Changed[_]): dm.Changed =
+  private def changedToProto(changed: Changed[?]): dm.Changed =
     dm.Changed
       .newBuilder()
       .setKey(otherMessageToProto(changed.key))
       .setData(otherMessageToProto(changed.dataValue))
       .build()
 
-  private def changedFromBinary(bytes: Array[Byte]): Changed[_] = {
+  private def changedFromBinary(bytes: Array[Byte]): Changed[?] = {
     val changed = dm.Changed.parseFrom(bytes)
     val data = otherMessageFromProto(changed.getData).asInstanceOf[ReplicatedData]
     val key = otherMessageFromProto(changed.getKey).asInstanceOf[KeyR]
@@ -492,7 +492,7 @@ class ReplicatorMessageSerializer(val system: ExtendedActorSystem)
         val b = dm.DataEnvelope.PruningEntry.newBuilder().setRemovedAddress(uniqueAddressToProto(removedAddress))
         state match {
           case PruningState.PruningInitialized(owner, seen) =>
-            seen.toVector.sorted(Member.addressOrdering).map(addressToProto).foreach { a =>
+            seen.toVector.sorted(using Member.addressOrdering).map(addressToProto).foreach { a =>
               b.addSeen(a)
             }
             b.setOwnerAddress(uniqueAddressToProto(owner))

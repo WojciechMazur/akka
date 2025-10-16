@@ -35,7 +35,7 @@ trait IndirectActorProducer {
    * that the instance created for calling `actorClass` is not necessarily reused
    * later to produce the actor.
    */
-  def actorClass: Class[_ <: Actor]
+  def actorClass: Class[? <: Actor]
 }
 
 private[akka] object IndirectActorProducer {
@@ -43,7 +43,7 @@ private[akka] object IndirectActorProducer {
   val CreatorConsumerClass = classOf[CreatorConsumer]
   val TypedCreatorFunctionConsumerClass = classOf[TypedCreatorFunctionConsumer]
   @nowarn
-  def apply(clazz: Class[_], args: immutable.Seq[Any]): IndirectActorProducer = {
+  def apply(clazz: Class[?], args: immutable.Seq[Any]): IndirectActorProducer = {
     if (classOf[IndirectActorProducer].isAssignableFrom(clazz)) {
       def get1stArg[T]: T = args.head.asInstanceOf[T]
       def get2ndArg[T]: T = args.tail.head.asInstanceOf[T]
@@ -60,8 +60,8 @@ private[akka] object IndirectActorProducer {
           Reflect.instantiate(clazz, args).asInstanceOf[IndirectActorProducer]
       }
     } else if (classOf[Actor].isAssignableFrom(clazz)) {
-      if (args.isEmpty) new NoArgsReflectConstructor(clazz.asInstanceOf[Class[_ <: Actor]])
-      else new ArgsReflectConstructor(clazz.asInstanceOf[Class[_ <: Actor]], args)
+      if (args.isEmpty) new NoArgsReflectConstructor(clazz.asInstanceOf[Class[? <: Actor]])
+      else new ArgsReflectConstructor(clazz.asInstanceOf[Class[? <: Actor]], args)
     } else throw new IllegalArgumentException(s"unknown actor creator [$clazz]")
   }
 }
@@ -79,7 +79,7 @@ private[akka] class CreatorFunctionConsumer(creator: () => Actor) extends Indire
  * INTERNAL API
  */
 @InternalApi
-private[akka] class CreatorConsumer(clazz: Class[_ <: Actor], creator: Creator[Actor]) extends IndirectActorProducer {
+private[akka] class CreatorConsumer(clazz: Class[? <: Actor], creator: Creator[Actor]) extends IndirectActorProducer {
   override def actorClass = clazz
   override def produce() = creator.create()
 }
@@ -88,7 +88,7 @@ private[akka] class CreatorConsumer(clazz: Class[_ <: Actor], creator: Creator[A
  * INTERNAL API
  */
 @InternalApi
-private[akka] class TypedCreatorFunctionConsumer(clz: Class[_ <: Actor], creator: () => Actor)
+private[akka] class TypedCreatorFunctionConsumer(clz: Class[? <: Actor], creator: () => Actor)
     extends IndirectActorProducer {
   override def actorClass = clz
   override def produce() = creator()
@@ -98,9 +98,9 @@ private[akka] class TypedCreatorFunctionConsumer(clz: Class[_ <: Actor], creator
  * INTERNAL API
  */
 @InternalApi
-private[akka] class ArgsReflectConstructor(clz: Class[_ <: Actor], args: immutable.Seq[Any])
+private[akka] class ArgsReflectConstructor(clz: Class[? <: Actor], args: immutable.Seq[Any])
     extends IndirectActorProducer {
-  private[this] val constructor = Reflect.findConstructor(clz, args)
+  private val constructor = Reflect.findConstructor(clz, args)
   override def actorClass = clz
   override def produce() = Reflect.instantiate(constructor, args)
 }
@@ -109,7 +109,7 @@ private[akka] class ArgsReflectConstructor(clz: Class[_ <: Actor], args: immutab
  * INTERNAL API
  */
 @InternalApi
-private[akka] class NoArgsReflectConstructor(clz: Class[_ <: Actor]) extends IndirectActorProducer {
+private[akka] class NoArgsReflectConstructor(clz: Class[? <: Actor]) extends IndirectActorProducer {
   Reflect.findConstructor(clz, List.empty)
   override def actorClass = clz
   override def produce() = Reflect.instantiate(clz)

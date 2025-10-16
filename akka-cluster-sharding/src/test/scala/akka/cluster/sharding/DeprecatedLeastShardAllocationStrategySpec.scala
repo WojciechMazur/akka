@@ -192,7 +192,7 @@ class DeprecatedLeastShardAllocationStrategySpec extends AkkaSpec {
           RegionEntry(fakeRegionC, newVersionMember2, Vector("ShardId1")))
 
       val sortedRegions =
-        shardsAndMembers.sorted(ShardSuitabilityOrdering).map(_.region)
+        shardsAndMembers.sorted(using ShardSuitabilityOrdering).map(_.region)
 
       // only node b has the new version
       sortedRegions should ===(

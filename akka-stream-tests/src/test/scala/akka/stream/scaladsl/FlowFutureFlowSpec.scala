@@ -501,7 +501,7 @@ class FlowFutureFlowSpec extends StreamSpec {
           .take(5)
           .toMat(Sink.seq)(Keep.both)
           .withAttributes(attributes)
-          .run()(mat)
+          .run()(using mat)
 
         fSeq1.value should be(empty)
         fSeq2.value should be(empty)

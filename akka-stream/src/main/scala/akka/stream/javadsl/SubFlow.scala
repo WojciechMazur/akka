@@ -123,7 +123,7 @@ final class SubFlow[In, Out, Mat](
    * Note that attributes set on the returned graph, including async boundaries are now for the entire graph and not
    * the `SubFlow`. for example `async` will not have any effect as the returned graph is the entire, closed graph.
    */
-  def to(sink: Graph[SinkShape[Out], _]): Sink[In, Mat] =
+  def to(sink: Graph[SinkShape[Out], ?]): Sink[In, Mat] =
     new Sink(delegate.to(sink))
 
   /**
@@ -457,7 +457,7 @@ final class SubFlow[In, Out, Mat](
    * '''Cancels when''' downstream cancels
    */
   def collectType[T](clazz: Class[T]): javadsl.SubFlow[In, T, Mat] =
-    new SubFlow(delegate.collectType[T](ClassTag[T](clazz)))
+    new SubFlow(delegate.collectType[T](using ClassTag[T](clazz)))
 
   /**
    * Chunk up this stream into groups of the given size, with the last group
@@ -797,7 +797,7 @@ final class SubFlow[In, Out, Mat](
       maxWeight: Long,
       costFn: function.Function[Out, java.lang.Long],
       duration: java.time.Duration): javadsl.SubFlow[In, java.util.List[Out @uncheckedVariance], Mat] =
-    new SubFlow(delegate.groupedWeightedWithin(maxWeight, duration.toScala)(costFn.apply _).map(_.asJava))
+    new SubFlow(delegate.groupedWeightedWithin(maxWeight, duration.toScala)(costFn.apply).map(_.asJava))
 
   /**
    * Chunk up this stream into groups of elements received within a time window,
@@ -1049,7 +1049,7 @@ final class SubFlow[In, Out, Mat](
    *
    * '''Cancels when''' downstream cancels
    */
-  def onErrorComplete(clazz: Class[_ <: Throwable]): SubFlow[In, Out, Mat] = onErrorComplete(ex => clazz.isInstance(ex))
+  def onErrorComplete(clazz: Class[? <: Throwable]): SubFlow[In, Out, Mat] = onErrorComplete(ex => clazz.isInstance(ex))
 
   /**
    * onErrorComplete allows to complete the stream when an upstream error occurs.
@@ -1065,7 +1065,7 @@ final class SubFlow[In, Out, Mat](
    *
    * '''Cancels when''' downstream cancels
    */
-  def onErrorComplete(predicate: java.util.function.Predicate[_ >: Throwable]): SubFlow[In, Out, Mat] =
+  def onErrorComplete(predicate: java.util.function.Predicate[? >: Throwable]): SubFlow[In, Out, Mat] =
     new SubFlow(delegate.onErrorComplete {
       case ex: Throwable if predicate.test(ex) => true
     })
@@ -1492,7 +1492,7 @@ final class SubFlow[In, Out, Mat](
    * '''Cancels when''' downstream cancels
    *
    */
-  def flatMapConcat[T, M](f: function.Function[Out, _ <: Graph[SourceShape[T], M]]): SubFlow[In, T, Mat] =
+  def flatMapConcat[T, M](f: function.Function[Out, ? <: Graph[SourceShape[T], M]]): SubFlow[In, T, Mat] =
     new SubFlow(delegate.flatMapConcat(x => f(x)))
 
   /**
@@ -1508,7 +1508,7 @@ final class SubFlow[In, Out, Mat](
    *
    * '''Cancels when''' downstream cancels
    */
-  def flatMapMerge[T, M](breadth: Int, f: function.Function[Out, _ <: Graph[SourceShape[T], M]]): SubFlow[In, T, Mat] =
+  def flatMapMerge[T, M](breadth: Int, f: function.Function[Out, ? <: Graph[SourceShape[T], M]]): SubFlow[In, T, Mat] =
     new SubFlow(delegate.flatMapMerge(breadth, o => f(o)))
 
   /**
@@ -1586,8 +1586,8 @@ final class SubFlow[In, Out, Mat](
    */
   @varargs
   @SafeVarargs
-  def concatAllLazy(those: Graph[SourceShape[Out], _]*): SubFlow[In, Out, Mat] =
-    new SubFlow(delegate.concatAllLazy(those: _*))
+  def concatAllLazy(those: Graph[SourceShape[Out], ?]*): SubFlow[In, Out, Mat] =
+    new SubFlow(delegate.concatAllLazy(those*))
 
   /**
    * Prepend the given [[Source]] to this [[Flow]], meaning that before elements
@@ -1675,7 +1675,7 @@ final class SubFlow[In, Out, Mat](
    *
    * '''Cancels when''' downstream or Sink cancels
    */
-  def alsoTo(that: Graph[SinkShape[Out], _]): SubFlow[In, Out, Mat] =
+  def alsoTo(that: Graph[SinkShape[Out], ?]): SubFlow[In, Out, Mat] =
     new SubFlow(delegate.alsoTo(that))
 
   /**
@@ -1694,8 +1694,8 @@ final class SubFlow[In, Out, Mat](
    */
   @varargs
   @SafeVarargs
-  def alsoToAll(those: Graph[SinkShape[Out], _]*): SubFlow[In, Out, Mat] =
-    new SubFlow(delegate.alsoToAll(those: _*))
+  def alsoToAll(those: Graph[SinkShape[Out], ?]*): SubFlow[In, Out, Mat] =
+    new SubFlow(delegate.alsoToAll(those*))
 
   /**
    * Attaches the given [[Sink]] to this [[Flow]], meaning that elements will be sent to the [[Sink]]
@@ -1709,7 +1709,7 @@ final class SubFlow[In, Out, Mat](
    *
    * '''Cancels when''' any of the downstreams cancel
    */
-  def divertTo(that: Graph[SinkShape[Out], _], when: function.Predicate[Out]): SubFlow[In, Out, Mat] =
+  def divertTo(that: Graph[SinkShape[Out], ?], when: function.Predicate[Out]): SubFlow[In, Out, Mat] =
     new SubFlow(delegate.divertTo(that, when.test))
 
   /**
@@ -1728,7 +1728,7 @@ final class SubFlow[In, Out, Mat](
    *
    * '''Cancels when''' downstream cancels
    */
-  def wireTap(that: Graph[SinkShape[Out], _]): SubFlow[In, Out, Mat] =
+  def wireTap(that: Graph[SinkShape[Out], ?]): SubFlow[In, Out, Mat] =
     new SubFlow(delegate.wireTap(that))
 
   /**
@@ -1743,7 +1743,7 @@ final class SubFlow[In, Out, Mat](
    *
    * '''Cancels when''' downstream cancels
    */
-  def merge(that: Graph[SourceShape[Out], _]): SubFlow[In, Out, Mat] =
+  def merge(that: Graph[SourceShape[Out], ?]): SubFlow[In, Out, Mat] =
     new SubFlow(delegate.merge(that))
 
   /**
@@ -1759,7 +1759,7 @@ final class SubFlow[In, Out, Mat](
    * '''Cancels when''' downstream cancels
    */
   def mergeAll(
-      those: java.util.List[_ <: Graph[SourceShape[Out], _ <: Any]],
+      those: java.util.List[? <: Graph[SourceShape[Out], ? <: Any]],
       eagerComplete: Boolean): SubFlow[In, Out, Mat] = {
     val seq = if (those != null) those.asScala.collect {
       case source: Source[Out @unchecked, _] => source.asScala
@@ -1792,7 +1792,7 @@ final class SubFlow[In, Out, Mat](
    *
    * '''Cancels when''' downstream cancels
    */
-  def interleave(that: Graph[SourceShape[Out], _], segmentSize: Int): SubFlow[In, Out, Mat] =
+  def interleave(that: Graph[SourceShape[Out], ?], segmentSize: Int): SubFlow[In, Out, Mat] =
     new SubFlow(delegate.interleave(that, segmentSize))
 
   /**
@@ -1816,7 +1816,7 @@ final class SubFlow[In, Out, Mat](
    * '''Cancels when''' downstream cancels
    */
   def interleaveAll(
-      those: java.util.List[_ <: Graph[SourceShape[Out], _ <: Any]],
+      those: java.util.List[? <: Graph[SourceShape[Out], ? <: Any]],
       segmentSize: Int,
       eagerClose: Boolean): SubFlow[In, Out, Mat] = {
     val seq = if (those != null) those.asScala.collect {
@@ -1889,7 +1889,7 @@ final class SubFlow[In, Out, Mat](
    * '''Cancels when''' downstream cancels
    */
   def mergeSorted[M](that: Graph[SourceShape[Out], M], comp: Comparator[Out]): javadsl.SubFlow[In, Out, Mat] =
-    new SubFlow(delegate.mergeSorted(that)(Ordering.comparatorToOrdering(comp)))
+    new SubFlow(delegate.mergeSorted(that)(using Ordering.comparatorToOrdering(using comp)))
 
   /**
    * Combine the elements of current [[Flow]] and the given [[Source]] into a stream of tuples.
@@ -1902,7 +1902,7 @@ final class SubFlow[In, Out, Mat](
    *
    * '''Cancels when''' downstream cancels
    */
-  def zip[T](source: Graph[SourceShape[T], _]): SubFlow[In, akka.japi.Pair[Out @uncheckedVariance, T], Mat] =
+  def zip[T](source: Graph[SourceShape[T], ?]): SubFlow[In, akka.japi.Pair[Out @uncheckedVariance, T], Mat] =
     new SubFlow(delegate.zip(source).map { case (o, t) => akka.japi.Pair.create(o, t) })
 
   /**
@@ -1917,7 +1917,7 @@ final class SubFlow[In, Out, Mat](
    * '''Cancels when''' downstream cancels
    */
   def zipAll[U, A >: Out](
-      that: Graph[SourceShape[U], _],
+      that: Graph[SourceShape[U], ?],
       thisElem: A,
       thatElem: U): SubFlow[In, akka.japi.Pair[A, U], Mat] =
     new SubFlow(delegate.zipAll(that, thisElem, thatElem).map { case (a, u) => Pair.create(a, u) })
@@ -1934,7 +1934,7 @@ final class SubFlow[In, Out, Mat](
    *
    * '''Cancels when''' downstream cancels
    */
-  def zipLatest[T](source: Graph[SourceShape[T], _]): SubFlow[In, akka.japi.Pair[Out @uncheckedVariance, T], Mat] =
+  def zipLatest[T](source: Graph[SourceShape[T], ?]): SubFlow[In, akka.japi.Pair[Out @uncheckedVariance, T], Mat] =
     new SubFlow(delegate.zipLatest(source).map { case (o, t) => akka.japi.Pair.create(o, t) })
 
   /**
@@ -1950,7 +1950,7 @@ final class SubFlow[In, Out, Mat](
    * '''Cancels when''' downstream cancels
    */
   def zipWith[Out2, Out3](
-      that: Graph[SourceShape[Out2], _],
+      that: Graph[SourceShape[Out2], ?],
       combine: function.Function2[Out, Out2, Out3]): SubFlow[In, Out3, Mat] =
     new SubFlow(delegate.zipWith[Out2, Out3](that)(combinerToScala(combine)))
 
@@ -1968,7 +1968,7 @@ final class SubFlow[In, Out, Mat](
    * '''Cancels when''' downstream cancels
    */
   def zipLatestWith[Out2, Out3](
-      that: Graph[SourceShape[Out2], _],
+      that: Graph[SourceShape[Out2], ?],
       combine: function.Function2[Out, Out2, Out3]): SubFlow[In, Out3, Mat] =
     new SubFlow(delegate.zipLatestWith[Out2, Out3](that)(combinerToScala(combine)))
 
@@ -2067,7 +2067,7 @@ final class SubFlow[In, Out, Mat](
    * '''Cancels when''' downstream cancels
    */
   def keepAlive(maxIdle: java.time.Duration, injectedElem: function.Creator[Out]): SubFlow[In, Out, Mat] =
-    new SubFlow(delegate.keepAlive(maxIdle.toScala, injectedElem.create _))
+    new SubFlow(delegate.keepAlive(maxIdle.toScala, (() => injectedElem.create())))
 
   /**
    * Sends elements downstream with speed limited to `elements/per`. In other words, this operator sets the maximum rate
@@ -2325,7 +2325,7 @@ final class SubFlow[In, Out, Mat](
    * '''Cancels when''' downstream cancels
    */
   def log(name: String, extract: function.Function[Out, Any], log: LoggingAdapter): SubFlow[In, Out, Mat] =
-    new SubFlow(delegate.log(name, e => extract.apply(e))(log))
+    new SubFlow(delegate.log(name, e => extract.apply(e))(using log))
 
   /**
    * Logs elements flowing through the stream as well as completion and erroring.
@@ -2413,7 +2413,7 @@ final class SubFlow[In, Out, Mat](
       marker: function.Function[Out, LogMarker],
       extract: function.Function[Out, Any],
       log: MarkerLoggingAdapter): SubFlow[In, Out, Mat] =
-    new SubFlow(delegate.logWithMarker(name, e => marker.apply(e), e => extract.apply(e))(log))
+    new SubFlow(delegate.logWithMarker(name, e => marker.apply(e), e => extract.apply(e))(using log))
 
   /**
    * Logs elements flowing through the stream as well as completion and erroring.

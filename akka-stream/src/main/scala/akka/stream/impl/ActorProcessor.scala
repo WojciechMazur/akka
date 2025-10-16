@@ -58,7 +58,7 @@ import akka.stream.impl.ActorSubscriberMessage.{ OnComplete, OnError, OnNext, On
   if ((size & (size - 1)) != 0) throw new IllegalArgumentException(s"buffer size must be a power of two (was: $size)")
 
   // TODO: buffer and batch sizing heuristics
-  private var upstream: Subscription = _
+  private var upstream: Subscription = scala.compiletime.uninitialized
   private val inputBuffer = new Array[AnyRef](size)
   private var inputBufferElements = 0
   private var nextInputElementCursor = 0
@@ -169,9 +169,9 @@ import akka.stream.impl.ActorSubscriberMessage.{ OnComplete, OnError, OnNext, On
     extends DefaultOutputTransferStates {
   import ReactiveStreamsCompliance._
 
-  protected var exposedPublisher: ActorPublisher[Any] = _
+  protected var exposedPublisher: ActorPublisher[Any] = scala.compiletime.uninitialized
 
-  protected var subscriber: Subscriber[Any] = _
+  protected var subscriber: Subscriber[Any] = scala.compiletime.uninitialized
   protected var downstreamDemand: Long = 0L
   protected var downstreamCompleted = false
   override def demandAvailable = downstreamDemand > 0

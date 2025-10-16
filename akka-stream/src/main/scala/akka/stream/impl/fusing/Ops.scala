@@ -46,7 +46,7 @@ import akka.util.OptionVal
   val out = Outlet[Out]("Map.out")
   override val shape = FlowShape(in, out)
 
-  override def initialAttributes: Attributes = DefaultAttributes.map and SourceLocation.forLambda(f)
+  override def initialAttributes: Attributes = DefaultAttributes.map `and` SourceLocation.forLambda(f)
 
   override def createLogic(inheritedAttributes: Attributes): GraphStageLogic =
     new GraphStageLogic(shape) with InHandler with OutHandler {
@@ -75,7 +75,7 @@ import akka.util.OptionVal
  * INTERNAL API
  */
 @InternalApi private[akka] final case class Filter[T](p: T => Boolean) extends SimpleLinearGraphStage[T] {
-  override def initialAttributes: Attributes = DefaultAttributes.filter and SourceLocation.forLambda(p)
+  override def initialAttributes: Attributes = DefaultAttributes.filter `and` SourceLocation.forLambda(p)
 
   override def toString: String = "Filter"
 
@@ -130,7 +130,7 @@ import akka.util.OptionVal
  */
 @InternalApi private[akka] final case class TakeWhile[T](p: T => Boolean, inclusive: Boolean = false)
     extends SimpleLinearGraphStage[T] {
-  override def initialAttributes: Attributes = DefaultAttributes.takeWhile and SourceLocation.forLambda(p)
+  override def initialAttributes: Attributes = DefaultAttributes.takeWhile `and` SourceLocation.forLambda(p)
 
   override def toString: String = "TakeWhile"
 
@@ -168,7 +168,7 @@ import akka.util.OptionVal
  * INTERNAL API
  */
 @InternalApi private[akka] final case class DropWhile[T](p: T => Boolean) extends SimpleLinearGraphStage[T] {
-  override def initialAttributes: Attributes = DefaultAttributes.dropWhile and SourceLocation.forLambda(p)
+  override def initialAttributes: Attributes = DefaultAttributes.dropWhile `and` SourceLocation.forLambda(p)
 
   def createLogic(inheritedAttributes: Attributes) =
     new SupervisedGraphStageLogic(inheritedAttributes, shape) with InHandler with OutHandler {
@@ -242,7 +242,7 @@ private[stream] object Collect {
   val out = Outlet[Out]("Collect.out")
   override val shape = FlowShape(in, out)
 
-  override def initialAttributes: Attributes = DefaultAttributes.collect and SourceLocation.forLambda(pf)
+  override def initialAttributes: Attributes = DefaultAttributes.collect `and` SourceLocation.forLambda(pf)
 
   def createLogic(inheritedAttributes: Attributes) =
     new SupervisedGraphStageLogic(inheritedAttributes, shape) with InHandler with OutHandler {
@@ -276,7 +276,7 @@ private[stream] object Collect {
  */
 @InternalApi private[akka] final case class Recover[T](pf: PartialFunction[Throwable, T])
     extends SimpleLinearGraphStage[T] {
-  override protected def initialAttributes: Attributes = DefaultAttributes.recover and SourceLocation.forLambda(pf)
+  override protected def initialAttributes: Attributes = DefaultAttributes.recover `and` SourceLocation.forLambda(pf)
 
   override def createLogic(inheritedAttributes: Attributes): GraphStageLogic =
     new GraphStageLogic(shape) with InHandler with OutHandler {
@@ -404,7 +404,7 @@ private[stream] object Collect {
     extends GraphStage[FlowShape[In, Out]] {
   override val shape = FlowShape[In, Out](Inlet("Scan.in"), Outlet("Scan.out"))
 
-  override def initialAttributes: Attributes = DefaultAttributes.scan and SourceLocation.forLambda(f)
+  override def initialAttributes: Attributes = DefaultAttributes.scan `and` SourceLocation.forLambda(f)
 
   override def toString: String = "Scan"
 
@@ -466,7 +466,7 @@ private[stream] object Collect {
   val out = Outlet[Out]("ScanAsync.out")
   override val shape: FlowShape[In, Out] = FlowShape[In, Out](in, out)
 
-  override val initialAttributes: Attributes = Attributes.name("scanAsync") and SourceLocation.forLambda(f)
+  override val initialAttributes: Attributes = Attributes.name("scanAsync") `and` SourceLocation.forLambda(f)
 
   override val toString: String = "ScanAsync"
 
@@ -478,7 +478,7 @@ private[stream] object Collect {
 
       private lazy val decider = inheritedAttributes.mandatoryAttribute[SupervisionStrategy].decider
 
-      private val ZeroHandler: OutHandler with InHandler = new OutHandler with InHandler {
+      private val ZeroHandler: OutHandler & InHandler = new OutHandler with InHandler {
         override def onPush(): Unit =
           throw new IllegalStateException("No push should happen before zero value has been consumed")
 
@@ -538,7 +538,7 @@ private[stream] object Collect {
             doSupervision(ReactiveStreamsCompliance.elementMustNotBeNullException)
           }
         case Failure(t) => doSupervision(t)
-      }.invoke _
+      }.invoke
 
       setHandlers(in, out, ZeroHandler)
 
@@ -552,7 +552,7 @@ private[stream] object Collect {
 
           eventualCurrent.value match {
             case Some(result) => futureCB(result)
-            case _            => eventualCurrent.onComplete(futureCB)(ExecutionContext.parasitic)
+            case _            => eventualCurrent.onComplete(futureCB)(using ExecutionContext.parasitic)
           }
         } catch {
           case NonFatal(ex) =>
@@ -588,7 +588,7 @@ private[stream] object Collect {
 
   override def toString: String = "Fold"
 
-  override val initialAttributes = DefaultAttributes.fold and SourceLocation.forLambda(f)
+  override val initialAttributes = DefaultAttributes.fold `and` SourceLocation.forLambda(f)
 
   override def createLogic(inheritedAttributes: Attributes): GraphStageLogic =
     new GraphStageLogic(shape) with InHandler with OutHandler {
@@ -645,7 +645,7 @@ private[stream] object Collect {
 
   override def toString: String = "FoldAsync"
 
-  override val initialAttributes = DefaultAttributes.foldAsync and SourceLocation.forLambda(f)
+  override val initialAttributes = DefaultAttributes.foldAsync `and` SourceLocation.forLambda(f)
 
   def createLogic(inheritedAttributes: Attributes): GraphStageLogic =
     new GraphStageLogic(shape) with InHandler with OutHandler {
@@ -686,7 +686,7 @@ private[stream] object Collect {
               completeStage()
             } else if (isAvailable(out) && !hasBeenPulled(in)) tryPull(in)
           }
-      }.invoke _
+      }.invoke
 
       def onPush(): Unit = {
         try {
@@ -717,7 +717,7 @@ private[stream] object Collect {
       private def handleAggregatingValue(): Unit = {
         aggregating.value match {
           case Some(result) => futureCB(result) // already completed
-          case _            => aggregating.onComplete(futureCB)(ExecutionContext.parasitic)
+          case _            => aggregating.onComplete(futureCB)(using ExecutionContext.parasitic)
         }
       }
 
@@ -830,7 +830,7 @@ private[stream] object Collect {
  */
 @InternalApi private[akka] final case class LimitWeighted[T](val n: Long, val costFn: T => Long)
     extends SimpleLinearGraphStage[T] {
-  override def initialAttributes: Attributes = DefaultAttributes.limitWeighted and SourceLocation.forLambda(costFn)
+  override def initialAttributes: Attributes = DefaultAttributes.limitWeighted `and` SourceLocation.forLambda(costFn)
 
   def createLogic(inheritedAttributes: Attributes) =
     new SupervisedGraphStageLogic(inheritedAttributes, shape) with InHandler with OutHandler {
@@ -929,7 +929,7 @@ private[stream] object Collect {
 
   override def createLogic(inheritedAttributes: Attributes): GraphStageLogic =
     new GraphStageLogic(shape) with InHandler with OutHandler with StageLogging {
-      override protected def logSource: Class[_] = classOf[Buffer[_]]
+      override protected def logSource: Class[?] = classOf[Buffer[?]]
 
       private val buffer: BufferImpl[T] = BufferImpl(size, inheritedAttributes)
 
@@ -1179,7 +1179,7 @@ private[stream] object Collect {
   private val in = Inlet[In]("expand.in")
   private val out = Outlet[Out]("expand.out")
 
-  override def initialAttributes = DefaultAttributes.expand and SourceLocation.forLambda(extrapolate)
+  override def initialAttributes = DefaultAttributes.expand `and` SourceLocation.forLambda(extrapolate)
 
   override val shape = FlowShape(in, out)
 
@@ -1274,7 +1274,7 @@ private[stream] object Collect {
   private val in = Inlet[In]("MapAsync.in")
   private val out = Outlet[Out]("MapAsync.out")
 
-  override def initialAttributes = DefaultAttributes.mapAsync and SourceLocation.forLambda(f)
+  override def initialAttributes = DefaultAttributes.mapAsync `and` SourceLocation.forLambda(f)
 
   override val shape = FlowShape(in, out)
 
@@ -1282,7 +1282,7 @@ private[stream] object Collect {
     new GraphStageLogic(shape) with InHandler with OutHandler {
 
       lazy val decider = inheritedAttributes.mandatoryAttribute[SupervisionStrategy].decider
-      var buffer: BufferImpl[Holder[Out]] = _
+      var buffer: BufferImpl[Holder[Out]] = scala.compiletime.uninitialized
 
       private val futureCB = getAsyncCallback[Holder[Out]](holder =>
         holder.elem match {
@@ -1306,7 +1306,7 @@ private[stream] object Collect {
           buffer.enqueue(holder)
 
           future.value match {
-            case None    => future.onComplete(holder)(ExecutionContext.parasitic)
+            case None    => future.onComplete(holder)(using ExecutionContext.parasitic)
             case Some(v) =>
               // #20217 the future is already here, optimization: avoid scheduling it on the dispatcher and
               // run the logic directly on this thread
@@ -1379,7 +1379,7 @@ private[stream] object Collect {
   private val in = Inlet[In]("MapAsyncUnordered.in")
   private val out = Outlet[Out]("MapAsyncUnordered.out")
 
-  override def initialAttributes = DefaultAttributes.mapAsyncUnordered and SourceLocation.forLambda(f)
+  override def initialAttributes = DefaultAttributes.mapAsyncUnordered `and` SourceLocation.forLambda(f)
 
   override val shape = FlowShape(in, out)
 
@@ -1391,10 +1391,10 @@ private[stream] object Collect {
         inheritedAttributes.mandatoryAttribute[SupervisionStrategy].decider
 
       private var inFlight = 0
-      private var buffer: BufferImpl[Out] = _
+      private var buffer: BufferImpl[Out] = scala.compiletime.uninitialized
       private val invokeFutureCB: Try[Out] => Unit = getAsyncCallback(futureCompleted).invoke
 
-      private[this] def todo: Int = inFlight + buffer.used
+      private def todo: Int = inFlight + buffer.used
 
       override def preStart(): Unit = buffer = BufferImpl(parallelism, inheritedAttributes)
 
@@ -1423,7 +1423,7 @@ private[stream] object Collect {
           val future = f(grab(in))
           inFlight += 1
           future.value match {
-            case None    => future.onComplete(invokeFutureCB)(ExecutionContext.parasitic)
+            case None    => future.onComplete(invokeFutureCB)(using ExecutionContext.parasitic)
             case Some(v) => futureCompleted(v)
           }
         } catch {
@@ -1454,7 +1454,7 @@ private[stream] object Collect {
 
   override def createLogic(inheritedAttributes: Attributes): GraphStageLogic =
     new GraphStageLogic(shape) with InHandler with OutHandler with StageLogging {
-      override protected def logSource: Class[_] = classOf[Watch[_]]
+      override protected def logSource: Class[?] = classOf[Watch[?]]
 
       override def preStart(): Unit = {
         val self = getStageActor {
@@ -1489,8 +1489,8 @@ private[stream] object Collect {
 
       import Log._
 
-      private var logLevels: LogLevels = _
-      private var log: LoggingAdapter = _
+      private var logLevels: LogLevels = scala.compiletime.uninitialized
+      private var log: LoggingAdapter = scala.compiletime.uninitialized
 
       def decider = inheritedAttributes.mandatoryAttribute[SupervisionStrategy].decider
 
@@ -1499,7 +1499,7 @@ private[stream] object Collect {
         log = logAdapter match {
           case Some(l) => l
           case _ =>
-            Logging(materializer.system, materializer)(fromMaterializer)
+            Logging(materializer.system, materializer)(using fromMaterializer)
         }
       }
 
@@ -1574,7 +1574,7 @@ private[stream] object Collect {
   final val fromMaterializer = new LogSource[Materializer] {
 
     // do not expose private context classes (of OneBoundedInterpreter)
-    override def getClazz(t: Materializer): Class[_] = classOf[Materializer]
+    override def getClazz(t: Materializer): Class[?] = classOf[Materializer]
 
     override def genString(t: Materializer): String = {
       try s"$DefaultLoggerName(${t.supervisor.path})"
@@ -1609,8 +1609,8 @@ private[stream] object Collect {
 
       import LogWithMarker._
 
-      private var logLevels: LogLevels = _
-      private var log: MarkerLoggingAdapter = _
+      private var logLevels: LogLevels = scala.compiletime.uninitialized
+      private var log: MarkerLoggingAdapter = scala.compiletime.uninitialized
 
       def decider = inheritedAttributes.mandatoryAttribute[SupervisionStrategy].decider
 
@@ -1619,7 +1619,7 @@ private[stream] object Collect {
         log = logAdapter match {
           case Some(l) => l
           case _ =>
-            Logging.withMarker(materializer.system, materializer)(fromMaterializer)
+            Logging.withMarker(materializer.system, materializer)(using fromMaterializer)
         }
       }
 
@@ -1694,7 +1694,7 @@ private[stream] object Collect {
   final val fromMaterializer = new LogSource[Materializer] {
 
     // do not expose private context classes (of OneBoundedInterpreter)
-    override def getClazz(t: Materializer): Class[_] = classOf[Materializer]
+    override def getClazz(t: Materializer): Class[?] = classOf[Materializer]
 
     override def genString(t: Materializer): String = {
       try s"$DefaultLoggerName(${t.supervisor.path})"
@@ -1731,7 +1731,7 @@ private[stream] object Collect {
   val in = Inlet[T]("in")
   val out = Outlet[immutable.Seq[T]]("out")
 
-  override def initialAttributes = DefaultAttributes.groupedWeightedWithin and SourceLocation.forLambda(costFn)
+  override def initialAttributes = DefaultAttributes.groupedWeightedWithin `and` SourceLocation.forLambda(costFn)
 
   val shape = FlowShape(in, out)
 
@@ -1886,14 +1886,14 @@ private[stream] object Collect {
     new TimerGraphStageLogic(shape) with InHandler with OutHandler {
       import Delay._
 
-      private[this] val size = inheritedAttributes.mandatoryAttribute[InputBuffer].max
+      private val size = inheritedAttributes.mandatoryAttribute[InputBuffer].max
 
-      private[this] val delayStrategy = delayStrategySupplier()
+      private val delayStrategy = delayStrategySupplier()
 
       // buffer has pairs of timestamp of expected push and element
-      private[this] val buffer = BufferImpl[(Long, T)](size, inheritedAttributes)
+      private val buffer = BufferImpl[(Long, T)](size, inheritedAttributes)
 
-      private[this] val onPushWhenBufferFull: () => Unit = overflowStrategy match {
+      private val onPushWhenBufferFull: () => Unit = overflowStrategy match {
         case EmitEarly =>
           () => {
             if (isAvailable(out)) {
@@ -2068,13 +2068,13 @@ private[akka] object TakeWithin {
  * INTERNAL API
  */
 @InternalApi private[akka] final class Reduce[T](val f: (T, T) => T) extends SimpleLinearGraphStage[T] {
-  override def initialAttributes: Attributes = DefaultAttributes.reduce and SourceLocation.forLambda(f)
+  override def initialAttributes: Attributes = DefaultAttributes.reduce `and` SourceLocation.forLambda(f)
 
   override def createLogic(inheritedAttributes: Attributes): GraphStageLogic =
     new GraphStageLogic(shape) with InHandler with OutHandler { self =>
       override def toString = s"Reduce.Logic(aggregator=$aggregator)"
 
-      private var aggregator: T = _
+      private var aggregator: T = scala.compiletime.uninitialized
       private val empty: T = aggregator
 
       private def decider =
@@ -2178,7 +2178,7 @@ private[akka] object TakeWithin {
           override def onDownstreamFinish(cause: Throwable): Unit = sinkIn.cancel(cause)
         }
 
-        Source.fromGraph(source).runWith(sinkIn.sink)(interpreter.subFusingMaterializer)
+        Source.fromGraph(source).runWith(sinkIn.sink)(using interpreter.subFusingMaterializer)
         setHandler(out, outHandler)
         if (isAvailable(out)) sinkIn.pull()
       }
@@ -2317,11 +2317,11 @@ private[akka] final class StatefulMapConcat[In, Out](val f: () => In => Iterable
   val out = Outlet[Out]("StatefulMapConcat.out")
   override val shape = FlowShape(in, out)
 
-  override def initialAttributes: Attributes = DefaultAttributes.statefulMapConcat and SourceLocation.forLambda(f)
+  override def initialAttributes: Attributes = DefaultAttributes.statefulMapConcat `and` SourceLocation.forLambda(f)
 
   def createLogic(inheritedAttributes: Attributes) = new GraphStageLogic(shape) with InHandler with OutHandler {
     lazy val decider = inheritedAttributes.mandatoryAttribute[SupervisionStrategy].decider
-    var currentIterator: Iterator[Out] = _
+    var currentIterator: Iterator[Out] = scala.compiletime.uninitialized
     var plainFun = f()
     val contextPropagation = ContextPropagation()
 

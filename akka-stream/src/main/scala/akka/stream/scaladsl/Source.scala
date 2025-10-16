@@ -195,7 +195,7 @@ final class Source[+Out, +Mat](
    * of multiple graphs, the added attributes will be on the composite and therefore less specific than attributes
    * set directly on the individual graphs of the composite.
    */
-  override def addAttributes(attr: Attributes): Repr[Out] = withAttributes(traversalBuilder.attributes and attr)
+  override def addAttributes(attr: Attributes): Repr[Out] = withAttributes(traversalBuilder.attributes `and` attr)
 
   /**
    * Add a ``name`` attribute to this Source.
@@ -392,7 +392,7 @@ object Source {
    */
   @deprecated("Use scala-compat CompletionStage to future converter and 'Source.futureSource' instead", "2.6.0")
   def fromSourceCompletionStage[T, M](
-      completion: CompletionStage[_ <: Graph[SourceShape[T], M]]): Source[T, CompletionStage[M]] =
+      completion: CompletionStage[? <: Graph[SourceShape[T], M]]): Source[T, CompletionStage[M]] =
     fromFutureSource(completion.asScala).mapMaterializedValue(_.asJava)
 
   /**
@@ -457,7 +457,7 @@ object Source {
    * A `Source` with no elements, i.e. an empty stream that is completed immediately for every connected `Sink`.
    */
   def empty[T]: Source[T, NotUsed] = _empty
-  private[this] val _empty: Source[Nothing, NotUsed] =
+  private val _empty: Source[Nothing, NotUsed] =
     Source.fromGraph(EmptySource)
 
   /**
@@ -512,7 +512,7 @@ object Source {
    * This stream could be useful in tests.
    */
   def never[T]: Source[T, NotUsed] = _never
-  private[this] val _never: Source[Nothing, NotUsed] = fromGraph(GraphStages.NeverSource)
+  private val _never: Source[Nothing, NotUsed] = fromGraph(GraphStages.NeverSource)
 
   /**
    * Emits a single value when the given `CompletionStage` is successfully completed and then completes the stream.
@@ -752,7 +752,7 @@ object Source {
   /**
    * Combines several sources with fan-in strategy like [[Merge]] or [[Concat]] into a single [[Source]].
    */
-  def combine[T, U](first: Source[T, _], second: Source[T, _], rest: Source[T, _]*)(
+  def combine[T, U](first: Source[T, ?], second: Source[T, ?], rest: Source[T, ?]*)(
       @nowarn
       @deprecatedName(Symbol("strategy"))
       fanInStrategy: Int => Graph[UniformFanInShape[T, U], NotUsed]): Source[U, NotUsed] =
@@ -762,7 +762,7 @@ object Source {
       first ~> c.in(0)
       second ~> c.in(1)
 
-      @tailrec def combineRest(idx: Int, i: Iterator[Source[T, _]]): SourceShape[U] =
+      @tailrec def combineRest(idx: Int, i: Iterator[Source[T, ?]]): SourceShape[U] =
         if (i.hasNext) {
           i.next() ~> c.in(idx)
           combineRest(idx + 1, i)
@@ -808,17 +808,17 @@ object Source {
   /**
    * Combine the elements of multiple streams into a stream of sequences.
    */
-  def zipN[T](sources: immutable.Seq[Source[T, _]]): Source[immutable.Seq[T], NotUsed] =
+  def zipN[T](sources: immutable.Seq[Source[T, ?]]): Source[immutable.Seq[T], NotUsed] =
     zipWithN(ConstantFun.scalaIdentityFunction[immutable.Seq[T]])(sources).addAttributes(DefaultAttributes.zipN)
 
   /*
    * Combine the elements of multiple streams into a stream of sequences using a combiner function.
    */
-  def zipWithN[T, O](zipper: immutable.Seq[T] => O)(sources: immutable.Seq[Source[T, _]]): Source[O, NotUsed] = {
+  def zipWithN[T, O](zipper: immutable.Seq[T] => O)(sources: immutable.Seq[Source[T, ?]]): Source[O, NotUsed] = {
     val source = sources match {
       case immutable.Seq()       => empty[O]
       case immutable.Seq(source) => source.map(t => zipper(immutable.Seq(t))).mapMaterializedValue(_ => NotUsed)
-      case s1 +: s2 +: ss        => combine(s1, s2, ss: _*)(ZipWithN(zipper))
+      case s1 +: s2 +: ss        => combine(s1, s2, ss*)(ZipWithN(zipper))
       case _                     => throw new IllegalArgumentException() // just to please compiler completeness check
     }
 
@@ -1000,14 +1000,14 @@ object Source {
    * '''Cancels when''' downstream cancels
    */
   def mergePrioritizedN[T](
-      sourcesAndPriorities: immutable.Seq[(Source[T, _], Int)],
+      sourcesAndPriorities: immutable.Seq[(Source[T, ?], Int)],
       eagerComplete: Boolean): Source[T, NotUsed] = {
     sourcesAndPriorities match {
       case immutable.Seq()            => Source.empty
       case immutable.Seq((source, _)) => source.mapMaterializedValue(_ => NotUsed)
       case sourcesAndPriorities =>
         val (sources, priorities) = sourcesAndPriorities.unzip
-        combine(sources.head, sources(1), sources.drop(2): _*)(_ => MergePrioritized(priorities, eagerComplete))
+        combine(sources.head, sources(1), sources.drop(2)*)(_ => MergePrioritized(priorities, eagerComplete))
     }
   }
 }

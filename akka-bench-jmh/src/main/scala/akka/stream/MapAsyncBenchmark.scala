@@ -43,7 +43,7 @@ class MapAsyncBenchmark {
   implicit val system: ActorSystem = ActorSystem("MapAsyncBenchmark", config)
   import system.dispatcher
 
-  var testSource: Source[java.lang.Integer, NotUsed] = _
+  var testSource: Source[java.lang.Integer, NotUsed] = scala.compiletime.uninitialized
 
   @Param(Array("1", "4"))
   var parallelism = 0

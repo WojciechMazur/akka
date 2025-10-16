@@ -60,7 +60,7 @@ class FlowMapBenchmark {
   final val successFailure = Success(new Exception)
 
   // safe to be benchmark scoped because the flows we construct in this bench are stateless
-  var flow: Source[java.lang.Integer, NotUsed] = _
+  var flow: Source[java.lang.Integer, NotUsed] = scala.compiletime.uninitialized
 
   @Param(Array("8", "32", "128"))
   var initialInputBufferSize = 0
@@ -100,7 +100,7 @@ class FlowMapBenchmark {
   }
 
   // source setup
-  private def mkMaps[O, Mat](source: Source[O, Mat], count: Int)(flow: => Graph[FlowShape[O, O], _]): Source[O, Mat] = {
+  private def mkMaps[O, Mat](source: Source[O, Mat], count: Int)(flow: => Graph[FlowShape[O, O], ?]): Source[O, Mat] = {
     var f = source
     for (_ <- 1 to count)
       f = f.via(flow)

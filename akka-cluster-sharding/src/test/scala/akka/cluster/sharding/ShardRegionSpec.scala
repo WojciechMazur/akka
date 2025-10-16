@@ -77,8 +77,8 @@ class ShardRegionSpec extends AkkaSpec(ShardRegionSpec.config) with WithLogCaptu
   private val sysA = system
   private val sysB = ActorSystem(system.name, system.settings.config)
 
-  private val p1 = TestProbe()(sysA)
-  private val p2 = TestProbe()(sysB)
+  private val p1 = TestProbe()(using sysA)
+  private val p2 = TestProbe()(using sysB)
 
   private val region1 = startShard(sysA)
   private val region2 = startShard(sysB)

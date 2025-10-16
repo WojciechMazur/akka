@@ -49,8 +49,8 @@ private[akka] class RepointableActorRef(
    * processing the very first message (i.e. before Cell.start()). Hence there
    * are two refs here, one for each function, and they are switched just so.
    */
-  @nowarn @volatile private var _cellDoNotCallMeDirectly: Cell = _
-  @nowarn @volatile private var _lookupDoNotCallMeDirectly: Cell = _
+  @nowarn @volatile private var _cellDoNotCallMeDirectly: Cell = scala.compiletime.uninitialized
+  @nowarn @volatile private var _lookupDoNotCallMeDirectly: Cell = scala.compiletime.uninitialized
   @nowarn private def _preventPrivateUnusedErasure = {
     _cellDoNotCallMeDirectly
     _lookupDoNotCallMeDirectly
@@ -202,13 +202,13 @@ private[akka] class UnstartedCell(
    * This lock protects all accesses to this cell’s queues. It also ensures
    * safe switching to the started ActorCell.
    */
-  private[this] final val lock = new ReentrantLock
+  private final val lock = new ReentrantLock
 
   // use Envelope to keep on-send checks in the same place ACCESS MUST BE PROTECTED BY THE LOCK
-  private[this] final val queue = new JLinkedList[Envelope]()
+  private final val queue = new JLinkedList[Envelope]()
 
   // ACCESS MUST BE PROTECTED BY THE LOCK
-  private[this] var sysmsgQueue: LatestFirstSystemMessageList = SystemMessageList.LNil
+  private var sysmsgQueue: LatestFirstSystemMessageList = SystemMessageList.LNil
 
   import systemImpl.settings.UnstartedPushTimeout.{ duration => timeout }
 
@@ -295,7 +295,7 @@ private[akka] class UnstartedCell(
 
   def isLocal = true
 
-  private[this] final def cellIsReady(cell: Cell): Boolean = (cell ne this) && (cell ne null)
+  private final def cellIsReady(cell: Cell): Boolean = (cell ne this) && (cell ne null)
 
   def hasMessages: Boolean = locked {
     val cell = self.underlying
@@ -307,7 +307,7 @@ private[akka] class UnstartedCell(
     if (cellIsReady(cell)) cell.numberOfMessages else queue.size
   }
 
-  private[this] final def locked[T](body: => T): T = {
+  private final def locked[T](body: => T): T = {
     lock.lock()
     try body
     finally lock.unlock()

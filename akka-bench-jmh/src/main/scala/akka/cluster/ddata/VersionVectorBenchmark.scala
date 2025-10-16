@@ -42,10 +42,10 @@ class VersionVectorBenchmark {
   val nodesIndex = Iterator.from(0)
   def nextNode(): UniqueAddress = nodes(nodesIndex.next() % nodes.size)
 
-  var vv1: VersionVector = _
-  var vv2: VersionVector = _
-  var vv3: VersionVector = _
-  var dot1: VersionVector = _
+  var vv1: VersionVector = scala.compiletime.uninitialized
+  var vv2: VersionVector = scala.compiletime.uninitialized
+  var vv3: VersionVector = scala.compiletime.uninitialized
+  var dot1: VersionVector = scala.compiletime.uninitialized
 
   @Setup(Level.Trial)
   def setup(): Unit = {

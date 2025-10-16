@@ -30,7 +30,7 @@ class MetricsKitSpec extends AnyWordSpec with Matchers with BeforeAndAfter with 
     "allow measuring file descriptor usage" in {
       measureFileDescriptors(KitKey / "file-desc")
 
-      registeredMetrics.count(_._1 contains "file-descriptor") should be > 0
+      registeredMetrics.count(_._1 `contains` "file-descriptor") should be > 0
     }
 
     "allow to measure time, on known number of operations" in {

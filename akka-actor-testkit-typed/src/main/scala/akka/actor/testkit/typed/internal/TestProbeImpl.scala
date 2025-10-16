@@ -64,7 +64,7 @@ private[akka] object TestProbeImpl {
 }
 
 @InternalApi
-private[akka] final class TestProbeImpl[M](name: String, system: ActorSystem[_])
+private[akka] final class TestProbeImpl[M](name: String, system: ActorSystem[?])
     extends JavaTestProbe[M]
     with ScalaTestProbe[M]
     with InternalRecipientRef[M] {

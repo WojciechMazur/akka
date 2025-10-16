@@ -159,7 +159,7 @@ class UnfoldResourceSourceSpec extends StreamSpec(UnboundedMailboxConfig) {
         .asInstanceOf[PhasedFusingActorMaterializer]
         .supervisor
         .tell(StreamSupervisor.GetChildren, testActor)
-      val ref = expectMsgType[Children].children.find(_.path.toString contains "unfoldResourceSource").get
+      val ref = expectMsgType[Children].children.find(_.path.toString `contains` "unfoldResourceSource").get
       try assertDispatcher(ref, ActorAttributes.IODispatcher.dispatcher)
       finally p.cancel()
     }

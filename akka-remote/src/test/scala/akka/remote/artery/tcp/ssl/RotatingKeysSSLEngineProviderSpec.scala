@@ -251,7 +251,7 @@ abstract class RotatingKeysSSLEngineProviderSpec(extraConfig: String)
   }
 
   def contact(fromSystem: ActorSystem, toPath: ActorPath): Unit = {
-    val senderOnSource = TestProbe()(fromSystem)
+    val senderOnSource = TestProbe()(using fromSystem)
     fromSystem.actorSelection(toPath).tell(Identify(toPath.name), senderOnSource.ref)
     val targetRef: ActorRef = senderOnSource.expectMsgType[ActorIdentity].ref.get
     targetRef.tell("ping-1", senderOnSource.ref)

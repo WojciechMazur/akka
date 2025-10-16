@@ -256,7 +256,7 @@ class AskSpec extends ScalaTestWithActorTestKit("""
         .error("Unsupported number")
         .expect {
           replyRef2 ! 42L
-        }(system)
+        }(using system)
 
       probe.expectTerminated(ref, probe.remainingOrDefault)
     }

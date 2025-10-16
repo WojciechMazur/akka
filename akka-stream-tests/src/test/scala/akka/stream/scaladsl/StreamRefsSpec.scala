@@ -117,7 +117,7 @@ object StreamRefsSpec {
             .mapMaterializedValue {
               case ((sink, ks), firstF) =>
                 // shutdown the stream after first element
-                firstF.foreach(_ => ks.shutdown())(context.dispatcher)
+                firstF.foreach(_ => ks.shutdown())(using context.dispatcher)
                 sink
             }
             .watchTermination()(Keep.both)
@@ -140,7 +140,7 @@ object StreamRefsSpec {
         sender() ! sink
 
       case Command("receive-32", probe) =>
-        val (sink, driver) = StreamRefs.sinkRef[String]().toMat(TestSink()(context.system))(Keep.both).run()
+        val (sink, driver) = StreamRefs.sinkRef[String]().toMat(TestSink()(using context.system))(Keep.both).run()
 
         import context.dispatcher
         Future {
@@ -205,7 +205,7 @@ class StreamRefsSpec extends AkkaSpec(StreamRefsSpec.config()) {
 
   // obtain the remoteActor ref via selection in order to use _real_ remoting in this test
   val remoteActor = {
-    val probe = TestProbe()(remoteSystem)
+    val probe = TestProbe()(using remoteSystem)
     val it = remoteSystem.actorOf(DataSourceActor.props(), "remoteActor")
     val remoteAddress = remoteSystem.asInstanceOf[ActorSystemImpl].provider.getDefaultAddress
     system.actorSelection(it.path.toStringWithAddress(remoteAddress)).tell(Identify("hi"), probe.ref)
@@ -215,7 +215,7 @@ class StreamRefsSpec extends AkkaSpec(StreamRefsSpec.config()) {
   "A SourceRef" must {
 
     "send messages via remoting" in {
-      val remoteProbe = TestProbe()(remoteSystem)
+      val remoteProbe = TestProbe()(using remoteSystem)
       remoteActor.tell("give", remoteProbe.ref)
       val sourceRef = remoteProbe.expectMsgType[SourceRef[String]]
 
@@ -228,7 +228,7 @@ class StreamRefsSpec extends AkkaSpec(StreamRefsSpec.config()) {
     }
 
     "fail when remote source failed" in {
-      val remoteProbe = TestProbe()(remoteSystem)
+      val remoteProbe = TestProbe()(using remoteSystem)
       remoteActor.tell("give-fail", remoteProbe.ref)
       val sourceRef = remoteProbe.expectMsgType[SourceRef[String]]
 
@@ -242,7 +242,7 @@ class StreamRefsSpec extends AkkaSpec(StreamRefsSpec.config()) {
     }
 
     "complete properly when remote source is empty" in {
-      val remoteProbe = TestProbe()(remoteSystem)
+      val remoteProbe = TestProbe()(using remoteSystem)
       // this is a special case since it makes sure that the remote stage is still there when we connect to it
 
       remoteActor.tell("give-complete-asap", remoteProbe.ref)
@@ -255,7 +255,7 @@ class StreamRefsSpec extends AkkaSpec(StreamRefsSpec.config()) {
     }
 
     "respect back-pressure from (implied by target Sink)" in {
-      val remoteProbe = TestProbe()(remoteSystem)
+      val remoteProbe = TestProbe()(using remoteSystem)
       remoteActor.tell("give-infinite", remoteProbe.ref)
       val sourceRef = remoteProbe.expectMsgType[SourceRef[String]]
 
@@ -281,7 +281,7 @@ class StreamRefsSpec extends AkkaSpec(StreamRefsSpec.config()) {
     }
 
     "receive timeout if subscribing too late to the source ref" in {
-      val remoteProbe = TestProbe()(remoteSystem)
+      val remoteProbe = TestProbe()(using remoteSystem)
       remoteActor.tell("give-subscribe-timeout", remoteProbe.ref)
       val remoteSource: SourceRef[String] = remoteProbe.expectMsgType[SourceRef[String]]
 
@@ -289,7 +289,7 @@ class StreamRefsSpec extends AkkaSpec(StreamRefsSpec.config()) {
 
       Thread.sleep(800) // the timeout is 500ms
 
-      val probe = remoteSource.runWith(TestSink[String]()(system))
+      val probe = remoteSource.runWith(TestSink[String]()(using system))
 
       //      val failure = p.expectMsgType[Failure]
       //      failure.cause.getMessage should include("[SourceRef-0] Remote side did not subscribe (materialize) handed out Sink reference")
@@ -302,7 +302,7 @@ class StreamRefsSpec extends AkkaSpec(StreamRefsSpec.config()) {
 
     // bug #24626
     "not receive subscription timeout when got subscribed" in {
-      val remoteProbe = TestProbe()(remoteSystem)
+      val remoteProbe = TestProbe()(using remoteSystem)
       remoteActor.tell("give-subscribe-timeout", remoteProbe.ref)
       val remoteSource: SourceRef[String] = remoteProbe.expectMsgType[SourceRef[String]]
       // materialize directly and start consuming, timeout is 500ms
@@ -316,7 +316,7 @@ class StreamRefsSpec extends AkkaSpec(StreamRefsSpec.config()) {
 
     // bug #24934
     "not receive timeout while data is being sent" in {
-      val remoteProbe = TestProbe()(remoteSystem)
+      val remoteProbe = TestProbe()(using remoteSystem)
       remoteActor.tell("give-infinite", remoteProbe.ref)
       val remoteSource: SourceRef[String] = remoteProbe.expectMsgType[SourceRef[String]]
 
@@ -330,7 +330,7 @@ class StreamRefsSpec extends AkkaSpec(StreamRefsSpec.config()) {
     }
 
     "pass cancellation upstream across remoting after elements passed through" in {
-      val remoteProbe = TestProbe()(remoteSystem)
+      val remoteProbe = TestProbe()(using remoteSystem)
       remoteActor.tell("give-only-one-watch", remoteProbe.ref)
       val sourceRef = remoteProbe.expectMsgType[SourceRef[String]]
 
@@ -349,7 +349,7 @@ class StreamRefsSpec extends AkkaSpec(StreamRefsSpec.config()) {
 
     // FIXME https://github.com/akka/akka/issues/30844
     "pass cancellation upstream across remoting before elements has been emitted" in {
-      val remoteProbe = TestProbe()(remoteSystem)
+      val remoteProbe = TestProbe()(using remoteSystem)
       remoteActor.tell("give-nothing-watch", remoteProbe.ref)
       val sourceRef = remoteProbe.expectMsgType[SourceRef[String]]
 
@@ -366,7 +366,7 @@ class StreamRefsSpec extends AkkaSpec(StreamRefsSpec.config()) {
     }
 
     "pass failure upstream across remoting before elements has been emitted" in {
-      val remoteProbe = TestProbe()(remoteSystem)
+      val remoteProbe = TestProbe()(using remoteSystem)
       remoteActor.tell("give-nothing-watch", remoteProbe.ref)
       val sourceRef = remoteProbe.expectMsgType[SourceRef[String]]
 
@@ -383,7 +383,7 @@ class StreamRefsSpec extends AkkaSpec(StreamRefsSpec.config()) {
     }
 
     "pass failure upstream across remoting after elements passed through" in {
-      val remoteProbe = TestProbe()(remoteSystem)
+      val remoteProbe = TestProbe()(using remoteSystem)
       remoteActor.tell("give-only-one-watch", remoteProbe.ref)
       val sourceRef = remoteProbe.expectMsgType[SourceRef[String]]
 
@@ -404,7 +404,7 @@ class StreamRefsSpec extends AkkaSpec(StreamRefsSpec.config()) {
       // this is not possible to deterministically trigger but what we try to
       // do is have a cancel in the SourceRef and a complete on the SinkRef side happen
       // concurrently before they have managed to tell each other about it
-      val remoteProbe = TestProbe()(remoteSystem)
+      val remoteProbe = TestProbe()(using remoteSystem)
       remoteActor.tell("give-maybe", remoteProbe.ref)
       // this is somewhat weird, but we are local to the remote system with the remoteProbe so promise
       // is not sent across the wire
@@ -439,7 +439,7 @@ class StreamRefsSpec extends AkkaSpec(StreamRefsSpec.config()) {
       import akka.stream.impl.streamref.StreamRefsProtocol._
 
       // GIVEN: remoteActor delivers 2 elements "hello", "world"
-      val remoteProbe = TestProbe()(remoteSystem)
+      val remoteProbe = TestProbe()(using remoteSystem)
       remoteActor.tell("give", remoteProbe.ref)
       val sourceRefImpl = remoteProbe.expectMsgType[SourceRefImpl[String]]
 
@@ -475,8 +475,8 @@ class StreamRefsSpec extends AkkaSpec(StreamRefsSpec.config()) {
   "A SinkRef" must {
 
     "receive elements via remoting" in {
-      val remoteProbe = TestProbe()(remoteSystem)
-      val elementProbe = TestProbe()(remoteSystem)
+      val remoteProbe = TestProbe()(using remoteSystem)
+      val elementProbe = TestProbe()(using remoteSystem)
       remoteActor.tell(Command("receive", elementProbe.ref), remoteProbe.ref)
       val remoteSink: SinkRef[String] = remoteProbe.expectMsgType[SinkRef[String]]
 
@@ -488,8 +488,8 @@ class StreamRefsSpec extends AkkaSpec(StreamRefsSpec.config()) {
     }
 
     "fail origin if remote Sink gets a failure" in {
-      val remoteProbe = TestProbe()(remoteSystem)
-      val elementProbe = TestProbe()(remoteSystem)
+      val remoteProbe = TestProbe()(using remoteSystem)
+      val elementProbe = TestProbe()(using remoteSystem)
       remoteActor.tell(Command("receive", elementProbe.ref), remoteProbe.ref)
       val remoteSink: SinkRef[String] = remoteProbe.expectMsgType[SinkRef[String]]
 
@@ -503,8 +503,8 @@ class StreamRefsSpec extends AkkaSpec(StreamRefsSpec.config()) {
     }
 
     "receive hundreds of elements via remoting" in {
-      val remoteProbe = TestProbe()(remoteSystem)
-      val elementProbe = TestProbe()(remoteSystem)
+      val remoteProbe = TestProbe()(using remoteSystem)
+      val elementProbe = TestProbe()(using remoteSystem)
       remoteActor.tell(Command("receive", elementProbe.ref), remoteProbe.ref)
       val remoteSink: SinkRef[String] = remoteProbe.expectMsgType[SinkRef[String]]
 
@@ -517,15 +517,15 @@ class StreamRefsSpec extends AkkaSpec(StreamRefsSpec.config()) {
     }
 
     "receive timeout if subscribing too late to the sink ref" in {
-      val remoteProbe = TestProbe()(remoteSystem)
-      val elementProbe = TestProbe()(remoteSystem)
+      val remoteProbe = TestProbe()(using remoteSystem)
+      val elementProbe = TestProbe()(using remoteSystem)
       remoteActor.tell(Command("receive-subscribe-timeout", elementProbe.ref), remoteProbe.ref)
       val remoteSink: SinkRef[String] = remoteProbe.expectMsgType[SinkRef[String]]
 
       // not materializing it, awaiting the timeout...
       Thread.sleep(800) // the timeout is 500ms
 
-      val probe = TestSource[String]()(system).to(remoteSink).run()
+      val probe = TestSource[String]()(using system).to(remoteSink).run()
 
       val failure = elementProbe.expectMsgType[String]
       failure should include("Remote side did not subscribe (materialize) handed out Sink reference")
@@ -536,8 +536,8 @@ class StreamRefsSpec extends AkkaSpec(StreamRefsSpec.config()) {
 
     // bug #24626
     "not receive timeout if subscribing is already done to the sink ref" in {
-      val remoteProbe = TestProbe()(remoteSystem)
-      val elementProbe = TestProbe()(remoteSystem)
+      val remoteProbe = TestProbe()(using remoteSystem)
+      val elementProbe = TestProbe()(using remoteSystem)
       remoteActor.tell(Command("receive-subscribe-timeout", elementProbe.ref), remoteProbe.ref)
       val remoteSink: SinkRef[String] = remoteProbe.expectMsgType[SinkRef[String]]
       Source
@@ -554,7 +554,7 @@ class StreamRefsSpec extends AkkaSpec(StreamRefsSpec.config()) {
 
     // bug #24934
     "not receive timeout while data is being sent" in {
-      val remoteProbe = TestProbe()(remoteSystem)
+      val remoteProbe = TestProbe()(using remoteSystem)
       remoteActor.tell("receive-ignore", remoteProbe.ref)
       val remoteSink: SinkRef[String] = remoteProbe.expectMsgType[SinkRef[String]]
 
@@ -571,8 +571,8 @@ class StreamRefsSpec extends AkkaSpec(StreamRefsSpec.config()) {
     }
 
     "respect back -pressure from (implied by origin Sink)" in {
-      val remoteProbe = TestProbe()(remoteSystem)
-      val elementProbe = TestProbe()(remoteSystem)
+      val remoteProbe = TestProbe()(using remoteSystem)
+      val elementProbe = TestProbe()(using remoteSystem)
       remoteActor.tell(Command("receive-32", elementProbe.ref), remoteProbe.ref)
       val sinkRef = remoteProbe.expectMsgType[SinkRef[String]]
 
@@ -583,8 +583,8 @@ class StreamRefsSpec extends AkkaSpec(StreamRefsSpec.config()) {
     }
 
     "trigger local shutdown on remote shutdown" in {
-      val remoteProbe = TestProbe()(remoteSystem)
-      val elementProbe = TestProbe()(remoteSystem)
+      val remoteProbe = TestProbe()(using remoteSystem)
+      val elementProbe = TestProbe()(using remoteSystem)
       remoteActor.tell(Command("receive-one-cancel", elementProbe.ref), remoteProbe.ref)
       val remoteSink: SinkRef[String] = remoteProbe.expectMsgType[SinkRef[String]]
 
@@ -598,8 +598,8 @@ class StreamRefsSpec extends AkkaSpec(StreamRefsSpec.config()) {
     }
 
     "not allow materializing multiple times" in {
-      val remoteProbe = TestProbe()(remoteSystem)
-      val elementProbe = TestProbe()(remoteSystem)
+      val remoteProbe = TestProbe()(using remoteSystem)
+      val elementProbe = TestProbe()(using remoteSystem)
       remoteActor.tell(Command("receive", elementProbe.ref), remoteProbe.ref)
       val sinkRef = remoteProbe.expectMsgType[SinkRef[String]]
 

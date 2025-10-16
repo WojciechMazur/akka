@@ -541,7 +541,7 @@ class InterpreterSpec extends StreamSpec with GraphInterpreterSpecKit {
 
     override def createLogic(inheritedAttributes: Attributes): GraphStageLogic =
       new GraphStageLogic(shape) with InHandler with OutHandler {
-        var latest: T = _
+        var latest: T = scala.compiletime.uninitialized
         var oneMore = false
 
         override def onPush(): Unit = {
@@ -573,7 +573,7 @@ class InterpreterSpec extends StreamSpec with GraphInterpreterSpecKit {
 
     override def createLogic(inheritedAttributes: Attributes): GraphStageLogic =
       new GraphStageLogic(shape) with InHandler with OutHandler {
-        var lastElem: T = _
+        var lastElem: T = scala.compiletime.uninitialized
 
         override def onPush(): Unit = {
           lastElem = grab(in)

@@ -89,19 +89,19 @@ object GraphInterpreterSpecKit {
    * @return Created logics and the maps of all inlets respective outlets to those logics
    */
   private[stream] def createLogics(
-      stages: Array[GraphStageWithMaterializedValue[_ <: Shape, _]],
-      upstreams: Array[UpstreamBoundaryStageLogic[_]],
-      downstreams: Array[DownstreamBoundaryStageLogic[_]],
+      stages: Array[GraphStageWithMaterializedValue[? <: Shape, ?]],
+      upstreams: Array[UpstreamBoundaryStageLogic[?]],
+      downstreams: Array[DownstreamBoundaryStageLogic[?]],
       attributes: Array[Attributes] = Array.empty)(implicit system: ActorSystem)
-      : (Array[GraphStageLogic], SMap[Inlet[_], GraphStageLogic], SMap[Outlet[_], GraphStageLogic]) = {
+      : (Array[GraphStageLogic], SMap[Inlet[?], GraphStageLogic], SMap[Outlet[?], GraphStageLogic]) = {
     if (attributes.nonEmpty && attributes.length != stages.length)
       throw new IllegalArgumentException("Attributes must be either empty or one per stage")
 
     @nowarn("msg=deprecated")
     val defaultAttributes = ActorMaterializerSettings(system).toAttributes
 
-    var inOwners = SMap.empty[Inlet[_], GraphStageLogic]
-    var outOwners = SMap.empty[Outlet[_], GraphStageLogic]
+    var inOwners = SMap.empty[Inlet[?], GraphStageLogic]
+    var outOwners = SMap.empty[Outlet[?], GraphStageLogic]
 
     val logics = new Array[GraphStageLogic](upstreams.length + stages.length + downstreams.length)
     var idx = 0
@@ -122,7 +122,7 @@ object GraphInterpreterSpecKit {
       setPortIds(stage.shape)
 
       val stageAttributes = defaultAttributes and {
-        if (attributes.nonEmpty) stage.traversalBuilder.attributes and attributes(stageIdx)
+        if (attributes.nonEmpty) stage.traversalBuilder.attributes `and` attributes(stageIdx)
         else stage.traversalBuilder.attributes
       }
 
@@ -199,9 +199,9 @@ object GraphInterpreterSpecKit {
    * Create interpreter connections for all the given `connectedPorts`.
    */
   private[stream] def createConnections(
-      connectedPorts: Seq[(Outlet[_], Inlet[_])],
-      inOwners: SMap[Inlet[_], GraphStageLogic],
-      outOwners: SMap[Outlet[_], GraphStageLogic]): Array[Connection] = {
+      connectedPorts: Seq[(Outlet[?], Inlet[?])],
+      inOwners: SMap[Inlet[?], GraphStageLogic],
+      outOwners: SMap[Outlet[?], GraphStageLogic]): Array[Connection] = {
 
     val connections = new Array[Connection](connectedPorts.size)
     connectedPorts.zipWithIndex.foreach {
@@ -232,7 +232,7 @@ object GraphInterpreterSpecKit {
     }
   }
 
-  private def setPortIds(stage: GraphStageWithMaterializedValue[_ <: Shape, _]): Unit = {
+  private def setPortIds(stage: GraphStageWithMaterializedValue[? <: Shape, ?]): Unit = {
     stage.shape.inlets.zipWithIndex.foreach { case (inlet, idx)  => inlet.id = idx }
     stage.shape.outlets.zipWithIndex.foreach { case (inlet, idx) => inlet.id = idx }
   }
@@ -251,7 +251,7 @@ trait GraphInterpreterSpecKit extends StreamSpec {
   val defaultAttributes = ActorMaterializerSettings(system).toAttributes
 
   abstract class Builder {
-    private var _interpreter: GraphInterpreter = _
+    private var _interpreter: GraphInterpreter = scala.compiletime.uninitialized
 
     protected def interpreter: GraphInterpreter = _interpreter
 
@@ -287,10 +287,10 @@ trait GraphInterpreterSpecKit extends StreamSpec {
       override def toString = "Downstream"
     }
 
-    class AssemblyBuilder(operators: Seq[GraphStageWithMaterializedValue[_ <: Shape, _]]) {
-      private var upstreams = Vector.empty[UpstreamBoundaryStageLogic[_]]
-      private var downstreams = Vector.empty[DownstreamBoundaryStageLogic[_]]
-      private var connectedPorts = Vector.empty[(Outlet[_], Inlet[_])]
+    class AssemblyBuilder(operators: Seq[GraphStageWithMaterializedValue[? <: Shape, ?]]) {
+      private var upstreams = Vector.empty[UpstreamBoundaryStageLogic[?]]
+      private var downstreams = Vector.empty[DownstreamBoundaryStageLogic[?]]
+      private var connectedPorts = Vector.empty[(Outlet[?], Inlet[?])]
 
       def connect[T](upstream: UpstreamBoundaryStageLogic[T], in: Inlet[T]): AssemblyBuilder = {
         upstreams :+= upstream
@@ -334,7 +334,7 @@ trait GraphInterpreterSpecKit extends StreamSpec {
       _interpreter.init(null)
     }
 
-    def builder(operators: GraphStageWithMaterializedValue[_ <: Shape, _]*): AssemblyBuilder =
+    def builder(operators: GraphStageWithMaterializedValue[? <: Shape, ?]*): AssemblyBuilder =
       new AssemblyBuilder(operators.toVector)
 
   }
@@ -669,5 +669,5 @@ trait GraphInterpreterSpecKit extends StreamSpec {
   }
 
   abstract class OneBoundedSetup[T](_ops: GraphStageWithMaterializedValue[Shape, Any]*)
-      extends OneBoundedSetupWithDecider[T](Supervision.stoppingDecider, _ops: _*)
+      extends OneBoundedSetupWithDecider[T](Supervision.stoppingDecider, _ops*)
 }

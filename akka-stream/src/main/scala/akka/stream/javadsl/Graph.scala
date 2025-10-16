@@ -390,11 +390,11 @@ object Zip {
    * Create a new `Zip` operator with the specified input types and zipping-function
    * which creates `akka.japi.Pair`s.
    */
-  def create[A, B]: Graph[FanInShape2[A, B, A Pair B], NotUsed] =
-    ZipWith.create(_toPair.asInstanceOf[Function2[A, B, A Pair B]])
+  def create[A, B]: Graph[FanInShape2[A, B, A `Pair` B], NotUsed] =
+    ZipWith.create(_toPair.asInstanceOf[Function2[A, B, A `Pair` B]])
 
-  private[this] final val _toPair: Function2[Any, Any, Any Pair Any] =
-    new Function2[Any, Any, Any Pair Any] { override def apply(a: Any, b: Any): Any Pair Any = new Pair(a, b) }
+  private final val _toPair: Function2[Any, Any, Any `Pair` Any] =
+    new Function2[Any, Any, Any `Pair` Any] { override def apply(a: Any, b: Any): Any `Pair` Any = new Pair(a, b) }
 }
 
 /**
@@ -419,11 +419,11 @@ object ZipLatest {
    * Create a new `ZipLatest` operator with the specified input types and zipping-function
    * which creates `akka.japi.Pair`s.
    */
-  def create[A, B]: Graph[FanInShape2[A, B, A Pair B], NotUsed] =
-    ZipLatestWith.create(_toPair.asInstanceOf[Function2[A, B, A Pair B]])
+  def create[A, B]: Graph[FanInShape2[A, B, A `Pair` B], NotUsed] =
+    ZipLatestWith.create(_toPair.asInstanceOf[Function2[A, B, A `Pair` B]])
 
-  private[this] final val _toPair: Function2[Any, Any, Any Pair Any] =
-    new Function2[Any, Any, Any Pair Any] { override def apply(a: Any, b: Any): Any Pair Any = new Pair(a, b) }
+  private final val _toPair: Function2[Any, Any, Any `Pair` Any] =
+    new Function2[Any, Any, Any `Pair` Any] { override def apply(a: Any, b: Any): Any `Pair` Any = new Pair(a, b) }
 }
 
 /**
@@ -483,7 +483,7 @@ object Unzip {
   /**
    * Creates a new `Unzip` operator with the specified output types.
    */
-  def create[A, B](): Graph[FanOutShape2[A Pair B, A, B], NotUsed] =
+  def create[A, B](): Graph[FanOutShape2[A `Pair` B, A, B], NotUsed] =
     UnzipWith.create(ConstantFun.javaIdentityFunction[Pair[A, B]])
 
   /**
@@ -491,7 +491,7 @@ object Unzip {
    */
   def create[A, B](
       @nowarn("msg=never used") left: Class[A],
-      @nowarn("msg=never used") right: Class[B]): Graph[FanOutShape2[A Pair B, A, B], NotUsed] =
+      @nowarn("msg=never used") right: Class[B]): Graph[FanOutShape2[A `Pair` B, A, B], NotUsed] =
     create[A, B]()
 
 }
@@ -606,7 +606,7 @@ object GraphDSL extends GraphCreate {
    * The [[Builder]] is mutable and not thread-safe,
    * thus you should construct your Graph and then share the constructed immutable [[GraphDSL]].
    */
-  def builder[M](): Builder[M] = new Builder()(new scaladsl.GraphDSL.Builder[M])
+  def builder[M](): Builder[M] = new Builder()(using new scaladsl.GraphDSL.Builder[M])
 
   /**
    * Creates a new [[Graph]] by importing the given graph list `graphs` and passing their [[Shape]]s
@@ -643,7 +643,7 @@ object GraphDSL extends GraphCreate {
      * materialized value and returning the copied Ports that are now to be
      * connected.
      */
-    def add[S <: Shape](graph: Graph[S, _]): S = delegate.add(graph)
+    def add[S <: Shape](graph: Graph[S, ?]): S = delegate.add(graph)
 
     /**
      * Returns an [[Outlet]] that gives access to the materialized value of this graph. Once the graph is materialized
@@ -674,24 +674,24 @@ object GraphDSL extends GraphCreate {
     def to[I, O](j: UniformFanOutShape[I, O]): ReverseOps[I] = new ReverseOps(j.in)
 
     final class ForwardOps[T](_out: Outlet[T]) {
-      def toInlet(in: Inlet[_ >: T]): Builder[Mat] = { _out ~> in; self }
-      def to(dst: SinkShape[_ >: T]): Builder[Mat] = { _out ~> dst; self }
-      def toFanIn[U](j: UniformFanInShape[_ >: T, U]): Builder[Mat] = { _out ~> j; self }
-      def toFanOut[U](j: UniformFanOutShape[_ >: T, U]): Builder[Mat] = { _out ~> j; self }
-      def via[U](f: FlowShape[_ >: T, U]): ForwardOps[U] = from((_out ~> f).outlet)
-      def viaFanIn[U](j: UniformFanInShape[_ >: T, U]): ForwardOps[U] = from((_out ~> j).outlet)
-      def viaFanOut[U](j: UniformFanOutShape[_ >: T, U]): ForwardOps[U] = from((_out ~> j).outlet)
+      def toInlet(in: Inlet[? >: T]): Builder[Mat] = { _out ~> in; self }
+      def to(dst: SinkShape[? >: T]): Builder[Mat] = { _out ~> dst; self }
+      def toFanIn[U](j: UniformFanInShape[? >: T, U]): Builder[Mat] = { _out ~> j; self }
+      def toFanOut[U](j: UniformFanOutShape[? >: T, U]): Builder[Mat] = { _out ~> j; self }
+      def via[U](f: FlowShape[? >: T, U]): ForwardOps[U] = from((_out ~> f).outlet)
+      def viaFanIn[U](j: UniformFanInShape[? >: T, U]): ForwardOps[U] = from((_out ~> j).outlet)
+      def viaFanOut[U](j: UniformFanOutShape[? >: T, U]): ForwardOps[U] = from((_out ~> j).outlet)
       def out(): Outlet[T] = _out
     }
 
     final class ReverseOps[T](out: Inlet[T]) {
-      def fromOutlet(dst: Outlet[_ <: T]): Builder[Mat] = { out <~ dst; self }
-      def from(dst: SourceShape[_ <: T]): Builder[Mat] = { out <~ dst; self }
-      def fromFanIn[U](j: UniformFanInShape[U, _ <: T]): Builder[Mat] = { out <~ j; self }
-      def fromFanOut[U](j: UniformFanOutShape[U, _ <: T]): Builder[Mat] = { out <~ j; self }
-      def via[U](f: FlowShape[U, _ <: T]): ReverseOps[U] = to((out <~ f).inlet)
-      def viaFanIn[U](j: UniformFanInShape[U, _ <: T]): ReverseOps[U] = to((out <~ j).inlet)
-      def viaFanOut[U](j: UniformFanOutShape[U, _ <: T]): ReverseOps[U] = to((out <~ j).inlet)
+      def fromOutlet(dst: Outlet[? <: T]): Builder[Mat] = { out <~ dst; self }
+      def from(dst: SourceShape[? <: T]): Builder[Mat] = { out <~ dst; self }
+      def fromFanIn[U](j: UniformFanInShape[U, ? <: T]): Builder[Mat] = { out <~ j; self }
+      def fromFanOut[U](j: UniformFanOutShape[U, ? <: T]): Builder[Mat] = { out <~ j; self }
+      def via[U](f: FlowShape[U, ? <: T]): ReverseOps[U] = to((out <~ f).inlet)
+      def viaFanIn[U](j: UniformFanInShape[U, ? <: T]): ReverseOps[U] = to((out <~ j).inlet)
+      def viaFanOut[U](j: UniformFanOutShape[U, ? <: T]): ReverseOps[U] = to((out <~ j).inlet)
     }
   }
 }

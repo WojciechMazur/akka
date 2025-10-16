@@ -83,12 +83,12 @@ class FlowOnCompleteSpec extends StreamSpec("""
       val mat = Materializer(system)
       val onCompleteProbe = TestProbe()
       val p = TestPublisher.manualProbe[Int]()
-      Source.fromPublisher(p).to(Sink.onComplete[Int](onCompleteProbe.ref ! _)).run()(mat)
+      Source.fromPublisher(p).to(Sink.onComplete[Int](onCompleteProbe.ref ! _)).run()(using mat)
       val proc = p.expectSubscription()
       proc.expectRequest()
       mat.shutdown()
 
-      onCompleteProbe.expectMsgType[Failure[_]]
+      onCompleteProbe.expectMsgType[Failure[?]]
     }
 
   }

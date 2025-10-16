@@ -192,7 +192,7 @@ import akka.stream.stage._
         def onPush(): Unit = {
           val msg = grab(in)
           push(out, msg)
-          monitor.set(if (msg.isInstanceOf[StreamState[_]]) Received(msg) else msg)
+          monitor.set(if (msg.isInstanceOf[StreamState[?]]) Received(msg) else msg)
         }
 
         override def onUpstreamFinish(): Unit = {
@@ -300,7 +300,7 @@ import akka.stream.stage._
     override def createLogic(inheritedAttributes: Attributes): GraphStageLogic =
       new GraphStageLogic(shape) with OutHandler {
         private lazy val decider = inheritedAttributes.mandatoryAttribute[SupervisionStrategy].decider
-        private var currentIterator: Iterator[T] = _
+        private var currentIterator: Iterator[T] = scala.compiletime.uninitialized
 
         override def onPull(): Unit =
           try {
@@ -358,8 +358,8 @@ import akka.stream.stage._
               // this optimisation avoids going through any execution context, in similar vein to FastFuture
               onFutureSourceCompleted(it)
             case _ =>
-              val cb = getAsyncCallback[Try[Graph[SourceShape[T], M]]](onFutureSourceCompleted).invoke _
-              futureSource.onComplete(cb)(ExecutionContext.parasitic) // could be optimised FastFuture-like
+              val cb = getAsyncCallback[Try[Graph[SourceShape[T], M]]](onFutureSourceCompleted).invoke
+              futureSource.onComplete(cb)(using ExecutionContext.parasitic) // could be optimised FastFuture-like
           }
 
         // initial handler (until future completes)
@@ -439,8 +439,8 @@ import akka.stream.stage._
               // optimization if the future is already completed
               onFutureCompleted(completed)
             case None =>
-              val cb = getAsyncCallback[Try[T]](onFutureCompleted).invoke _
-              future.onComplete(cb)(ExecutionContext.parasitic)
+              val cb = getAsyncCallback[Try[T]](onFutureCompleted).invoke
+              future.onComplete(cb)(using ExecutionContext.parasitic)
           }
 
           def onFutureCompleted(result: Try[T]): Unit = {
@@ -505,7 +505,7 @@ import akka.stream.stage._
     private val out = Outlet[Nothing]("NeverSource.out")
     val shape: SourceShape[Nothing] = SourceShape(out)
     override def initialAttributes: Attributes = DefaultAttributes.neverSource
-    override def createLogic(inheritedAttributes: Attributes): GraphStageLogic with OutHandler =
+    override def createLogic(inheritedAttributes: Attributes): GraphStageLogic & OutHandler =
       new GraphStageLogic(shape) with OutHandler {
         override def onPull(): Unit = ()
         setHandler(out, this)
@@ -566,7 +566,7 @@ import akka.stream.stage._
         detacher ~> inlet
         detacher.in
       }
-      UniformFanInShape(concat.out, ds: _*)
+      UniformFanInShape(concat.out, ds*)
     }
 
 }

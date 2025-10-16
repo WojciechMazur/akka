@@ -131,7 +131,7 @@ object SinkQueueWithCancel {
     new akka.stream.scaladsl.SinkQueueWithCancel[T] {
 
       override def pull(): Future[Option[T]] =
-        queue.pull().asScala.map(_.toScala)(ExecutionContext.parasitic)
+        queue.pull().asScala.map(_.toScala)(using ExecutionContext.parasitic)
 
       override def cancel(): Unit = queue.cancel()
     }

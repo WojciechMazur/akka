@@ -295,13 +295,13 @@ object DistributedPubSubExample {
         akka.loggers = ["akka.testkit.TestEventListener"]
     """)
 
-  def createCluster(nodes: List[ActorSystem[_]]): Unit = {
-    val clusterUp = (nodes: List[ActorSystem[_]], expected: Int) =>
+  def createCluster(nodes: List[ActorSystem[?]]): Unit = {
+    val clusterUp = (nodes: List[ActorSystem[?]], expected: Int) =>
       nodes.forall { s =>
         Cluster(s).state.members.count(_.status == MemberStatus.up) == expected
       }
 
-    val awaitClusterUp = (nodes: List[ActorSystem[_]], expected: Int) =>
+    val awaitClusterUp = (nodes: List[ActorSystem[?]], expected: Int) =>
       while (!clusterUp(nodes, expected)) {
         Thread.sleep(1000)
       }
@@ -333,7 +333,7 @@ object DistributedPubSubExample {
     nodes.foreach(_ ! CreateSubscriber(key))
 
     // provision new data type
-    val platformProbe = TestProbe[DataApi]()(system)
+    val platformProbe = TestProbe[DataApi]()(using system)
     val mediator = DistributedPubSub(system).mediator
     mediator ! DistributedPubSubMediator.Subscribe(IngestionTopic, platformProbe.ref.toClassic)
 

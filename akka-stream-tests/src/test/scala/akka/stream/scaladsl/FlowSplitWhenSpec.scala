@@ -48,17 +48,17 @@ class FlowSplitWhenSpec extends StreamSpec("""
 
     val source = Source(1 to elementCount)
     val groupStream = source.splitWhen(substreamCancelStrategy)(_ == splitWhen).lift.runWith(Sink.asPublisher(false))
-    val masterSubscriber = TestSubscriber.manualProbe[Source[Int, _]]()
+    val masterSubscriber = TestSubscriber.manualProbe[Source[Int, ?]]()
 
     groupStream.subscribe(masterSubscriber)
     val masterSubscription = masterSubscriber.expectSubscription()
 
-    def getSubFlow(): Source[Int, _] = {
+    def getSubFlow(): Source[Int, ?] = {
       masterSubscription.request(1)
       expectSubPublisher()
     }
 
-    def expectSubPublisher(): Source[Int, _] = {
+    def expectSubPublisher(): Source[Int, ?] = {
       val substream = masterSubscriber.expectNext()
       substream
     }
@@ -281,7 +281,7 @@ class FlowSplitWhenSpec extends StreamSpec("""
       val future = probe.requestNext()
       val ex = the[IllegalStateException] thrownBy Await.result(future, 3.seconds)
       ex.getMessage should ===("Substream Source(SplitSource) cannot be materialized more than once")
-      ex.getStackTrace.exists(_.getClassName contains "FlowSplitWhenSpec") shouldBe true
+      ex.getStackTrace.exists(_.getClassName `contains` "FlowSplitWhenSpec") shouldBe true
       probe.cancel()
     }
 

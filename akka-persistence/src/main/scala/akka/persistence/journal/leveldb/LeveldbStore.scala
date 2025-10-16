@@ -49,7 +49,7 @@ private[persistence] trait LeveldbStore
   def leveldbReadOptions = new ReadOptions().verifyChecksums(config.getBoolean("checksum"))
   val leveldbWriteOptions = new WriteOptions().sync(config.getBoolean("fsync")).snapshot(false)
   val leveldbDir = new File(config.getString("dir"))
-  var leveldb: DB = _
+  var leveldb: DB = scala.compiletime.uninitialized
   override val compactionIntervals: Map[String, Long] =
     LeveldbStore.toCompactionIntervalMap(config.getObject("compaction-intervals"))
 

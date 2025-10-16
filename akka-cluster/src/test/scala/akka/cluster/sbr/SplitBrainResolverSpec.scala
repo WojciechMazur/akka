@@ -1172,7 +1172,7 @@ class SplitBrainResolverSpec
         members.foreach(m => a ! UnreachableMember(m))
 
       def reachabilityChanged(unreachability: (Member, Member)*): Unit = {
-        unreachable(unreachability.map { case (_, to) => to }: _*)
+        unreachable(unreachability.map { case (_, to) => to }*)
 
         val r = createReachability(unreachability)
         a ! ReachabilityChanged(r)
@@ -1374,11 +1374,11 @@ class SplitBrainResolverSpec
       stableAfter = Duration.Zero,
       memberA.uniqueAddress,
       role = None) {
-      memberUp(dataCenter(selfDc, memberA, memberB, memberC).toList: _*)
-      memberUp(dataCenter("other", memberD, memberE).toList: _*)
+      memberUp(dataCenter(selfDc, memberA, memberB, memberC).toList*)
+      memberUp(dataCenter("other", memberD, memberE).toList*)
       leader(memberA)
       unreachable(memberB)
-      dcUnreachable(dataCenter("other", memberD, memberE).toList: _*)
+      dcUnreachable(dataCenter("other", memberD, memberE).toList*)
       tick()
       expectDownCalled(memberB)
       stop()
@@ -1388,8 +1388,8 @@ class SplitBrainResolverSpec
       stableAfter = Duration.Zero,
       memberA.uniqueAddress,
       role = None) {
-      memberUp(dataCenter(selfDc, memberA, memberB, memberC).toList: _*)
-      memberUp(dataCenter("other", memberD, memberE).toList: _*)
+      memberUp(dataCenter(selfDc, memberA, memberB, memberC).toList*)
+      memberUp(dataCenter("other", memberD, memberE).toList*)
       leader(memberA)
       unreachable(memberB, memberC)
       tick()
@@ -1404,9 +1404,9 @@ class SplitBrainResolverSpec
       memberB.uniqueAddress,
       downIfAlone = true,
       role = None) {
-      memberUp(dataCenter(selfDc, memberA, memberB, memberC).toList: _*)
+      memberUp(dataCenter(selfDc, memberA, memberB, memberC).toList*)
       // D and E have lower upNumber (older), but not in self DC
-      memberUp(dataCenter("other", memberD, memberE).toList: _*)
+      memberUp(dataCenter("other", memberD, memberE).toList*)
       leader(memberB)
       unreachable(memberA, memberC)
       tick()
@@ -1420,11 +1420,11 @@ class SplitBrainResolverSpec
       stableAfter = Duration.Zero,
       memberA.uniqueAddress,
       role = None) {
-      memberUp(dataCenter(selfDc, memberA, memberB, memberC).toList: _*)
-      memberUp(dataCenter("other", memberD, memberE).toList: _*)
+      memberUp(dataCenter(selfDc, memberA, memberB, memberC).toList*)
+      memberUp(dataCenter("other", memberD, memberE).toList*)
       leader(memberA)
       EventFilter.warning(start = "Data center [other] observed as unreachable", occurrences = 1).intercept {
-        dcUnreachable(dataCenter("other", memberD, memberE).toList: _*)
+        dcUnreachable(dataCenter("other", memberD, memberE).toList*)
       }
       stop()
     }
@@ -1544,9 +1544,9 @@ class SplitBrainResolverSpec
     }
 
     "down all in self data centers" in new SetupDownAllNodes(stableAfter = Duration.Zero, memberA.uniqueAddress) {
-      memberUp(dataCenter(selfDc, memberA, memberB, memberC).toList: _*)
+      memberUp(dataCenter(selfDc, memberA, memberB, memberC).toList*)
       // D and E not in self DC
-      memberUp(dataCenter("other", memberD, memberE).toList: _*)
+      memberUp(dataCenter("other", memberD, memberE).toList*)
       leader(memberA)
       unreachable(memberA, memberC)
       tick()

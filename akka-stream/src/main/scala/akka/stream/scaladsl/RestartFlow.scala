@@ -53,7 +53,7 @@ object RestartFlow {
   @Deprecated
   @deprecated("Use the overloaded method which accepts akka.stream.RestartSettings instead.", since = "2.6.10")
   def withBackoff[In, Out](minBackoff: FiniteDuration, maxBackoff: FiniteDuration, randomFactor: Double)(
-      flowFactory: () => Flow[In, Out, _]): Flow[In, Out, NotUsed] = {
+      flowFactory: () => Flow[In, Out, ?]): Flow[In, Out, NotUsed] = {
     val settings = RestartSettings(minBackoff, maxBackoff, randomFactor)
     withBackoff(settings)(flowFactory)
   }
@@ -89,7 +89,7 @@ object RestartFlow {
       minBackoff: FiniteDuration,
       maxBackoff: FiniteDuration,
       randomFactor: Double,
-      maxRestarts: Int)(flowFactory: () => Flow[In, Out, _]): Flow[In, Out, NotUsed] = {
+      maxRestarts: Int)(flowFactory: () => Flow[In, Out, ?]): Flow[In, Out, NotUsed] = {
     val settings = RestartSettings(minBackoff, maxBackoff, randomFactor).withMaxRestarts(maxRestarts, minBackoff)
     withBackoff(settings)(flowFactory)
   }
@@ -112,7 +112,7 @@ object RestartFlow {
    * @param settings [[RestartSettings]] defining restart configuration
    * @param flowFactory A factory for producing the [[Flow]] to wrap.
    */
-  def withBackoff[In, Out](settings: RestartSettings)(flowFactory: () => Flow[In, Out, _]): Flow[In, Out, NotUsed] =
+  def withBackoff[In, Out](settings: RestartSettings)(flowFactory: () => Flow[In, Out, ?]): Flow[In, Out, NotUsed] =
     Flow.fromGraph(new RestartWithBackoffFlow(flowFactory, settings, onlyOnFailures = false))
 
   /**
@@ -147,7 +147,7 @@ object RestartFlow {
       minBackoff: FiniteDuration,
       maxBackoff: FiniteDuration,
       randomFactor: Double,
-      maxRestarts: Int)(flowFactory: () => Flow[In, Out, _]): Flow[In, Out, NotUsed] = {
+      maxRestarts: Int)(flowFactory: () => Flow[In, Out, ?]): Flow[In, Out, NotUsed] = {
     val settings = RestartSettings(minBackoff, maxBackoff, randomFactor).withMaxRestarts(maxRestarts, minBackoff)
     onFailuresWithBackoff(settings)(flowFactory)
   }
@@ -172,13 +172,13 @@ object RestartFlow {
    * @param flowFactory A factory for producing the [[Flow]] to wrap.
    */
   def onFailuresWithBackoff[In, Out](settings: RestartSettings)(
-      flowFactory: () => Flow[In, Out, _]): Flow[In, Out, NotUsed] =
+      flowFactory: () => Flow[In, Out, ?]): Flow[In, Out, NotUsed] =
     Flow.fromGraph(new RestartWithBackoffFlow(flowFactory, settings, onlyOnFailures = true))
 
 }
 
 private final class RestartWithBackoffFlow[In, Out](
-    flowFactory: () => Flow[In, Out, _],
+    flowFactory: () => Flow[In, Out, ?],
     settings: RestartSettings,
     onlyOnFailures: Boolean)
     extends GraphStage[FlowShape[In, Out]] { self =>
@@ -254,7 +254,7 @@ private abstract class RestartWithBackoffLogic[S <: Shape](
   // don't want to restart the sub inlet when it finishes, we just finish normally.
   var finishing = false
 
-  override protected def logSource: Class[_] = classOf[RestartWithBackoffLogic[_]]
+  override protected def logSource: Class[?] = classOf[RestartWithBackoffLogic[?]]
 
   protected def startGraph(): Unit
   protected def backoff(): Unit
@@ -450,7 +450,7 @@ object RestartWithBackoffFlow {
 
     override def createLogic(inheritedAttributes: Attributes): GraphStageLogic =
       new TimerGraphStageLogic(shape) with InHandler with OutHandler with StageLogging {
-        override protected def logSource: Class[_] = classOf[DelayCancellationStage[_]]
+        override protected def logSource: Class[?] = classOf[DelayCancellationStage[?]]
 
         private var cause: OptionVal[Throwable] = OptionVal.None
 

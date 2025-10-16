@@ -46,10 +46,10 @@ import akka.stream.stage._
     val name = inheritedAttributes.nameOrDefault(getClass.toString)
 
     val stageLogic = new GraphStageLogic(shape) with OutHandler with SourceQueueWithComplete[T] with StageLogging {
-      override protected def logSource: Class[_] = classOf[QueueSource[_]]
+      override protected def logSource: Class[?] = classOf[QueueSource[?]]
 
-      var buffer: Buffer[T] = _
-      var pendingOffers: Buffer[Offer[T]] = _
+      var buffer: Buffer[T] = scala.compiletime.uninitialized
+      var pendingOffers: Buffer[Offer[T]] = scala.compiletime.uninitialized
       var terminating = false
 
       override def preStart(): Unit = {
@@ -217,7 +217,7 @@ import akka.stream.stage._
           .onComplete {
             case scala.util.Success(_) =>
             case scala.util.Failure(e) => p.tryFailure(e)
-          }(ExecutionContext.parasitic)
+          }(using ExecutionContext.parasitic)
         p.future
       }
       override def complete(): Unit = callback.invoke(Completion)

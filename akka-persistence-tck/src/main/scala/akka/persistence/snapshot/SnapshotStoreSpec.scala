@@ -46,7 +46,7 @@ abstract class SnapshotStoreSpec(config: Config)
   implicit lazy val system: ActorSystem =
     ActorSystem("SnapshotStoreSpec", config.withFallback(SnapshotStoreSpec.config))
 
-  private var senderProbe: TestProbe = _
+  private var senderProbe: TestProbe = scala.compiletime.uninitialized
   private var metadata: Seq[SnapshotMetadata] = Nil
 
   override protected def supportsSerialization: CapabilityFlag = true

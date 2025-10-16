@@ -642,7 +642,7 @@ private[akka] class ShardRegion(
   // sort by age, oldest first
   val ageOrdering = Member.ageOrdering
   // membersByAge is only used for tracking where coordinator is running
-  var membersByAge: immutable.SortedSet[Member] = immutable.SortedSet.empty(ageOrdering)
+  var membersByAge: immutable.SortedSet[Member] = immutable.SortedSet.empty(using ageOrdering)
   // membersByAge contains members with these status
   private val memberStatusOfInterest: Set[MemberStatus] =
     Set(MemberStatus.Up, MemberStatus.Leaving, MemberStatus.Exiting)
@@ -835,7 +835,7 @@ private[akka] class ShardRegion(
   def receiveClusterState(state: CurrentClusterState): Unit = {
     changeMembers(
       immutable.SortedSet
-        .empty(ageOrdering)
+        .empty(using ageOrdering)
         .union(state.members.filter(m => memberStatusOfInterest(m.status) && matchingCoordinatorRole(m))))
   }
 

@@ -40,7 +40,7 @@ import akka.util.ByteString
     result
   }
 
-  override def fromBinary(bytes: Array[Byte], manifest: Option[Class[_]]): AnyRef = {
+  override def fromBinary(bytes: Array[Byte], manifest: Option[Class[?]]): AnyRef = {
     var result = 0L
     var i = 7
     while (i >= 0) {
@@ -78,7 +78,7 @@ import akka.util.ByteString
     result
   }
 
-  override def fromBinary(bytes: Array[Byte], manifest: Option[Class[_]]): AnyRef = {
+  override def fromBinary(bytes: Array[Byte], manifest: Option[Class[?]]): AnyRef = {
     var result = 0
     var i = 3
     while (i >= 0) {
@@ -110,7 +110,7 @@ import akka.util.ByteString
 
   override def toBinary(o: AnyRef): Array[Byte] = o.asInstanceOf[String].getBytes("UTF-8")
 
-  override def fromBinary(bytes: Array[Byte], manifest: Option[Class[_]]): AnyRef = new String(bytes, "UTF-8")
+  override def fromBinary(bytes: Array[Byte], manifest: Option[Class[?]]): AnyRef = new String(bytes, "UTF-8")
 
 }
 
@@ -142,7 +142,7 @@ import akka.util.ByteString
     result
   }
 
-  override def fromBinary(bytes: Array[Byte], manifest: Option[Class[_]]): AnyRef = {
+  override def fromBinary(bytes: Array[Byte], manifest: Option[Class[?]]): AnyRef = {
     ByteString(bytes)
   }
 
@@ -192,7 +192,7 @@ import akka.util.ByteString
     result
   }
 
-  override def fromBinary(bytes: Array[Byte], manifest: Option[Class[_]]): AnyRef = {
+  override def fromBinary(bytes: Array[Byte], manifest: Option[Class[?]]): AnyRef = {
     bytes(0) match {
       case TrueB  => TRUE
       case FalseB => FALSE

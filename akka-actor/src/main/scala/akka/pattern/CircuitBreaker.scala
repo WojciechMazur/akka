@@ -47,7 +47,7 @@ object CircuitBreaker {
       maxFailures: Int,
       callTimeout: FiniteDuration,
       resetTimeout: FiniteDuration): CircuitBreaker =
-    new CircuitBreaker(scheduler, maxFailures, callTimeout, resetTimeout)(ExecutionContext.parasitic)
+    new CircuitBreaker(scheduler, maxFailures, callTimeout, resetTimeout)(using ExecutionContext.parasitic)
 
   /**
    * Create or find a CircuitBreaker in registry.
@@ -84,7 +84,7 @@ object CircuitBreaker {
    * @param system [[ActorSystem]] that is storing this [[CircuitBreaker]]
    */
   def lookup(id: String, system: ClassicActorSystemProvider): CircuitBreaker =
-    apply(id)(system)
+    apply(id)(using system)
 
   protected def convertJavaFailureFnToScala[T](
       javaFn: BiFunction[Optional[T], Optional[Throwable], java.lang.Boolean]): Try[T] => Boolean = {
@@ -151,7 +151,7 @@ class CircuitBreaker(
       exponentialBackoffFactor,
       randomFactor,
       Set.empty,
-      CircuitBreakerNoopTelemetry)(executor)
+      CircuitBreakerNoopTelemetry)(using executor)
   }
 
   def this(
@@ -167,7 +167,7 @@ class CircuitBreaker(
       resetTimeout.toScala,
       maxResetTimeout = 36500.days,
       exponentialBackoffFactor = 1.0,
-      randomFactor = 0.0)(executor)
+      randomFactor = 0.0)(using executor)
   }
 
   // add the old constructor to make it binary compatible
@@ -181,7 +181,7 @@ class CircuitBreaker(
       resetTimeout,
       maxResetTimeout = 36500.days,
       exponentialBackoffFactor = 1.0,
-      randomFactor = 0.0)(executor)
+      randomFactor = 0.0)(using executor)
   }
 
   // add the old constructor to make it binary compatible
@@ -194,7 +194,7 @@ class CircuitBreaker(
       exponentialBackoffFactor: Double)(
       implicit
       executor: ExecutionContext) = {
-    this(scheduler, maxFailures, callTimeout, resetTimeout, maxResetTimeout, exponentialBackoffFactor, 0.0)(executor)
+    this(scheduler, maxFailures, callTimeout, resetTimeout, maxResetTimeout, exponentialBackoffFactor, 0.0)(using executor)
   }
 
   /**
@@ -213,7 +213,7 @@ class CircuitBreaker(
       2.0,
       randomFactor,
       allowExceptions,
-      telemetry)(executor)
+      telemetry)(using executor)
   }
 
   /**
@@ -242,7 +242,7 @@ class CircuitBreaker(
       exponentialBackoffFactor,
       randomFactor,
       allowExceptions,
-      telemetry)(executor)
+      telemetry)(using executor)
   }
 
   /**
@@ -250,14 +250,14 @@ class CircuitBreaker(
    */
   @volatile
   @nowarn("msg=never updated")
-  private[this] var _currentStateDoNotCallMeDirectly: State = Closed
+  private var _currentStateDoNotCallMeDirectly: State = Closed
 
   /**
    * Holds reference to current resetTimeout of CircuitBreaker - *access only via helper methods*
    */
   @volatile
   @nowarn("msg=never updated")
-  private[this] var _currentResetTimeoutDoNotCallMeDirectly: FiniteDuration = resetTimeout
+  private var _currentResetTimeoutDoNotCallMeDirectly: FiniteDuration = resetTimeout
 
   @nowarn private def _preventPrivateUnusedErasure = {
     _currentStateDoNotCallMeDirectly
@@ -272,7 +272,7 @@ class CircuitBreaker(
    * @return Whether the previous state matched correctly
    */
   @inline
-  private[this] def swapState(oldState: State, newState: State): Boolean = {
+  private def swapState(oldState: State, newState: State): Boolean = {
     AbstractCircuitBreaker.currentStateHandle.compareAndSet(this, oldState, newState)
   }
 
@@ -282,21 +282,21 @@ class CircuitBreaker(
    * @return Reference to current state
    */
   @inline
-  private[this] def currentState: State =
+  private def currentState: State =
     AbstractCircuitBreaker.currentStateHandle.getVolatile(this).asInstanceOf[State]
 
   /**
    * Helper method for updating the underlying resetTimeout via Unsafe
    */
   @inline
-  private[this] def swapResetTimeout(oldResetTimeout: FiniteDuration, newResetTimeout: FiniteDuration): Boolean =
+  private def swapResetTimeout(oldResetTimeout: FiniteDuration, newResetTimeout: FiniteDuration): Boolean =
     AbstractCircuitBreaker.resetTimeoutHandle.compareAndSet(this, oldResetTimeout, newResetTimeout)
 
   /**
    * Helper method for accessing to the underlying resetTimeout via Unsafe
    */
   @inline
-  private[this] def currentResetTimeout: FiniteDuration =
+  private def currentResetTimeout: FiniteDuration =
     AbstractCircuitBreaker.resetTimeoutHandle.getVolatile(this).asInstanceOf[FiniteDuration]
 
   /**
@@ -758,7 +758,7 @@ class CircuitBreaker(
       case _                       => allowExceptions.contains(ex.getClass.getName)
     })
 
-  private val failureFn: Try[_] => Boolean = {
+  private val failureFn: Try[?] => Boolean = {
     case _: Success[_]                       => false
     case Failure(t) if isIgnoredException(t) => false
     case _                                   => true
@@ -838,13 +838,13 @@ class CircuitBreaker(
             notifyCallSuccessListeners(start)
             callSucceeds()
           }
-        }(ExecutionContext.parasitic)
+        }(using ExecutionContext.parasitic)
 
         val timeout = scheduler.scheduleOnce(callTimeout) {
           if (p.tryFailure(timeoutEx)) {
             notifyCallTimeoutListeners(start)
           }
-        }(ExecutionContext.parasitic)
+        }(using ExecutionContext.parasitic)
 
         materialize(body).onComplete {
           case Success(result) =>
@@ -855,7 +855,7 @@ class CircuitBreaker(
               if (!isIgnoredException(ex)) notifyCallFailureListeners(start)
             }
             timeout.cancel()
-        }(ExecutionContext.parasitic)
+        }(using ExecutionContext.parasitic)
         p.future
       }
     }

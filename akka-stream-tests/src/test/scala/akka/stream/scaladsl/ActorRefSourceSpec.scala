@@ -230,7 +230,7 @@ class ActorRefSourceSpec extends StreamSpec {
         val source: Source[String, ActorRef] =
           Source.actorRef[String](PartialFunction.empty, PartialFunction.empty, 10000, OverflowStrategy.fail)
         val (_: ActorRef, _: Publisher[String]) =
-          source.toMat(Sink.asPublisher(false))(Keep.both).run()(mat)
+          source.toMat(Sink.asPublisher(false))(Keep.both).run()(using mat)
         mat.shutdown()
       }
     }

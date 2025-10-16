@@ -313,10 +313,10 @@ class CoordinatedShutdownSpec
             Future {
               testProbe.ref ! BMessage("concurrentB")
               Done
-            }(ExecutionContext.parasitic)
+            }(using ExecutionContext.parasitic)
           }
           Done
-        }(ExecutionContext.parasitic)
+        }(using ExecutionContext.parasitic)
 
       val cancellationFut: Future[Done] = {
         val cancellables = (0 until 20).map { _ =>
@@ -680,7 +680,7 @@ class CoordinatedShutdownSpec
 
     "support actor termination tasks with a stop message" in {
       withCoordinatedShutdown { (system, co) =>
-        val actorToWatch = TestProbe()(system)
+        val actorToWatch = TestProbe()(using system)
         co.addActorTerminationTask("before-actor-system-terminate", "a1", actorToWatch.ref, Some("stop"))
         val result = co.run(UnknownReason)
         actorToWatch.expectMsg("stop")
@@ -692,7 +692,7 @@ class CoordinatedShutdownSpec
 
     "support actor termination tasks without a stop message" in {
       withCoordinatedShutdown { (system, co) =>
-        val actorToWatch = TestProbe()(system)
+        val actorToWatch = TestProbe()(using system)
         co.addActorTerminationTask("before-actor-system-terminate", "a1", actorToWatch.ref, None)
         val result = co.run(UnknownReason)
         actorToWatch.expectNoMessage(100.millis)
@@ -704,7 +704,7 @@ class CoordinatedShutdownSpec
 
     "support actor termination tasks for actors that are already shutdown" in {
       withCoordinatedShutdown { (system, co) =>
-        val actorToWatch = TestProbe()(system)
+        val actorToWatch = TestProbe()(using system)
         watch(actorToWatch.ref)
         actorToWatch.ref ! PoisonPill
         expectTerminated(actorToWatch.ref)
@@ -716,7 +716,7 @@ class CoordinatedShutdownSpec
 
     "allow watching the same actor twice in the same phase" in {
       withCoordinatedShutdown { (system, co) =>
-        val actorToWatch = TestProbe()(system)
+        val actorToWatch = TestProbe()(using system)
         co.addActorTerminationTask("before-actor-system-terminate", "a1", actorToWatch.ref, Some("stop1"))
         co.addActorTerminationTask("before-actor-system-terminate", "a2", actorToWatch.ref, Some("stop2"))
         val result = co.run(UnknownReason)
@@ -728,7 +728,7 @@ class CoordinatedShutdownSpec
 
     "allow watching the same actor twice in different phases" in {
       withCoordinatedShutdown { (system, co) =>
-        val actorToWatch = TestProbe()(system)
+        val actorToWatch = TestProbe()(using system)
         // arbitrary phase that runs before the phase of b1
         co.addActorTerminationTask("service-stop", "a1", actorToWatch.ref, Some("stopa"))
         // no stop message because it's just going to end up being dead lettered

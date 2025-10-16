@@ -144,7 +144,7 @@ object WorkPullingProducerController {
      * Scala API: Factory method from config `akka.reliable-delivery.work-pulling.producer-controller`
      * of the `ActorSystem`.
      */
-    def apply(system: ActorSystem[_]): Settings =
+    def apply(system: ActorSystem[?]): Settings =
       apply(system.settings.config.getConfig("akka.reliable-delivery.work-pulling.producer-controller"))
 
     /**
@@ -162,7 +162,7 @@ object WorkPullingProducerController {
      * Java API: Factory method from config `akka.reliable-delivery.work-pulling.producer-controller`
      * of the `ActorSystem`.
      */
-    def create(system: ActorSystem[_]): Settings =
+    def create(system: ActorSystem[?]): Settings =
       apply(system)
 
     /**
@@ -231,7 +231,7 @@ object WorkPullingProducerController {
       producerId: String,
       workerServiceKey: ServiceKey[ConsumerController.Command[A]],
       durableQueueBehavior: Optional[Behavior[DurableProducerQueue.Command[A]]]): Behavior[Command[A]] = {
-    apply(producerId, workerServiceKey, durableQueueBehavior.toScala)(ClassTag(messageClass))
+    apply(producerId, workerServiceKey, durableQueueBehavior.toScala)(using ClassTag(messageClass))
   }
 
   /**
@@ -243,6 +243,6 @@ object WorkPullingProducerController {
       workerServiceKey: ServiceKey[ConsumerController.Command[A]],
       durableQueueBehavior: Optional[Behavior[DurableProducerQueue.Command[A]]],
       settings: Settings): Behavior[Command[A]] = {
-    apply(producerId, workerServiceKey, durableQueueBehavior.toScala, settings)(ClassTag(messageClass))
+    apply(producerId, workerServiceKey, durableQueueBehavior.toScala, settings)(using ClassTag(messageClass))
   }
 }

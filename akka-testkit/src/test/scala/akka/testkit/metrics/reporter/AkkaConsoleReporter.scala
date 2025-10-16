@@ -26,7 +26,7 @@ class AkkaConsoleReporter(registry: AkkaMetricRegistry, verbose: Boolean, output
   private final val ConsoleWidth = 80
 
   override def report(
-      gauges: util.SortedMap[String, Gauge[_]],
+      gauges: util.SortedMap[String, Gauge[?]],
       counters: util.SortedMap[String, Counter],
       histograms: util.SortedMap[String, Histogram],
       meters: util.SortedMap[String, Meter],
@@ -72,7 +72,7 @@ class AkkaConsoleReporter(registry: AkkaMetricRegistry, verbose: Boolean, output
     output.print("             count = %d%n".format(entry.getCount))
   }
 
-  private def printGauge(entry: Gauge[_]): Unit = {
+  private def printGauge(entry: Gauge[?]): Unit = {
     output.print("             value = %s%n".format(entry.getValue))
   }
 
@@ -158,7 +158,7 @@ class AkkaConsoleReporter(registry: AkkaMetricRegistry, verbose: Boolean, output
   }
 
   /** Required for getting simple names of refined instances */
-  private def simpleName(clazz: Class[_]): String = {
+  private def simpleName(clazz: Class[?]): String = {
     val n = clazz.getName
     val i = n.lastIndexOf('.')
     n.substring(i + 1)

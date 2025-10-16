@@ -71,7 +71,7 @@ class FlowMonitorSpec extends StreamSpec {
     "return Failed when stream is abruptly terminated" in {
       val mat = Materializer(system)
       val (_, monitor) = // notice that `monitor` is like a Keep.both
-        TestSource[Any]().monitor.to(Sink.ignore).run()(mat)
+        TestSource[Any]().monitor.to(Sink.ignore).run()(using mat)
       mat.shutdown()
 
       awaitAssert(monitor.state shouldBe a[FlowMonitorState.Failed], remainingOrDefault)

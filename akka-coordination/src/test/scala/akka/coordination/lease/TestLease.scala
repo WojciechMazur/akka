@@ -62,7 +62,7 @@ class TestLease(settings: LeaseSettings, system: ExtendedActorSystem) extends Le
   import TestLease._
 
   val log = Logging(system, classOf[TestLease])
-  val probe = TestProbe()(system)
+  val probe = TestProbe()(using system)
 
   val initialPromise = Promise[Boolean]()
 

@@ -62,7 +62,7 @@ class ReplicationSnapshotSpec
   val ids = new AtomicInteger(0)
   def nextEntityId = s"e-${ids.getAndIncrement()}"
 
-  val snapshotTestKit = SnapshotTestKit(system)
+  val snapshotTestKit = SnapshotTestKit(using system)
   val persistenceTestKit = PersistenceTestKit(system)
 
   val R1 = ReplicaId("R1")

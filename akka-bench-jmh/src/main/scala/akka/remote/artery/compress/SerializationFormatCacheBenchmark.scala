@@ -45,13 +45,13 @@ class SerializationFormatCacheBenchmark {
   @Param(Array("100000"))
   private var uniqueTemporaryRefs = 0
 
-  private var system: ActorSystem = _
+  private var system: ActorSystem = scala.compiletime.uninitialized
   // hardocoded capacity of 1024
   // note that this is not quite realistic, with a single cache,
   // in practice there are N caches, one in each outgoing artery lane
-  private var cache: SerializationFormatCache = _
-  private var temporaryActorRefs: Array[ActorRef] = _
-  private var topLevelActorRefs: Array[ActorRef] = _
+  private var cache: SerializationFormatCache = scala.compiletime.uninitialized
+  private var temporaryActorRefs: Array[ActorRef] = scala.compiletime.uninitialized
+  private var topLevelActorRefs: Array[ActorRef] = scala.compiletime.uninitialized
 
   object Parent {
     def props(childCount: Int, childProps: Props) = Props(new Parent(childCount, childProps))

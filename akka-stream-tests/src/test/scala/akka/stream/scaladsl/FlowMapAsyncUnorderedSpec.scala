@@ -111,7 +111,7 @@ class FlowMapAsyncUnorderedSpec extends StreamSpec {
       probe.expectMsgAllOf(1, 2, 3, 4, 5)
       probe.expectNoMessage(500.millis)
       sub.request(25)
-      probe.expectMsgAllOf(6 to 20: _*)
+      probe.expectMsgAllOf(6 to 20*)
       c.within(3.seconds) {
         for (_ <- 2 to 20) got += c.expectNext()
       }

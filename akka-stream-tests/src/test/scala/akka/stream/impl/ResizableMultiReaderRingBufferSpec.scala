@@ -130,7 +130,7 @@ class ResizableMultiReaderRingBufferSpec extends AnyWordSpec with Matchers {
       def log(s: => String): Unit = if (LOG) sb.append(s)
 
       class StressTestCursor(cursorNr: Int, run: Int) extends Cursor {
-        var cursor: Int = _
+        var cursor: Int = scala.compiletime.uninitialized
         var counter = 1
         def tryReadAndReturnTrueIfDone(buf: TestBuffer): Boolean = {
           log(s"  Try reading of $toString: ")
@@ -199,6 +199,6 @@ class ResizableMultiReaderRingBufferSpec extends AnyWordSpec with Matchers {
   }
 
   class SimpleCursors(cursorCount: Int) extends Cursors {
-    val cursors: List[Cursor] = List.fill(cursorCount)(new Cursor { var cursor: Int = _ })
+    val cursors: List[Cursor] = List.fill(cursorCount)(new Cursor { var cursor: Int = scala.compiletime.uninitialized })
   }
 }

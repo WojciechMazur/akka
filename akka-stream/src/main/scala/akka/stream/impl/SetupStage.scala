@@ -28,7 +28,7 @@ import akka.stream.stage.OutHandler
   private val out = Outlet[U]("SetupFlowStage.out")
   override val shape = FlowShape(in, out)
 
-  override protected def initialAttributes: Attributes = Attributes.name("setup") and SourceLocation.forLambda(factory)
+  override protected def initialAttributes: Attributes = Attributes.name("setup") `and` SourceLocation.forLambda(factory)
 
   override def createLogicAndMaterializedValue(inheritedAttributes: Attributes): (GraphStageLogic, Future[M]) = {
     val matPromise = Promise[M]()
@@ -71,7 +71,7 @@ import akka.stream.stage.OutHandler
   private val out = Outlet[T]("SetupSourceStage.out")
   override val shape = SourceShape(out)
 
-  override protected def initialAttributes: Attributes = Attributes.name("setup") and SourceLocation.forLambda(factory)
+  override protected def initialAttributes: Attributes = Attributes.name("setup") `and` SourceLocation.forLambda(factory)
 
   override def createLogicAndMaterializedValue(inheritedAttributes: Attributes): (GraphStageLogic, Future[M]) = {
     val matPromise = Promise[M]()

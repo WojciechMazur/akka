@@ -128,7 +128,7 @@ import akka.util.OptionVal
     if ((size & (size - 1)) != 0) throw new IllegalArgumentException("buffer size must be a power of two")
 
     private var actor: ActorRef = ActorRef.noSender
-    private var upstream: Subscription = _
+    private var upstream: Subscription = scala.compiletime.uninitialized
     private val inputBuffer = new Array[AnyRef](size)
     private var inputBufferElements = 0
     private var nextInputElementCursor = 0
@@ -322,7 +322,7 @@ import akka.util.OptionVal
 
     protected val wakeUpMsg: Any = SubscribePending(boundary)
 
-    override def subscribe(subscriber: Subscriber[_ >: Any]): Unit = {
+    override def subscribe(subscriber: Subscriber[? >: Any]): Unit = {
       requireNonNullSubscriber(subscriber)
       @tailrec def doSubscribe(): Unit = {
         val current = pendingSubscribers.get
@@ -384,11 +384,11 @@ import akka.util.OptionVal
     def setActor(actor: ActorRef): Unit = this.actor = actor
     def getActor: ActorRef = this.actor
 
-    private var subscriber: Subscriber[Any] = _
+    private var subscriber: Subscriber[Any] = scala.compiletime.uninitialized
     private var downstreamDemand: Long = 0L
     // This flag is only used if complete/fail is called externally since this op turns into a Finished one inside the
     // interpreter (i.e. inside this op this flag has no effects since if it is completed the op will not be invoked)
-    private[this] var downstreamCompletionCause: Option[Throwable] = None
+    private var downstreamCompletionCause: Option[Throwable] = None
     def downstreamCompleted: Boolean = downstreamCompletionCause.isDefined
 
     // when upstream failed before we got the exposed publisher
@@ -495,7 +495,7 @@ import akka.util.OptionVal
 
   import ActorGraphInterpreter._
 
-  private var self: ActorRef = _
+  private var self: ActorRef = scala.compiletime.uninitialized
   lazy val log = Logging(mat.system.eventStream, self)
 
   /**
@@ -555,7 +555,7 @@ import akka.util.OptionVal
     override def cancel(): Unit = ()
   }
 
-  private var enqueueToShortCircuit: (Any) => Unit = _
+  private var enqueueToShortCircuit: (Any) => Unit = scala.compiletime.uninitialized
 
   lazy val interpreter: GraphInterpreter =
     new GraphInterpreter(mat, log, logics, connections, (logic, event, promise, handler) => {

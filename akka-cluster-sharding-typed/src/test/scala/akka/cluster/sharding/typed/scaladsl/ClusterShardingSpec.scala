@@ -180,7 +180,7 @@ class ClusterShardingSpec
         p.expectMessage("Hello!")
       }
       (11 to 21).foreach { n =>
-        val p = TestProbe[String]()(system2)
+        val p = TestProbe[String]()(using system2)
         shardingRefSystem2WithEnvelope ! ShardingEnvelope(s"test$n", ReplyPlz(p.ref))
         p.expectMessage("Hello!")
       }
@@ -193,7 +193,7 @@ class ClusterShardingSpec
         p.expectMessage("Hello!")
       }
       (11 to 21).foreach { n =>
-        val p = TestProbe[String]()(system2)
+        val p = TestProbe[String]()(using system2)
         shardingRefSystem2WithoutEnvelope ! IdReplyPlz(s"test$n", p.ref)
         p.expectMessage("Hello!")
       }
@@ -340,7 +340,7 @@ class ClusterShardingSpec
 
       val ref = sharding.entityRefFor(ignorantKey, "sloppy")
 
-      val reply = ref.ask(WhoAreYou(_))(Timeout(10.millis))
+      val reply = ref.ask(WhoAreYou(_))(using Timeout(10.millis))
       val exc = reply.failed.futureValue
       exc.getClass should ===(classOf[AskTimeoutException])
       exc.getMessage should startWith("Ask timed out on")

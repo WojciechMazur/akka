@@ -77,14 +77,14 @@ class UntrustedSpec extends ArteryMultiNodeSpec(UntrustedSpec.config) with Impli
 
   lazy val remoteDaemon = {
     {
-      val p = TestProbe()(client)
+      val p = TestProbe()(using client)
       client.actorSelection(RootActorPath(address) / receptionist.path.elements).tell(IdentifyReq("/remote"), p.ref)
       p.expectMsgType[ActorIdentity].ref.get
     }
   }
 
   lazy val target2 = {
-    val p = TestProbe()(client)
+    val p = TestProbe()(using client)
     client.actorSelection(RootActorPath(address) / receptionist.path.elements).tell(IdentifyReq("child2"), p.ref)
     p.expectMsgType[ActorIdentity].ref.get
   }
@@ -106,7 +106,7 @@ class UntrustedSpec extends ArteryMultiNodeSpec(UntrustedSpec.config) with Impli
       system.eventStream.subscribe(system.actorOf(Props(new Actor {
         import Logging._
         def receive = {
-          case d @ Debug(_, _, msg: String) if msg contains "dropping" => logProbe.ref ! d
+          case d @ Debug(_, _, msg: String) if msg `contains` "dropping" => logProbe.ref ! d
           case _                                                       =>
         }
       }).withDeploy(Deploy.local), "debugSniffer"), classOf[Logging.Debug])
@@ -143,7 +143,7 @@ class UntrustedSpec extends ArteryMultiNodeSpec(UntrustedSpec.config) with Impli
     }
 
     "discard actor selection with non root anchor" in {
-      val p = TestProbe()(client)
+      val p = TestProbe()(using client)
       client.actorSelection(RootActorPath(address) / receptionist.path.elements).tell(Identify(None), p.ref)
       val clientReceptionistRef = p.expectMsgType[ActorIdentity].ref.get
 

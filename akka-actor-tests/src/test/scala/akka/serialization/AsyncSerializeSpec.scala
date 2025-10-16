@@ -105,7 +105,7 @@ class AsyncSerializeSpec extends AkkaSpec(AsyncSerializeSpec.config) {
       val o1 = Message1("to async")
       val serializer: Serializer = ser.findSerializerFor(o1)
       serializer.getClass shouldEqual classOf[TestAsyncSerializer]
-      val asyncSerializer = serializer.asInstanceOf[SerializerWithStringManifest with AsyncSerializer]
+      val asyncSerializer = serializer.asInstanceOf[SerializerWithStringManifest & AsyncSerializer]
       val binary = asyncSerializer.toBinaryAsync(o1).futureValue
       val back = asyncSerializer.fromBinaryAsync(binary, asyncSerializer.manifest(o1)).futureValue
       o1 shouldEqual back

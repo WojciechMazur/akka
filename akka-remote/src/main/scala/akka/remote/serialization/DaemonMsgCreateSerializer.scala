@@ -95,7 +95,7 @@ private[akka] final class DaemonMsgCreateSerializer(val system: ExtendedActorSys
         "Can't serialize a non-DaemonMsgCreate message using DaemonMsgCreateSerializer [%s]".format(obj))
   }
 
-  def fromBinary(bytes: Array[Byte], clazz: Option[Class[_]]): AnyRef = {
+  def fromBinary(bytes: Array[Byte], clazz: Option[Class[?]]): AnyRef = {
     val proto = DaemonMsgCreateData.parseFrom(bytes)
 
     def deploy(protoDeploy: DeployData): Deploy = {

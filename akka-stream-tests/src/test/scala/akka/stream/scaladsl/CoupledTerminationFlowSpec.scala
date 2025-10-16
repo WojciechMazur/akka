@@ -100,7 +100,7 @@ class CoupledTerminationFlowSpec extends StreamSpec("""
     "cancel in:Sink => cancel out:Source" in {
       val probe = TestProbe()
       val f = Flow.fromSinkAndSourceCoupledMat(Sink.cancelled, Source.fromPublisher(new Publisher[String] {
-        override def subscribe(subscriber: Subscriber[_ >: String]): Unit = {
+        override def subscribe(subscriber: Subscriber[? >: String]): Unit = {
           subscriber.onSubscribe(new Subscription {
             override def cancel(): Unit = probe.ref ! "cancelled"
 
@@ -147,7 +147,7 @@ class CoupledTerminationFlowSpec extends StreamSpec("""
 
     val downstreamEffect = Sink.onComplete(s => probe.ref ! s)
     val upstreamEffect = Source.fromPublisher(new Publisher[String] {
-      override def subscribe(s: Subscriber[_ >: String]): Unit =
+      override def subscribe(s: Subscriber[? >: String]): Unit =
         s.onSubscribe(new Subscription {
           override def cancel(): Unit = probe.ref ! "cancel-received"
 
@@ -188,7 +188,7 @@ class CoupledTerminationFlowSpec extends StreamSpec("""
       }
     }
 
-    if (rule contains "cause") {
+    if (rule `contains` "cause") {
       if (rule.contains("upstream") && (rule.contains("completion") || rule.contains("complete")))
         (causeUpstreamCompletes, downstreamEffect, assertComplete)
       else if (rule.contains("upstream") && rule.contains("error"))
@@ -197,7 +197,7 @@ class CoupledTerminationFlowSpec extends StreamSpec("""
         (upstreamEffect, causeDownstreamCancels, assertCancel)
       else
         throw UnableToInterpretRule(rule)
-    } else if (rule contains "effect") {
+    } else if (rule `contains` "effect") {
       if (rule.contains("cancel") && rule.contains("complete"))
         (upstreamEffect, downstreamEffect, assertCompleteAndCancel)
       else if (rule.contains("cancel") && rule.contains("error"))
@@ -222,10 +222,10 @@ class CoupledTerminationFlowSpec extends StreamSpec("""
     }
     val assertionOK = () => 1 should ===(1)
 
-    if (rule contains "cause") {
+    if (rule `contains` "cause") {
       if (rule.contains("cancels")) (causeCancel, assertionOK)
       else throw UnableToInterpretRule(rule)
-    } else if (rule contains "effect") {
+    } else if (rule `contains` "effect") {
       if (rule.contains("complete") || rule.contains("completion")) (catchEffect, assertComplete)
       else if (rule.contains("error")) (catchEffect, assertError)
       else throw UnableToInterpretRule(rule)
@@ -250,11 +250,11 @@ class CoupledTerminationFlowSpec extends StreamSpec("""
     }
     val assertionOK = () => 1 should ===(1)
 
-    if (rule contains "cause") {
+    if (rule `contains` "cause") {
       if (rule.contains("complete")) (causeComplete, assertionOK)
       else if (rule.contains("error")) (causeError, assertionOK)
       else ???
-    } else if (rule contains "effect") {
+    } else if (rule `contains` "effect") {
       (catchEffect, assertCancel)
     } else ???
   }

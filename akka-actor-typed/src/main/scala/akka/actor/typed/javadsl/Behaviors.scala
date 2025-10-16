@@ -27,10 +27,10 @@ import scala.jdk.CollectionConverters._
  */
 object Behaviors {
 
-  private[this] val _two2same = new JapiFunction2[ActorContext[Any], Any, Behavior[Any]] {
+  private val _two2same = new JapiFunction2[ActorContext[Any], Any, Behavior[Any]] {
     override def apply(context: ActorContext[Any], msg: Any): Behavior[Any] = same
   }
-  private[this] def two2same[T] = _two2same.asInstanceOf[JapiFunction2[ActorContext[T], T, Behavior[T]]]
+  private def two2same[T] = _two2same.asInstanceOf[JapiFunction2[ActorContext[T], T, Behavior[T]]]
 
   /**
    * `setup` is a factory for a behavior. Creation of the behavior instance is deferred until
@@ -93,7 +93,7 @@ object Behaviors {
    * An example of when the callback can be useful compared to the `PostStop` signal
    * if you want to send a reply to the message that initiated a graceful stop.
    */
-  def stopped[T](postStop: Effect): Behavior[T] = BehaviorImpl.stopped(postStop.apply _)
+  def stopped[T](postStop: Effect): Behavior[T] = BehaviorImpl.stopped((() => postStop.apply()))
 
   /**
    * A behavior that treats every incoming message as unhandled.
@@ -207,7 +207,7 @@ object Behaviors {
    * @param behavior The inner behavior that is decorated
    */
   def monitor[T](interceptMessageClass: Class[T], monitor: ActorRef[T], behavior: Behavior[T]): Behavior[T] =
-    scaladsl.Behaviors.monitor(monitor, behavior)(ClassTag(interceptMessageClass))
+    scaladsl.Behaviors.monitor(monitor, behavior)(using ClassTag(interceptMessageClass))
 
   /**
    * Behavior decorator that logs all messages to the [[akka.actor.typed.Behavior]] using the provided
@@ -261,7 +261,7 @@ object Behaviors {
      * Only exceptions of the given type (and their subclasses) will be handled by this supervision behavior.
      */
     def onFailure[Thr <: Throwable](clazz: Class[Thr], strategy: SupervisorStrategy): Behavior[T] =
-      Supervisor(Behavior.validateAsInitial(wrapped), strategy)(ClassTag(clazz))
+      Supervisor(Behavior.validateAsInitial(wrapped), strategy)(using ClassTag(clazz))
 
     /**
      * Specify the [[SupervisorStrategy]] to be invoked when the wrapped behavior throws.
@@ -305,7 +305,7 @@ object Behaviors {
       interceptMessageClass: Class[Outer],
       behavior: Behavior[Inner],
       selector: JFunction[PFBuilder[Outer, Inner], PFBuilder[Outer, Inner]]): Behavior[Outer] =
-    BehaviorImpl.transformMessages(behavior, selector.apply(new PFBuilder).build())(ClassTag(interceptMessageClass))
+    BehaviorImpl.transformMessages(behavior, selector.apply(new PFBuilder).build())(using ClassTag(interceptMessageClass))
 
   /**
    * Support for scheduled `self` messages in an actor.
@@ -388,7 +388,7 @@ object Behaviors {
         asScalaMap(mdcForMessage.apply(message))
       }
 
-    WithMdcBehaviorInterceptor[T](asScalaMap(staticMdc), mdcForMessageFun, behavior)(ClassTag(interceptMessageClass))
+    WithMdcBehaviorInterceptor[T](asScalaMap(staticMdc), mdcForMessageFun, behavior)(using ClassTag(interceptMessageClass))
   }
 
 }

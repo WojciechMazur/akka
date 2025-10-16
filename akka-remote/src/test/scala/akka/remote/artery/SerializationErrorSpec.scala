@@ -62,7 +62,7 @@ class SerializationErrorSpec extends ArteryMultiNodeSpec(ArterySpecSupport.defau
         .error(pattern = """Failed to deserialize message from \[.*\] with serializer id \[4\]""", occurrences = 1)
         .intercept {
           remoteRef ! "boom".getBytes("utf-8")
-        }(systemB)
+        }(using systemB)
 
       remoteRef ! "ping2"
       expectMsg("ping2")

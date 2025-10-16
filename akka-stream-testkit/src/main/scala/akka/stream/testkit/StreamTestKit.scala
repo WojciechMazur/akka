@@ -46,7 +46,7 @@ object TestPublisher {
    * Publisher that subscribes the subscriber and completes after the first request.
    */
   def lazyEmpty[T]: Publisher[T] = new Publisher[T] {
-    override def subscribe(subscriber: Subscriber[_ >: T]): Unit =
+    override def subscribe(subscriber: Subscriber[? >: T]): Unit =
       subscriber.onSubscribe(CompletedSubscription(subscriber))
   }
 
@@ -59,7 +59,7 @@ object TestPublisher {
    * Publisher that subscribes the subscriber and signals error after the first request.
    */
   def lazyError[T](cause: Throwable): Publisher[T] = new Publisher[T] {
-    override def subscribe(subscriber: Subscriber[_ >: T]): Unit =
+    override def subscribe(subscriber: Subscriber[? >: T]): Unit =
       subscriber.onSubscribe(FailedSubscription(subscriber, cause))
   }
 
@@ -81,7 +81,7 @@ object TestPublisher {
      * Probe that implements [[org.reactivestreams.Publisher]] interface.
      */
     def apply[T](autoOnSubscribe: Boolean = true)(implicit system: ClassicActorSystemProvider): ManualProbe[T] =
-      new ManualProbe(autoOnSubscribe)(system.classicSystem)
+      new ManualProbe(autoOnSubscribe)(using system.classicSystem)
   }
 
   /**
@@ -110,7 +110,7 @@ object TestPublisher {
     /**
      * Subscribes a given [[org.reactivestreams.Subscriber]] to this probe publisher.
      */
-    def subscribe(subscriber: Subscriber[_ >: I]): Unit = {
+    def subscribe(subscriber: Subscriber[? >: I]): Unit = {
       val subscription: PublisherProbeSubscription[I] = new PublisherProbeSubscription[I](subscriber, probe)
       probe.ref ! Subscribe(subscription)
       if (autoOnSubscribe) subscriber.onSubscribe(subscription)
@@ -199,7 +199,7 @@ object TestPublisher {
 
   object Probe {
     def apply[T](initialPendingRequests: Long = 0)(implicit system: ClassicActorSystemProvider): Probe[T] =
-      new Probe(initialPendingRequests)(system.classicSystem)
+      new Probe(initialPendingRequests)(using system.classicSystem)
   }
 
   /**
@@ -270,7 +270,7 @@ object TestPublisher {
      * Java API
      */
     def expectCancellationWithCause[E <: Throwable](causeClass: Class[E]): E =
-      expectCancellationWithCause()(ClassTag(causeClass))
+      expectCancellationWithCause()(using ClassTag(causeClass))
   }
 
 }
@@ -301,7 +301,7 @@ object TestSubscriber {
 
   object ManualProbe {
     def apply[T]()(implicit system: ClassicActorSystemProvider): ManualProbe[T] =
-      new ManualProbe()(system.classicSystem)
+      new ManualProbe()(using system.classicSystem)
   }
 
   /**
@@ -316,7 +316,7 @@ object TestSubscriber {
 
     private val probe = TestProbe()
 
-    @volatile private var _subscription: Subscription = _
+    @volatile private var _subscription: Subscription = scala.compiletime.uninitialized
 
     private val self = this.asInstanceOf[Self]
 
@@ -763,7 +763,7 @@ object TestSubscriber {
   }
 
   object Probe {
-    def apply[T]()(implicit system: ClassicActorSystemProvider): Probe[T] = new Probe()(system.classicSystem)
+    def apply[T]()(implicit system: ClassicActorSystemProvider): Probe[T] = new Probe()(using system.classicSystem)
   }
 
   /**
@@ -843,7 +843,7 @@ private[stream] object StreamTestKit {
     override def cancel(): Unit = ()
   }
 
-  final case class PublisherProbeSubscription[I](subscriber: Subscriber[_ >: I], publisherProbe: TestProbe)
+  final case class PublisherProbeSubscription[I](subscriber: Subscriber[? >: I], publisherProbe: TestProbe)
       extends Subscription
       with SubscriptionWithCancelException {
     def request(elements: Long): Unit = publisherProbe.ref ! RequestMore(this, elements)

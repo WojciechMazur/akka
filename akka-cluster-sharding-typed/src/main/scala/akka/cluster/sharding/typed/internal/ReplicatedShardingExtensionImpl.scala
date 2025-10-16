@@ -27,7 +27,7 @@ import scala.jdk.CollectionConverters._
  * INTERNAL API
  */
 @InternalApi
-private[akka] final class ReplicatedShardingExtensionImpl(system: ActorSystem[_]) extends ReplicatedShardingExtension {
+private[akka] final class ReplicatedShardingExtensionImpl(system: ActorSystem[?]) extends ReplicatedShardingExtension {
 
   private val counter = new AtomicLong(0)
 

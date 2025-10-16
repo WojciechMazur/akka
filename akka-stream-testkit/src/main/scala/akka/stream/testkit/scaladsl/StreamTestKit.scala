@@ -37,14 +37,14 @@ object StreamTestKit {
 
   /** INTERNAL API */
   @InternalApi private[testkit] def stopAllChildren(sys: ActorSystem, supervisor: ActorRef): Unit = {
-    val probe = TestProbe()(sys)
+    val probe = TestProbe()(using sys)
     probe.send(supervisor, StreamSupervisor.StopChildren)
     probe.expectMsg(StreamSupervisor.StoppedChildren)
   }
 
   /** INTERNAL API */
   @InternalApi private[testkit] def assertNoChildren(sys: ActorSystem, supervisor: ActorRef): Unit = {
-    val probe = TestProbe()(sys)
+    val probe = TestProbe()(using sys)
     val c = sys.settings.config.getConfig("akka.stream.testkit")
     val timeout = c.getDuration("all-stages-stopped-timeout", MILLISECONDS).millis
     probe.within(timeout) {

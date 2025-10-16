@@ -23,7 +23,7 @@ private[akka] trait PerfFlamesSupport { self: MultiNodeSpec =>
    * Options are currently to be passed in via `export PERF_MAP_OPTIONS` etc.
    */
   def runPerfFlames(nodes: RoleName*)(delay: FiniteDuration): Unit = {
-    if (isPerfJavaFlamesAvailable && isNode(nodes: _*)) {
+    if (isPerfJavaFlamesAvailable && isNode(nodes*)) {
       import scala.concurrent.ExecutionContext.Implicits.global
 
       val afterDelay = akka.pattern.after(delay, system.scheduler)(Future.successful("GO!"))

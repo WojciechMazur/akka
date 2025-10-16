@@ -176,7 +176,7 @@ object PersistentRepr {
   /**
    * Java API, Plugin API.
    */
-  def create = apply _
+  def create = apply
 
   /**
    * extractor of payload and sequenceNr.

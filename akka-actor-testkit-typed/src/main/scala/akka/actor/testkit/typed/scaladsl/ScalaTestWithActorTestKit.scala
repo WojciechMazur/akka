@@ -46,7 +46,7 @@ abstract class ScalaTestWithActorTestKit(testKit: ActorTestKit)
   /**
    * Use a custom [[akka.actor.typed.ActorSystem]] for the actor system.
    */
-  def this(system: ActorSystem[_]) = this(ActorTestKit(system))
+  def this(system: ActorSystem[?]) = this(ActorTestKit(system))
 
   /**
    * Use a custom config for the actor system.

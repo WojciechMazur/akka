@@ -753,10 +753,10 @@ class CircuitBreakerSpec extends AkkaSpec("""
   "An identified asynchronous circuit breaker" must {
 
     // verify that new signature is source compatible
-    CircuitBreaker("identified")(system.asInstanceOf[ExtendedActorSystem])
+    CircuitBreaker("identified")(using system.asInstanceOf[ExtendedActorSystem])
     CircuitBreaker.lookup("identified", system.asInstanceOf[ExtendedActorSystem])
 
-    val breaker = new Breaker(CircuitBreaker("identified")(system))
+    val breaker = new Breaker(CircuitBreaker("identified")(using system))
     val cb = breaker()
 
     "be closed after success result" taggedAs TimingTest in {
@@ -775,7 +775,7 @@ class CircuitBreakerSpec extends AkkaSpec("""
       breaker.resetAll()
       intercept[TestException] { Await.result(cb.withCircuitBreaker(Future(throwException)), awaitTimeout) }
       checkLatch(breaker.openLatch)
-      Thread.sleep(250.millis.dilated(system).toMillis)
+      Thread.sleep(250.millis.dilated(using system).toMillis)
       checkLatch(breaker.halfOpenLatch)
     }
 

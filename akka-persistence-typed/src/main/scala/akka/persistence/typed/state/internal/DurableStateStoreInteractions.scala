@@ -111,7 +111,7 @@ private[akka] trait DurableStateStoreInteractions[C, S] {
   }
 
   @InternalStableApi
-  private[akka] def onWriteInitiated(ctx: ActorContext[_], cmd: Any): Unit = ()
+  private[akka] def onWriteInitiated(ctx: ActorContext[?], cmd: Any): Unit = ()
 
   protected def requestRecoveryPermit(): Unit = {
     setup.persistence.recoveryPermitter.tell(RecoveryPermitter.RequestRecoveryPermit, setup.selfClassic)

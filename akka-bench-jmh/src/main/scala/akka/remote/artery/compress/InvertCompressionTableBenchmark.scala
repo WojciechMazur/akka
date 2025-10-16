@@ -19,8 +19,8 @@ class InvertCompressionTableBenchmark {
    */
 
   def randomName = ThreadLocalRandom.current().nextInt(1000).toString
-  val compTable_256 = CompressionTable(17L, 2, Map(Vector.fill[String](256)(randomName).zipWithIndex: _*))
-  val compTable_1024 = CompressionTable(17L, 3, Map(Vector.fill[String](1024)(randomName).zipWithIndex: _*))
+  val compTable_256 = CompressionTable(17L, 2, Map(Vector.fill[String](256)(randomName).zipWithIndex*))
+  val compTable_1024 = CompressionTable(17L, 3, Map(Vector.fill[String](1024)(randomName).zipWithIndex*))
 
   @Benchmark def invert_comp_to_decomp_256 = compTable_256.invert
   @Benchmark def invert_comp_to_decomp_1024 = compTable_1024.invert

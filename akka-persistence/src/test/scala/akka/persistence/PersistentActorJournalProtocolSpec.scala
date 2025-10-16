@@ -81,7 +81,7 @@ object JournalPuppet extends ExtensionId[JournalProbe] with ExtensionIdProvider 
   override def lookup = JournalPuppet
 
   override def createExtension(system: ExtendedActorSystem): JournalProbe =
-    new JournalProbe()(system)
+    new JournalProbe()(using system)
 
   override def get(system: ActorSystem): JournalProbe = super.get(system)
   override def get(system: ClassicActorSystemProvider): JournalProbe = super.get(system)
@@ -203,8 +203,8 @@ class PersistentActorJournalProtocolSpec extends AkkaSpec(config) with ImplicitS
 
       "using large number of persist() calls" in {
         val subject = startActor("test-4")
-        subject ! Multi(Vector.tabulate(30)(i => Persist(i, s"a-$i")): _*)
-        val w1 = expectWrite(subject, Vector.tabulate(30)(i => Msgs(s"a-$i")): _*)
+        subject ! Multi(Vector.tabulate(30)(i => Persist(i, s"a-$i"))*)
+        val w1 = expectWrite(subject, Vector.tabulate(30)(i => Msgs(s"a-$i"))*)
         confirm(w1)
         for (i <- 0 until 30) expectMsg(Done(i, 1))
         subject ! PoisonPill
@@ -218,18 +218,18 @@ class PersistentActorJournalProtocolSpec extends AkkaSpec(config) with ImplicitS
         def expectDone(start: Int, end: Int) = for (i <- start until end; j <- 1 to 2) expectMsg(Done(i, j))
 
         val subject = startActor("test-5")
-        subject ! PersistAsync(-1, "a" +: commands(20, 30): _*)
-        subject ! Multi(commands(0, 10): _*)
-        subject ! Multi(commands(10, 20): _*)
-        val w0 = expectWrite(subject, Msgs("a" +: commands(20, 30): _*))
+        subject ! PersistAsync(-1, "a" +: commands(20, 30)*)
+        subject ! Multi(commands(0, 10)*)
+        subject ! Multi(commands(10, 20)*)
+        val w0 = expectWrite(subject, Msgs("a" +: commands(20, 30)*))
         journal.expectNoMessage(300.millis)
         confirm(w0)
         (1 to 11).foreach(x => expectMsg(Done(-1, x)))
-        val w1 = expectWrite(subject, msgs(0, 20): _*)
+        val w1 = expectWrite(subject, msgs(0, 20)*)
         journal.expectNoMessage(300.millis)
         confirm(w1)
         expectDone(0, 20)
-        val w2 = expectWrite(subject, msgs(20, 30): _*)
+        val w2 = expectWrite(subject, msgs(20, 30)*)
         confirm(w2)
         expectDone(20, 30)
         subject ! PoisonPill

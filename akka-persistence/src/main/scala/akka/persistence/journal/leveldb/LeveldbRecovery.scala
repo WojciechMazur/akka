@@ -25,13 +25,13 @@ private[persistence] trait LeveldbRecovery extends AsyncRecovery { this: Leveldb
 
   def asyncReadHighestSequenceNr(persistenceId: String, fromSequenceNr: Long): Future[Long] = {
     val nid = numericId(persistenceId)
-    Future(readHighestSequenceNr(nid))(replayDispatcher)
+    Future(readHighestSequenceNr(nid))(using replayDispatcher)
   }
 
   def asyncReplayMessages(persistenceId: String, fromSequenceNr: Long, toSequenceNr: Long, max: Long)(
       replayCallback: PersistentRepr => Unit): Future[Unit] = {
     val nid = numericId(persistenceId)
-    Future(replayMessages(nid, fromSequenceNr: Long, toSequenceNr, max: Long)(replayCallback))(replayDispatcher)
+    Future(replayMessages(nid, fromSequenceNr: Long, toSequenceNr, max: Long)(replayCallback))(using replayDispatcher)
   }
 
   def replayMessages(persistenceId: Int, fromSequenceNr: Long, toSequenceNr: Long, max: Long)(
@@ -82,7 +82,7 @@ private[persistence] trait LeveldbRecovery extends AsyncRecovery { this: Leveldb
       replayCallback: ReplayedTaggedMessage => Unit): Future[Unit] = {
     val tagNid = tagNumericId(tag)
     Future(replayTaggedMessages(tag, tagNid, fromSequenceNr: Long, toSequenceNr, max: Long)(replayCallback))(
-      replayDispatcher)
+      using replayDispatcher)
   }
 
   def replayTaggedMessages(tag: String, tagNid: Int, fromSequenceNr: Long, toSequenceNr: Long, max: Long)(

@@ -24,7 +24,7 @@ object RestartSourceWithContext {
    * @param sourceFactory A factory for producing the [[SourceWithContext]] to wrap
    */
   def withBackoff[T, C](settings: RestartSettings)(
-      sourceFactory: () => SourceWithContext[T, C, _]): SourceWithContext[T, C, NotUsed] = {
+      sourceFactory: () => SourceWithContext[T, C, ?]): SourceWithContext[T, C, NotUsed] = {
     val underlyingFactory = () => sourceFactory().asSource
     SourceWithContext.fromTuples(
       Source.fromGraph(new RestartWithBackoffSource(underlyingFactory, settings, onlyOnFailures = false)))
@@ -39,7 +39,7 @@ object RestartSourceWithContext {
    * @param sourceFactory A factory for producing the [[SourceWithContext]] to wrap
    */
   def onFailuresWithBackoff[T, C](settings: RestartSettings)(
-      sourceFactory: () => SourceWithContext[T, C, _]): SourceWithContext[T, C, NotUsed] = {
+      sourceFactory: () => SourceWithContext[T, C, ?]): SourceWithContext[T, C, NotUsed] = {
     val underlyingFactory = () => sourceFactory().asSource
     SourceWithContext.fromTuples(
       Source.fromGraph(new RestartWithBackoffSource(underlyingFactory, settings, onlyOnFailures = true)))

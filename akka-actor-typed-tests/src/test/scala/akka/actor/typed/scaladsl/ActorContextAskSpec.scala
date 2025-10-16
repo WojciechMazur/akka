@@ -120,7 +120,7 @@ class ActorContextAskSpec
         context.ask[String, String](system.deadLetters, _ => "boo") {
           case Success(m) => m
           case Failure(x) => x
-        }(10.millis, implicitly[ClassTag[String]])
+        }(using 10.millis, implicitly[ClassTag[String]])
 
         Behaviors.receiveMessage { message =>
           probe.ref ! message
@@ -141,7 +141,7 @@ class ActorContextAskSpec
         context.ask[String, String](target, _ => "bar") {
           case Success(m) => m
           case Failure(x) => x
-        }(10.millis, implicitly[ClassTag[String]])
+        }(using 10.millis, implicitly[ClassTag[String]])
 
         Behaviors.receiveMessage { message =>
           probe.ref ! message

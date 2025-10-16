@@ -51,14 +51,14 @@ class CompressionIntegrationSpec
   "Compression table" must {
     "be advertised for chatty ActorRef and manifest" in {
       // listen for compression table events
-      val aManifestProbe = TestProbe()(system)
-      val bManifestProbe = TestProbe()(systemB)
+      val aManifestProbe = TestProbe()(using system)
+      val bManifestProbe = TestProbe()(using systemB)
       system.eventStream
         .subscribe(aManifestProbe.ref, classOf[CompressionProtocol.Events.ReceivedClassManifestCompressionTable])
       systemB.eventStream
         .subscribe(bManifestProbe.ref, classOf[CompressionProtocol.Events.ReceivedClassManifestCompressionTable])
-      val aRefProbe = TestProbe()(system)
-      val bRefProbe = TestProbe()(systemB)
+      val aRefProbe = TestProbe()(using system)
+      val bRefProbe = TestProbe()(using systemB)
       system.eventStream.subscribe(aRefProbe.ref, classOf[CompressionProtocol.Events.ReceivedActorRefCompressionTable])
       systemB.eventStream.subscribe(bRefProbe.ref, classOf[CompressionProtocol.Events.ReceivedActorRefCompressionTable])
 
@@ -107,7 +107,7 @@ class CompressionIntegrationSpec
 
       // and if we continue sending new advertisements with higher version number are advertised
       within(20.seconds) {
-        val ignore = TestProbe()(system)
+        val ignore = TestProbe()(using system)
         awaitAssert {
           echoRefA.tell(TestMessage("hello2"), ignore.ref)
           val a2 = aManifestProbe.expectMsgType[Events.ReceivedClassManifestCompressionTable](2.seconds)
@@ -146,14 +146,14 @@ class CompressionIntegrationSpec
       """
       val systemC = newRemoteSystem(Some(config))
       val systemD = newRemoteSystem(Some(config))
-      val cRefProbe = TestProbe()(systemC)
-      val dRefProbe = TestProbe()(systemD)
+      val cRefProbe = TestProbe()(using systemC)
+      val dRefProbe = TestProbe()(using systemD)
       systemC.eventStream.subscribe(cRefProbe.ref, classOf[CompressionProtocol.Events.ReceivedActorRefCompressionTable])
       systemD.eventStream.subscribe(dRefProbe.ref, classOf[CompressionProtocol.Events.ReceivedActorRefCompressionTable])
 
       systemD.actorOf(TestActors.echoActorProps, "echo")
 
-      val cProbe = TestProbe()(systemC)
+      val cProbe = TestProbe()(using systemC)
       systemC.actorSelection(rootActorPath(systemD) / "user" / "echo").tell(Identify(None), cProbe.ref)
       val echoRefD = cProbe.expectMsgType[ActorIdentity].ref.get
 
@@ -178,8 +178,8 @@ class CompressionIntegrationSpec
       """
       val systemC = newRemoteSystem(Some(config))
       val systemD = newRemoteSystem(Some(config))
-      val cManifestProbe = TestProbe()(systemC)
-      val dManifestProbe = TestProbe()(systemD)
+      val cManifestProbe = TestProbe()(using systemC)
+      val dManifestProbe = TestProbe()(using systemD)
       systemC.eventStream
         .subscribe(cManifestProbe.ref, classOf[CompressionProtocol.Events.ReceivedClassManifestCompressionTable])
       systemD.eventStream
@@ -187,7 +187,7 @@ class CompressionIntegrationSpec
 
       systemD.actorOf(TestActors.echoActorProps, "echo")
 
-      val cProbe = TestProbe()(systemC)
+      val cProbe = TestProbe()(using systemC)
       systemC.actorSelection(rootActorPath(systemD) / "user" / "echo").tell(Identify(None), cProbe.ref)
       val echoRefD = cProbe.expectMsgType[ActorIdentity].ref.get
 
@@ -205,10 +205,10 @@ class CompressionIntegrationSpec
   }
 
   "handle noSender sender" in {
-    val aRefProbe = TestProbe()(systemB)
+    val aRefProbe = TestProbe()(using systemB)
     system.eventStream.subscribe(aRefProbe.ref, classOf[CompressionProtocol.Events.ReceivedActorRefCompressionTable])
 
-    val probeB = TestProbe()(systemB)
+    val probeB = TestProbe()(using systemB)
     systemB.actorOf(TestActors.forwardActorProps(probeB.ref), "fw1")
 
     system.actorSelection(rootActorPath(systemB) / "user" / "fw1") ! Identify(None)
@@ -232,10 +232,10 @@ class CompressionIntegrationSpec
   }
 
   "handle deadLetters sender" in {
-    val aRefProbe = TestProbe()(systemB)
+    val aRefProbe = TestProbe()(using systemB)
     system.eventStream.subscribe(aRefProbe.ref, classOf[CompressionProtocol.Events.ReceivedActorRefCompressionTable])
 
-    val probeB = TestProbe()(systemB)
+    val probeB = TestProbe()(using systemB)
     systemB.actorOf(TestActors.forwardActorProps(probeB.ref), "fw2")
 
     system.actorSelection(rootActorPath(systemB) / "user" / "fw2") ! Identify(None)
@@ -265,14 +265,14 @@ class CompressionIntegrationSpec
       newRemoteSystem(extraConfig = Some(s"akka.remote.artery.canonical.port=$port"), name = Some("systemB"))
 
     // listen for compression table events
-    val aManifestProbe = TestProbe()(system)
-    val bManifestProbe = TestProbe()(systemB2)
+    val aManifestProbe = TestProbe()(using system)
+    val bManifestProbe = TestProbe()(using systemB2)
     system.eventStream
       .subscribe(aManifestProbe.ref, classOf[CompressionProtocol.Events.ReceivedClassManifestCompressionTable])
     systemB2.eventStream
       .subscribe(bManifestProbe.ref, classOf[CompressionProtocol.Events.ReceivedClassManifestCompressionTable])
-    val aRefProbe = TestProbe()(system)
-    val bRefProbe = TestProbe()(systemB2)
+    val aRefProbe = TestProbe()(using system)
+    val bRefProbe = TestProbe()(using systemB2)
     system.eventStream.subscribe(aRefProbe.ref, classOf[CompressionProtocol.Events.ReceivedActorRefCompressionTable])
     systemB2.eventStream.subscribe(bRefProbe.ref, classOf[CompressionProtocol.Events.ReceivedActorRefCompressionTable])
 
@@ -281,7 +281,7 @@ class CompressionIntegrationSpec
     // messages to the new system might be dropped, before new handshake is completed
     within(5.seconds) {
       awaitAssert {
-        val p = TestProbe()(system)
+        val p = TestProbe()(using system)
         system.actorSelection(rootActorPath(systemB2) / "user" / "echo2").tell(Identify(None), p.ref)
         p.expectMsgType[ActorIdentity](1.second).ref.get
       }
@@ -341,7 +341,7 @@ class CompressionIntegrationSpec
 
     val systemWrap = newRemoteSystem(extraConfig = Some(extraConfig))
 
-    val receivedActorRefCompressionTableProbe = TestProbe()(system)
+    val receivedActorRefCompressionTableProbe = TestProbe()(using system)
     system.eventStream.subscribe(
       receivedActorRefCompressionTableProbe.ref,
       classOf[CompressionProtocol.Events.ReceivedActorRefCompressionTable])

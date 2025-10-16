@@ -28,14 +28,14 @@ class PersistentActorWithAtLeastOnceDeliveryBenchmark {
       "akka.persistence.journal.leveldb-shared.store.dir",
       "akka.persistence.snapshot-store.local.dir").map(s => new File(system.settings.config.getString(s)))
 
-  var system: ActorSystem = _
+  var system: ActorSystem = scala.compiletime.uninitialized
 
-  var probe: TestProbe = _
-  var actor: ActorRef = _
-  var persistPersistentActorWithAtLeastOnceDelivery: ActorRef = _
-  var persistAsyncPersistentActorWithAtLeastOnceDelivery: ActorRef = _
-  var noPersistPersistentActorWithAtLeastOnceDelivery: ActorRef = _
-  var destinationActor: ActorRef = _
+  var probe: TestProbe = scala.compiletime.uninitialized
+  var actor: ActorRef = scala.compiletime.uninitialized
+  var persistPersistentActorWithAtLeastOnceDelivery: ActorRef = scala.compiletime.uninitialized
+  var persistAsyncPersistentActorWithAtLeastOnceDelivery: ActorRef = scala.compiletime.uninitialized
+  var noPersistPersistentActorWithAtLeastOnceDelivery: ActorRef = scala.compiletime.uninitialized
+  var destinationActor: ActorRef = scala.compiletime.uninitialized
 
   val dataCount = 10000
 
@@ -43,7 +43,7 @@ class PersistentActorWithAtLeastOnceDeliveryBenchmark {
   def setup(): Unit = {
     system = ActorSystem("PersistentActorWithAtLeastOnceDeliveryBenchmark", config)
 
-    probe = TestProbe()(system)
+    probe = TestProbe()(using system)
 
     storageLocations.foreach(FileUtils.deleteDirectory)
 

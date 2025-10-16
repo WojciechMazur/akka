@@ -316,7 +316,7 @@ class AdapterSpec extends AnyWordSpec with Matchers with BeforeAndAfterAll with 
         .expect {
           typedRef ! "supervise-restart"
           probe.expectMsg("ok")
-        }(system.toTyped)
+        }(using system.toTyped)
     }
 
     "supervise classic child that throws in constructor from typed parent" in {
@@ -329,7 +329,7 @@ class AdapterSpec extends AnyWordSpec with Matchers with BeforeAndAfterAll with 
         .expect {
           typedRef ! "supervise-start-fail"
           probe.expectMsg("terminated")
-        }(system.toTyped)
+        }(using system.toTyped)
     }
 
     "stop typed child from classic parent" in {
@@ -355,7 +355,7 @@ class AdapterSpec extends AnyWordSpec with Matchers with BeforeAndAfterAll with 
         .expect {
           system.spawnAnonymous(unhappyTyped(throwMsg))
           Thread.sleep(1000)
-        }(system.toTyped)
+        }(using system.toTyped)
     }
   }
 

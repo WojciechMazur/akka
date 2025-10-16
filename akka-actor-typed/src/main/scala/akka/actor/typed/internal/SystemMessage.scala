@@ -189,7 +189,7 @@ private[typed] class EarliestFirstSystemMessageList(val head: SystemMessage) ext
 private[akka] sealed trait SystemMessage extends Serializable {
   // Next fields are only modifiable via the SystemMessageList value class
   @transient
-  private[internal] var next: SystemMessage = _
+  private[internal] var next: SystemMessage = scala.compiletime.uninitialized
 
   def unlink(): Unit = next = null
 

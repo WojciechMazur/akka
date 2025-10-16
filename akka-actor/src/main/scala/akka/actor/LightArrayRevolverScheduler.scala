@@ -335,7 +335,7 @@ class LightArrayRevolverScheduler(config: Config, log: LoggingAdapter, threadFac
 }
 
 object LightArrayRevolverScheduler {
-  private[this] val taskHandle =
+  private val taskHandle =
     MethodHandles
       .privateLookupIn(classOf[TaskHolder], MethodHandles.lookup())
       .unreflectVarHandle(classOf[TaskHolder].getDeclaredField("task"))
@@ -383,8 +383,8 @@ object LightArrayRevolverScheduler {
     override def isCancelled: Boolean = task eq CancelledTask
   }
 
-  private[this] val CancelledTask = new Runnable { def run = () }
-  private[this] val ExecutedTask = new Runnable { def run = () }
+  private val CancelledTask = new Runnable { def run = () }
+  private val ExecutedTask = new Runnable { def run = () }
 
   private val NotCancellable: TimerTask = new TimerTask {
     def cancel(): Boolean = false

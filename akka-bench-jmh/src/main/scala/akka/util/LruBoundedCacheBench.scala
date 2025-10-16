@@ -17,21 +17,21 @@ import akka.remote.artery.LruBoundedCache
 @Measurement(timeUnit = TimeUnit.MICROSECONDS)
 class LruBoundedCacheBench {
 
-  var javaHashMap: java.util.HashMap[String, String] = _
+  var javaHashMap: java.util.HashMap[String, String] = scala.compiletime.uninitialized
 
   @Param(Array("1024", "8192"))
   var count = 0
 
   @Param(Array("128", "256"))
   var stringSize = 0
-  private var lruCache: LruBoundedCache[String, String] = _
+  private var lruCache: LruBoundedCache[String, String] = scala.compiletime.uninitialized
 
   @Param(Array("90", "99"))
-  var loadFactor: Int = _
+  var loadFactor: Int = scala.compiletime.uninitialized
 
-  var toAdd: String = _
-  var toRemove: String = _
-  var toGet: String = _
+  var toAdd: String = scala.compiletime.uninitialized
+  var toRemove: String = scala.compiletime.uninitialized
+  var toGet: String = scala.compiletime.uninitialized
 
   @Setup
   def setup(): Unit = {

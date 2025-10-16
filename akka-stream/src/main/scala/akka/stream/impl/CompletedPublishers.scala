@@ -13,7 +13,7 @@ import akka.annotation.InternalApi
  */
 @InternalApi private[akka] case object EmptyPublisher extends Publisher[Nothing] {
   import ReactiveStreamsCompliance._
-  override def subscribe(subscriber: Subscriber[_ >: Nothing]): Unit =
+  override def subscribe(subscriber: Subscriber[? >: Nothing]): Unit =
     try {
       requireNonNullSubscriber(subscriber)
       tryOnSubscribe(subscriber, CancelledSubscription)
@@ -32,7 +32,7 @@ import akka.annotation.InternalApi
   ReactiveStreamsCompliance.requireNonNullElement(t)
 
   import ReactiveStreamsCompliance._
-  override def subscribe(subscriber: Subscriber[_ >: Nothing]): Unit =
+  override def subscribe(subscriber: Subscriber[? >: Nothing]): Unit =
     try {
       requireNonNullSubscriber(subscriber)
       tryOnSubscribe(subscriber, CancelledSubscription)
@@ -69,7 +69,7 @@ import akka.annotation.InternalApi
  */
 @InternalApi private[akka] case object RejectAdditionalSubscribers extends Publisher[Nothing] {
   import ReactiveStreamsCompliance._
-  override def subscribe(subscriber: Subscriber[_ >: Nothing]): Unit =
+  override def subscribe(subscriber: Subscriber[? >: Nothing]): Unit =
     try rejectAdditionalSubscriber(subscriber, "Publisher")
     catch {
       case _: SpecViolation => // nothing we can do

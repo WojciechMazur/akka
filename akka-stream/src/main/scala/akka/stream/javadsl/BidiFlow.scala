@@ -10,7 +10,7 @@ import akka.stream._
 
 object BidiFlow {
 
-  private[this] val _identity: BidiFlow[Object, Object, Object, Object, NotUsed] =
+  private val _identity: BidiFlow[Object, Object, Object, Object, NotUsed] =
     BidiFlow.fromFlows(Flow.of(classOf[Object]), Flow.of(classOf[Object]))
 
   def identity[A, B]: BidiFlow[A, A, B, B, NotUsed] = _identity.asInstanceOf[BidiFlow[A, A, B, B, NotUsed]]
@@ -81,7 +81,7 @@ object BidiFlow {
   def fromFunctions[I1, O1, I2, O2](
       top: function.Function[I1, O1],
       bottom: function.Function[I2, O2]): BidiFlow[I1, O1, I2, O2, NotUsed] =
-    new BidiFlow(scaladsl.BidiFlow.fromFunctions(top.apply _, bottom.apply _))
+    new BidiFlow(scaladsl.BidiFlow.fromFunctions(top.apply, bottom.apply))
 
   /**
    * If the time between two processed elements *in any direction* exceed the provided timeout, the stream is failed
@@ -203,7 +203,7 @@ final class BidiFlow[I1, O1, I2, O2, Mat](delegate: scaladsl.BidiFlow[I1, O1, I2
    * Transform only the materialized value of this BidiFlow, leaving all other properties as they were.
    */
   def mapMaterializedValue[Mat2](f: function.Function[Mat, Mat2]): BidiFlow[I1, O1, I2, O2, Mat2] =
-    new BidiFlow(delegate.mapMaterializedValue(f.apply _))
+    new BidiFlow(delegate.mapMaterializedValue(f.apply))
 
   /**
    * Change the attributes of this [[Source]] to the given ones and seal the list

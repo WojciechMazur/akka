@@ -240,7 +240,7 @@ class InputStreamSinkSpec extends StreamSpec(UnboundedMailboxConfig) {
     "throw from inputstream read if terminated abruptly" in {
       val mat = Materializer(system)
       val probe = TestPublisher.probe[ByteString]()
-      val inputStream = Source.fromPublisher(probe).runWith(StreamConverters.asInputStream())(mat)
+      val inputStream = Source.fromPublisher(probe).runWith(StreamConverters.asInputStream())(using mat)
       mat.shutdown()
 
       intercept[IOException] {

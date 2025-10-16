@@ -30,13 +30,13 @@ import akka.util.OptionVal
   private var _subscribed = false
   def subscribed: Boolean = _subscribed
 
-  override type S = ActorSubscriptionWithCursor[_ >: Any]
-  override def createSubscription(subscriber: Subscriber[_ >: Any]): S = {
+  override type S = ActorSubscriptionWithCursor[? >: Any]
+  override def createSubscription(subscriber: Subscriber[? >: Any]): S = {
     _subscribed = true
     new ActorSubscriptionWithCursor(self, subscriber)
   }
 
-  protected var exposedPublisher: ActorPublisher[Any] = _
+  protected var exposedPublisher: ActorPublisher[Any] = scala.compiletime.uninitialized
 
   private var downstreamBufferSpace: Long = 0L
   private var downstreamCompleted = false

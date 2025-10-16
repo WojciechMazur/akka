@@ -25,7 +25,7 @@ class InterpreterStressSpec extends StreamSpec with GraphInterpreterSpecKit {
   "Interpreter" must {
 
     "work with a massive chain of maps" taggedAs LongRunningTest in new OneBoundedSetup[Int](
-      Vector.fill(chainLength)(map): _*) {
+      Vector.fill(chainLength)(map)*) {
       lastEvents() should be(Set.empty)
       val tstamp = System.nanoTime()
 
@@ -50,7 +50,7 @@ class InterpreterStressSpec extends StreamSpec with GraphInterpreterSpecKit {
     "work with a massive chain of maps with early complete" taggedAs LongRunningTest in new OneBoundedSetup[Int](
       Vector.fill(halfLength)(map) ++
       Seq(takeHalfOfRepetition) ++
-      Vector.fill(halfLength)(map): _*) {
+      Vector.fill(halfLength)(map)*) {
 
       lastEvents() should be(Set.empty)
       val tstamp = System.nanoTime()
@@ -77,7 +77,7 @@ class InterpreterStressSpec extends StreamSpec with GraphInterpreterSpecKit {
       info(s"Chain finished in $time seconds ${(chainLength * repetition) / (time * 1000 * 1000)} million maps/s")
     }
 
-    "work with a massive chain of takes" in new OneBoundedSetup[Int](Vector.fill(chainLength / 10)(takeOne): _*) {
+    "work with a massive chain of takes" in new OneBoundedSetup[Int](Vector.fill(chainLength / 10)(takeOne)*) {
       lastEvents() should be(Set.empty)
 
       downstream.requestOne()
@@ -88,7 +88,7 @@ class InterpreterStressSpec extends StreamSpec with GraphInterpreterSpecKit {
 
     }
 
-    "work with a massive chain of drops" in new OneBoundedSetup[Int](Vector.fill(chainLength / 1000)(dropOne): _*) {
+    "work with a massive chain of drops" in new OneBoundedSetup[Int](Vector.fill(chainLength / 1000)(dropOne)*) {
       lastEvents() should be(Set.empty)
 
       downstream.requestOne()
@@ -110,7 +110,7 @@ class InterpreterStressSpec extends StreamSpec with GraphInterpreterSpecKit {
 
       val batch = Batch(0L, ConstantFun.zeroLong, (in: Int) => in, (agg: Int, in: Int) => agg + in)
 
-      new OneBoundedSetup[Int](Vector.fill(chainLength / 10)(batch): _*) {
+      new OneBoundedSetup[Int](Vector.fill(chainLength / 10)(batch)*) {
 
         lastEvents() should be(Set(RequestOne))
 

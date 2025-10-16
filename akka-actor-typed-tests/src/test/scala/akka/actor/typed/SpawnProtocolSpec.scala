@@ -60,7 +60,7 @@ class SpawnProtocolSpec extends ScalaTestWithActorTestKit with AnyWordSpecLike w
     "be possible to use as guardian behavior" in {
       val sys = ActorSystem(SpawnProtocol(), "SpawnProtocolSpec2")
       try {
-        val guardianReply = TestProbe[ActorRef[Message]]()(sys)
+        val guardianReply = TestProbe[ActorRef[Message]]()(using sys)
         sys ! SpawnProtocol.Spawn(target, "child1", Props.empty, guardianReply.ref)
         val child1 = guardianReply.receiveMessage()
         child1.path.elements.mkString("/", "/", "") should ===("/user/child1")

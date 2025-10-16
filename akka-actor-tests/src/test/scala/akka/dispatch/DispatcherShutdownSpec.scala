@@ -36,7 +36,7 @@ class DispatcherShutdownSpec extends AnyWordSpec with Matchers {
       threadCount should be > 0
 
       Await.ready(system.terminate(), 1.second)
-      Await.ready(Future(akka.Done)(system.dispatcher), 1.second)
+      Await.ready(Future(akka.Done)(using system.dispatcher), 1.second)
 
       TestKit.awaitCond(threadCount == 0, 3.second)
     }

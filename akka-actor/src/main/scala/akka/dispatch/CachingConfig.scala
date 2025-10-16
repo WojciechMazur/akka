@@ -75,7 +75,7 @@ private[akka] class CachingConfig(_config: Config) extends Config {
   }
 
   def checkValid(reference: Config, restrictToPaths: String*): Unit = {
-    config.checkValid(reference, restrictToPaths: _*)
+    config.checkValid(reference, restrictToPaths*)
   }
 
   def root() = config.root()

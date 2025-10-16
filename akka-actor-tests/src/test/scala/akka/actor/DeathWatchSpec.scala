@@ -106,7 +106,7 @@ object DeathWatchSpec {
   }
 }
 
-trait DeathWatchSpec { this: AkkaSpec with ImplicitSender with DefaultTimeout =>
+trait DeathWatchSpec { this: AkkaSpec & ImplicitSender & DefaultTimeout =>
 
   import DeathWatchSpec._
 

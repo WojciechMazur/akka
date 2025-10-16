@@ -184,7 +184,7 @@ class ClusterSpec extends AkkaSpec(ClusterSpec.config) with ImplicitSender {
         akka.remote.artery.canonical.port = 0
         """))
       try {
-        val probe = TestProbe()(sys2)
+        val probe = TestProbe()(using sys2)
         Cluster(sys2).subscribe(probe.ref, classOf[MemberEvent])
         probe.expectMsgType[CurrentClusterState]
         Cluster(sys2).join(Cluster(sys2).selfAddress)
@@ -214,14 +214,14 @@ class ClusterSpec extends AkkaSpec(ClusterSpec.config) with ImplicitSender {
         akka.coordinated-shutdown.terminate-actor-system = on
         """))
       try {
-        val probe = TestProbe()(sys2)
+        val probe = TestProbe()(using sys2)
         Cluster(sys2).subscribe(probe.ref, classOf[MemberEvent])
         probe.expectMsgType[CurrentClusterState]
         Cluster(sys2).join(Cluster(sys2).selfAddress)
         probe.expectMsgType[MemberUp]
         val mat = Materializer(sys2)
-        val sink = StreamRefs.sinkRef[String]().to(Sink.ignore).run()(mat)
-        Source.tick(1.milli, 10.millis, "tick").to(sink).run()(mat)
+        val sink = StreamRefs.sinkRef[String]().to(Sink.ignore).run()(using mat)
+        Source.tick(1.milli, 10.millis, "tick").to(sink).run()(using mat)
 
         CoordinatedShutdown(sys2).run(CoordinatedShutdown.UnknownReason)
         probe.expectMsgType[MemberLeft]
@@ -251,7 +251,7 @@ class ClusterSpec extends AkkaSpec(ClusterSpec.config) with ImplicitSender {
         akka.cluster.min-nr-of-members = 2
         """))
       try {
-        val probe = TestProbe()(sys2)
+        val probe = TestProbe()(using sys2)
         Cluster(sys2).subscribe(probe.ref, classOf[MemberEvent])
         probe.expectMsgType[CurrentClusterState]
         Cluster(sys2).join(Cluster(sys2).selfAddress)
@@ -281,7 +281,7 @@ class ClusterSpec extends AkkaSpec(ClusterSpec.config) with ImplicitSender {
         akka.coordinated-shutdown.terminate-actor-system = on
         """))
       try {
-        val probe = TestProbe()(sys2)
+        val probe = TestProbe()(using sys2)
         Cluster(sys2).subscribe(probe.ref, classOf[MemberEvent])
         probe.expectMsgType[CurrentClusterState]
         Cluster(sys2).join(Cluster(sys2).selfAddress)
@@ -315,7 +315,7 @@ class ClusterSpec extends AkkaSpec(ClusterSpec.config) with ImplicitSender {
         akka.cluster.run-coordinated-shutdown-when-down = on
         """))
       try {
-        val probe = TestProbe()(sys3)
+        val probe = TestProbe()(using sys3)
         Cluster(sys3).subscribe(probe.ref, classOf[MemberEvent])
         probe.expectMsgType[CurrentClusterState]
         Cluster(sys3).join(Cluster(sys3).selfAddress)

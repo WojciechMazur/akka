@@ -175,7 +175,7 @@ trait AsyncWriteJournal extends Actor with WriteJournalBase with AsyncRecovery {
                         adaptFromJournal(p).foreach { adaptedPersistentRepr =>
                           replyTo.tell(ReplayedMessage(adaptedPersistentRepr), Actor.noSender)
                         }
-                    }.map(_ => highSeqNr)(ExecutionContext.parasitic)
+                    }.map(_ => highSeqNr)(using ExecutionContext.parasitic)
                   }
               }
           }
@@ -183,7 +183,7 @@ trait AsyncWriteJournal extends Actor with WriteJournalBase with AsyncRecovery {
         replay
           .map { highSeqNr =>
             RecoverySuccess(highSeqNr)
-          }(ExecutionContext.parasitic)
+          }(using ExecutionContext.parasitic)
           .recover {
             case e => ReplayMessagesFailure(e)
           }

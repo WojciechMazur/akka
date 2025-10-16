@@ -57,7 +57,7 @@ import akka.util.OptionVal
       onErrorBuffered: OptionVal[Throwable] = OptionVal.None)
       extends HasActualSubscriber
   object Establishing {
-    def create(s: Subscriber[_]) = Establishing(s.asInstanceOf[Subscriber[Any]])
+    def create(s: Subscriber[?]) = Establishing(s.asInstanceOf[Subscriber[Any]])
   }
 }
 
@@ -127,7 +127,7 @@ import akka.util.OptionVal
   override def toString: String = s"VirtualProcessor(${this.hashCode()})"
   if (VirtualProcessor.Debug) println(s"created: $this")
 
-  override def subscribe(s: Subscriber[_ >: T]): Unit = {
+  override def subscribe(s: Subscriber[? >: T]): Unit = {
     @tailrec def rec(sub: Subscriber[Any]): Unit = {
       get() match {
         case null =>
@@ -464,7 +464,7 @@ import akka.util.OptionVal
 
   import ReactiveStreamsCompliance._
   import VirtualProcessor.Inert
-  override def subscribe(subscriber: Subscriber[_ >: T]): Unit = {
+  override def subscribe(subscriber: Subscriber[? >: T]): Unit = {
     requireNonNullSubscriber(subscriber)
     if (VirtualProcessor.Debug) println(s"$this.subscribe: $subscriber")
     @tailrec def rec(): Unit = {
@@ -486,7 +486,7 @@ import akka.util.OptionVal
     rec() // return value is boolean only to make the expressions above compile
   }
 
-  @tailrec final def registerPublisher(pub: Publisher[_]): Unit = {
+  @tailrec final def registerPublisher(pub: Publisher[?]): Unit = {
     if (VirtualProcessor.Debug) println(s"$this.registerPublisher: $pub")
     get() match {
       case null =>
